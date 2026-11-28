@@ -51,4 +51,4 @@ printf 'Using %s for conversion.\n' "$device" >&2
 
 exec ebook2audiobook --headless --ebook "$ebook" --output_dir "$output_dir" \
   --device "$device" --language eng --tts_engine xtts --fine_tuned EvaSeymour \
-  --output_format m4b
+  --speed 1.2 --output_format m4b

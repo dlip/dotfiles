@@ -165,6 +165,7 @@
 !/README.md
 !/bin/
 !/bin/**
+!/bin/audiobook-to-epub
 !/docker/
 !/docker/**
 !/flake.lock

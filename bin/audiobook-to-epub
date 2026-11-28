@@ -1,0 +1,369 @@
+#!/usr/bin/env python3
+import argparse
+import html
+import json
+import posixpath
+import re
+import subprocess
+import sys
+import tempfile
+import unicodedata
+import xml.etree.ElementTree as ET
+import zipfile
+from bisect import bisect_left
+from collections import Counter, defaultdict
+from datetime import datetime, timezone
+from decimal import Decimal
+from difflib import SequenceMatcher
+from pathlib import Path
+from urllib.parse import quote, unquote, urlsplit
+from xml.dom import minidom
+from xml.parsers import expat
+
+
+XML = '<?xml version="1.0" encoding="utf-8"?>\n'
+EPUB_NS = 'http://www.idpf.org/2007/ops'
+OPF_NS = 'http://www.idpf.org/2007/opf'
+XHTML_NS = 'http://www.w3.org/1999/xhtml'
+OUTPUT_SUFFIX = ' - Read Along.epub'
+TIMESTAMP = r'(?:\d{2,}:)?[0-5]\d:[0-5]\d\.\d{3}'
+TIMING = re.compile(rf'({TIMESTAMP})[ \t]+-->[ \t]+({TIMESTAMP})(?:[ \t].*)?')
+TOKEN = re.compile(r'[^\W_]+', re.UNICODE)
+TEXT_BLOCKS = set('address article aside blockquote body caption dd div dt figcaption footer h1 h2 h3 h4 h5 h6 header li p pre section td th'.split())
+HIDDEN = set('audio head math nav rt script style svg video'.split())
+TAG_END = re.compile(rb'''(?:[^>"']|"[^"]*"|'[^']*')*>''')
+
+
+def milliseconds(timestamp):
+    units, fraction = timestamp.split('.')
+    value = 0
+    for part in units.split(':'):
+        value = value * 60 + int(part)
+    return value * 1000 + int(fraction)
+
+
+def clock(ms):
+    seconds, fraction = divmod(ms, 1000)
+    minutes, seconds = divmod(seconds, 60)
+    hours, minutes = divmod(minutes, 60)
+    return f'{hours:02}:{minutes:02}:{seconds:02}.{fraction:03}'
+
+
+def read_cues(path, duration):
+    parts = re.split(r'\n[ \t]*\n+', path.read_text(encoding='utf-8-sig').strip())
+    if not re.fullmatch(r'WEBVTT(?:[ \t].*)?', parts[0].split('\n')[0]):
+        raise ValueError(f'Not a WebVTT file: {path}')
+    cues = []
+    previous_end = 0
+    for part in parts[1:]:
+        lines = part.splitlines()
+        if not lines or re.fullmatch(r'(?:NOTE|STYLE|REGION)(?:[ \t].*)?', lines[0]):
+            continue
+        index = 0 if '-->' in lines[0] else 1
+        timing = TIMING.fullmatch(lines[index].strip()) if len(lines) > index else None
+        if not timing:
+            raise ValueError(f'Invalid cue after {len(cues)} valid cues: {lines[0]}')
+        begin, end = map(milliseconds, timing.groups())
+        if end > duration + 50:
+            raise ValueError(f'Cue {len(cues) + 1} runs past the audio ({clock(end)} > {clock(duration)})')
+        end = min(end, duration)
+        if not previous_end <= begin < end:
+            raise ValueError(f'Overlapping or empty clip at {clock(begin)}')
+        text = html.unescape(re.sub(r'<[^>]*>', '', ' '.join(lines[index + 1:]))).strip()
+        if not text:
+            raise ValueError(f'Empty cue at {clock(begin)}')
+        cues.append((begin, end, text))
+        previous_end = end
+    if not cues:
+        raise ValueError('No timed text found')
+    return cues
+
+
+def words(text):
+    text = unicodedata.normalize('NFKD', text.casefold()).replace('’', '').replace("'", '')
+    return TOKEN.findall(''.join(c for c in text if not unicodedata.combining(c)))
+
+
+def read_xhtml(data):
+    parser = expat.ParserCreate(namespace_separator=' ')
+    blocks, identifiers, stack = {}, {}, []
+
+    def start(name, attrs):
+        namespace, _, tag = name.rpartition(' ')
+        parent, hidden = stack[-1] if stack else (None, False)
+        hidden = hidden or namespace != XHTML_NS or tag in HIDDEN or 'hidden' in attrs or attrs.get('aria-hidden') == 'true'
+        offset = parser.CurrentByteIndex
+        if 'id' in attrs:
+            identifiers[offset] = attrs['id']
+        block = offset if tag in TEXT_BLOCKS else parent
+        if parent is not None and tag in {'br', 'hr', 'img'} and not hidden:
+            blocks.setdefault(parent, []).append(' ')
+        stack.append((block, hidden))
+
+    def text(value):
+        if not stack:
+            return
+        block, hidden = stack[-1]
+        if block is not None and not hidden:
+            blocks.setdefault(block, []).append(value)
+
+    parser.StartElementHandler = start
+    parser.EndElementHandler = lambda _: stack.pop()
+    parser.CharacterDataHandler = text
+    parser.Parse(data, True)
+    return blocks, identifiers
+
+
+def anchors(left, right, size=5):
+    # Unique phrases anchor the diff without searching the whole book for each cue.
+    def unique(tokens):
+        indexes = {}
+        for index in range(len(tokens) - size + 1):
+            gram = tuple(tokens[index:index + size])
+            indexes[gram] = -1 if gram in indexes else index
+        return indexes
+
+    left_index, right_index = unique(left), unique(right)
+    pairs = sorted((i, right_index.get(gram, -1)) for gram, i in left_index.items() if i >= 0)
+    tails, ends, chain = [], [], []
+    for i, j in pairs:
+        if j < 0:
+            continue
+        slot = bisect_left(tails, j)
+        chain.append((i, j, ends[slot - 1] if slot else -1))
+        if slot == len(tails):
+            tails.append(j)
+            ends.append(len(chain) - 1)
+        else:
+            tails[slot], ends[slot] = j, len(chain) - 1
+    ordered = []
+    index = ends[-1] if ends else -1
+    while index >= 0:
+        i, j, index = chain[index]
+        ordered.append((i, j, size))
+    return list(reversed(ordered))
+
+
+def align(left, right):
+    previous_i = previous_j = 0
+    for i, j, length in [*anchors(left, right), (len(left), len(right), 0)]:
+        if i > previous_i and j > previous_j and (i - previous_i) * (j - previous_j) <= 500_000:
+            matcher = SequenceMatcher(None, left[previous_i:i], right[previous_j:j], autojunk=False)
+            for a, b, count in matcher.get_matching_blocks():
+                for step in range(count):
+                    yield previous_i + a + step, previous_j + b + step
+        skip = max(0, previous_i - i, previous_j - j)
+        for step in range(skip, length):
+            yield i + step, j + step
+        previous_i = max(previous_i, i + length)
+        previous_j = max(previous_j, j + length)
+
+
+def match_cues(cues, targets, source_words):
+    spoken, owners, counts = [], [], []
+    for index, (_, _, text) in enumerate(cues):
+        tokens = words(text)
+        spoken.extend(tokens)
+        owners.extend([index] * len(tokens))
+        counts.append(len(tokens))
+    votes = defaultdict(Counter)
+    for i, j in align(spoken, source_words):
+        votes[owners[i]][targets[j]] += 1
+    clips = defaultdict(list)
+    previous = (-1, -1)
+    matched = 0
+    for index, (begin, end, _) in enumerate(cues):
+        choices = votes[index]
+        if not choices or sum(choices.values()) * 2 < counts[index]:
+            continue
+        target = min(choices, key=lambda key: (-choices[key], key))
+        if target < previous:
+            continue
+        doc, offset = target
+        if clips[doc] and clips[doc][-1][0] == offset and clips[doc][-1][2] == begin:
+            clips[doc][-1] = (offset, clips[doc][-1][1], end)
+        else:
+            clips[doc].append((offset, begin, end))
+        previous = target
+        matched += 1
+    return clips, matched
+
+
+def add_markup(data, ids, offsets):
+    # Insert IDs without reserializing the source XHTML or changing its whitespace.
+    taken = set(ids.values())
+    edits = []
+    for offset in sorted(set(offsets) - ids.keys()):
+        if data[offset:offset + 1] != b'<':
+            raise ValueError('Cannot add anchors to non-ASCII-compatible XHTML')
+        end = TAG_END.match(data, offset).end() - 1
+        if data[end - 1:end] == b'/':
+            end -= 1
+        anchor = f'readalong-{offset}'
+        while anchor in taken:
+            anchor += '-x'
+        ids[offset] = anchor
+        edits.append((end, f' id="{anchor}"'.encode()))
+    parts, start = [], 0
+    for end, attr in edits:
+        parts.extend([data[start:end], attr])
+        start = end
+    parts.append(data[start:])
+    return b''.join(parts)
+
+
+def package_path(archive):
+    container = ET.fromstring(archive.read('META-INF/container.xml'))
+    rootfiles = container.findall('.//{*}rootfile')
+    if len(rootfiles) != 1:
+        raise ValueError('Expected an EPUB with a single package document')
+    return rootfiles[0].attrib['full-path']
+
+
+def write_epub(destination, source, audio, cues):
+    with zipfile.ZipFile(source) as original, zipfile.ZipFile(destination, 'w', zipfile.ZIP_DEFLATED) as book:
+        if 'META-INF/signatures.xml' in original.namelist():
+            raise ValueError('Cannot modify a signed EPUB')
+        opf = package_path(original)
+        parent = posixpath.dirname(opf)
+        package = minidom.parseString(original.read(opf))
+        if package.documentElement.getAttribute('version') != '3.0':
+            raise ValueError('The source must be EPUB 3')
+        metadata, manifest, spine = (package.getElementsByTagNameNS(OPF_NS, name)[0] for name in ('metadata', 'manifest', 'spine'))
+        items = {item.getAttribute('id'): item for item in manifest.getElementsByTagNameNS(OPF_NS, 'item')}
+        if any(item.hasAttribute('media-overlay') for item in items.values()):
+            raise ValueError('The original EPUB already has Media Overlays')
+        used_ids = {el.getAttribute('id') for el in package.getElementsByTagName('*') if el.hasAttribute('id')}
+        folder = 'readalong'
+        while any(name.startswith(posixpath.join(parent, folder) + '/') for name in original.namelist()) or any(i.startswith(folder + '-') for i in used_ids):
+            folder += '-new'
+
+        def append(node, name, **attrs):
+            prefix = package.documentElement.prefix
+            element = package.createElementNS(OPF_NS, f'{prefix}:{name}' if prefix else name)
+            for key, value in attrs.items():
+                element.setAttribute(key, value)
+            node.appendChild(element)
+            return element
+
+        def item(stem, extension, media_type):
+            path = f'{folder}/{stem}.{extension}'
+            identifier = f'{folder}-{stem}'
+            append(manifest, 'item', id=identifier, href=path, **{'media-type': media_type})
+            return identifier, posixpath.join(parent, path)
+
+        def duration(value, **attrs):
+            append(metadata, 'meta', property='media:duration', **attrs).appendChild(package.createTextNode(clock(value)))
+
+        docs, source_words, targets = [], [], []
+        seen = set()
+        for ref in spine.getElementsByTagNameNS(OPF_NS, 'itemref'):
+            entry = items[ref.getAttribute('idref')]
+            if entry.getAttribute('media-type') != 'application/xhtml+xml':
+                continue
+            url = urlsplit(entry.getAttribute('href'))
+            path = posixpath.normpath(posixpath.join(parent, unquote(url.path)))
+            if url.scheme or path in seen:
+                continue
+            seen.add(path)
+            data = original.read(path)
+            blocks, ids = read_xhtml(data)
+            for offset, parts in blocks.items():
+                tokens = words(''.join(parts))
+                source_words.extend(tokens)
+                targets.extend([(len(docs), offset)] * len(tokens))
+            docs.append((entry, path, data, ids))
+
+        clips, matched = match_cues(cues, targets, source_words)
+        if not matched:
+            raise ValueError('Could not match any cues to the original EPUB text')
+        _, audio_path = item('narration', 'm4a', 'audio/mp4')
+        replacements = {}
+        total = 0
+        for index, sections in clips.items():
+            entry, path, data, ids = docs[index]
+            identifier, smil_path = item(f'section-{index + 1}', 'smil', 'application/smil+xml')
+            entry.setAttribute('media-overlay', identifier)
+            replacements[path] = add_markup(data, ids, (offset for offset, _, _ in sections))
+            href = quote(posixpath.relpath(path, posixpath.dirname(smil_path)))
+            audio_href = posixpath.basename(audio_path)
+            timeline = '\n'.join(
+                f'<par><text src="{href}#{quote(ids[offset], safe="")}"/><audio src="{audio_href}" clipBegin="{clock(begin)}" clipEnd="{clock(end)}"/></par>'
+                for offset, begin, end in sections
+            )
+            replacements[smil_path] = f'{XML}<smil xmlns="http://www.w3.org/ns/SMIL" xmlns:epub="{EPUB_NS}" version="3.0">\n<body><seq epub:textref="{href}">\n{timeline}\n</seq></body>\n</smil>'
+            length = sum(end - begin for _, begin, end in sections)
+            duration(length, refines=f'#{identifier}')
+            total += length
+        duration(total)
+        modified = next((el for el in metadata.getElementsByTagNameNS(OPF_NS, 'meta') if el.getAttribute('property') == 'dcterms:modified'), None)
+        if modified is None:
+            modified = append(metadata, 'meta', property='dcterms:modified')
+        while modified.firstChild:
+            modified.removeChild(modified.firstChild)
+        modified.appendChild(package.createTextNode(datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')))
+        replacements[opf] = package.toxml(encoding='utf-8')
+        book.writestr('mimetype', 'application/epub+zip', compress_type=zipfile.ZIP_STORED)
+        for info in original.infolist():
+            if info.filename != 'mimetype':
+                data = replacements.pop(info.filename) if info.filename in replacements else original.read(info)
+                book.writestr(info, data)
+        for name, data in replacements.items():
+            book.writestr(name, data)
+        book.write(audio, audio_path, compress_type=zipfile.ZIP_STORED)
+    return matched
+
+
+def probe(audio):
+    return json.loads(subprocess.check_output([
+        'ffprobe', '-v', 'error', '-select_streams', 'a:0', '-show_entries',
+        'stream=duration', '-of', 'json', str(audio),
+    ]))
+
+
+def main():
+    parser = argparse.ArgumentParser(description='Add synchronized ebook2audiobook narration to the original EPUB 3.')
+    parser.add_argument('input', type=Path, help='output directory containing one M4B/VTT pair, or the M4B file')
+    parser.add_argument('-o', '--output', type=Path, help='destination (default: original EPUB filename + " - Read Along.epub" beside the audio)')
+    parser.add_argument('--source-epub', type=Path, help='original EPUB (default: the only source EPUB beside the audio)')
+    args = parser.parse_args()
+    audio = args.input.expanduser().resolve()
+    if audio.is_dir():
+        pairs = [p for p in audio.glob('*.m4b') if p.with_suffix('.vtt').is_file()]
+        if len(pairs) != 1:
+            raise ValueError('Expected one matching M4B/VTT pair. Pass the M4B file directly to select a book.')
+        audio = pairs[0]
+    vtt = audio.with_suffix('.vtt')
+    output = args.output.expanduser().resolve() if args.output else None
+    sources = [
+        p for p in audio.parent.glob('*.epub')
+        if p != output and not p.name.lower().endswith(('.readalong.epub', OUTPUT_SUFFIX.lower()))
+    ]
+    source = args.source_epub or (sources[0] if len(sources) == 1 else None)
+    if source is None:
+        raise ValueError('Pass --source-epub to select the original EPUB')
+    source = source.expanduser()
+    output = output or audio.with_name(source.stem + OUTPUT_SUFFIX)
+    if output.exists():
+        raise FileExistsError(f'Output already exists: {output}')
+    with tempfile.TemporaryDirectory(dir=output.parent) as temp:
+        remuxed = Path(temp) / 'narration.m4a'
+        subprocess.run([
+            'ffmpeg', '-nostdin', '-v', 'error', '-i', str(audio), '-map', '0:a:0', '-c:a', 'copy',
+            '-map_chapters', '-1', '-map_metadata', '-1', '-movflags', '+faststart', str(remuxed),
+        ], check=True)
+        duration = int(Decimal(probe(remuxed)['streams'][0]['duration']) * 1000)
+        cues = read_cues(vtt, duration)
+        result = Path(temp) / 'readalong.epub'
+        matched = write_epub(result, source, remuxed, cues)
+        output.hardlink_to(result)
+    print(f'{output} ({matched:,}/{len(cues):,} cues matched to the original text)')
+    if matched < len(cues):
+        print('Unmatched narration remains embedded but is skipped during read-along playback.', file=sys.stderr)
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except (OSError, ValueError, KeyError, IndexError, ET.ParseError, expat.ExpatError, zipfile.BadZipFile, subprocess.CalledProcessError) as error:
+        sys.exit(f'audiobook-to-epub: {error}')
