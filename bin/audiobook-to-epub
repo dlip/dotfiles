@@ -11,7 +11,7 @@ import unicodedata
 import xml.etree.ElementTree as ET
 import zipfile
 from bisect import bisect_left
-from collections import Counter, defaultdict
+from collections import defaultdict
 from datetime import datetime, timezone
 from decimal import Decimal
 from difflib import SequenceMatcher
@@ -31,6 +31,7 @@ TIMING = re.compile(rf'({TIMESTAMP})[ \t]+-->[ \t]+({TIMESTAMP})(?:[ \t].*)?')
 TOKEN = re.compile(r'[^\W_]+', re.UNICODE)
 TEXT_BLOCKS = set('address article aside blockquote body caption dd div dt figcaption footer h1 h2 h3 h4 h5 h6 header li p pre section td th'.split())
 HIDDEN = set('audio head math nav rt script style svg video'.split())
+HEADINGS = {'h1', 'h2', 'h3', 'h4', 'h5', 'h6'}
 TAG_END = re.compile(rb'''(?:[^>"']|"[^"]*"|'[^']*')*>''')
 
 
@@ -86,7 +87,7 @@ def words(text):
 
 def read_xhtml(data):
     parser = expat.ParserCreate(namespace_separator=' ')
-    blocks, identifiers, stack = {}, {}, []
+    blocks, identifiers, headings, stack = {}, {}, set(), []
 
     def start(name, attrs):
         namespace, _, tag = name.rpartition(' ')
@@ -95,7 +96,10 @@ def read_xhtml(data):
         offset = parser.CurrentByteIndex
         if 'id' in attrs:
             identifiers[offset] = attrs['id']
-        block = offset if tag in TEXT_BLOCKS else parent
+        heading = tag in HEADINGS or attrs.get('role') == 'heading'
+        if heading:
+            headings.add(offset)
+        block = offset if tag in TEXT_BLOCKS or heading else parent
         if parent is not None and tag in {'br', 'hr', 'img'} and not hidden:
             blocks.setdefault(parent, []).append(' ')
         stack.append((block, hidden))
@@ -111,7 +115,7 @@ def read_xhtml(data):
     parser.EndElementHandler = lambda _: stack.pop()
     parser.CharacterDataHandler = text
     parser.Parse(data, True)
-    return blocks, identifiers
+    return blocks, identifiers, headings
 
 
 def anchors(left, right, size=5):
@@ -159,32 +163,62 @@ def align(left, right):
         previous_j = max(previous_j, j + length)
 
 
-def match_cues(cues, targets, source_words):
-    spoken, owners, counts = [], [], []
+def cue_targets(matches, headings, previous):
+    available = {target: positions for target, positions in matches.items() if target >= previous}
+    if not available:
+        return []
+    best = min(available, key=lambda target: (-len(available[target]), target))
+    selected = {best}
+    for target, positions in available.items():
+        size = headings.get(target)
+        heading_match = size and len(positions) >= max(min(3, size), (size + 1) // 2)
+        consecutive_words = any(last - first == 2 for first, last in zip(positions, positions[2:]))
+        if heading_match or consecutive_words:
+            selected.add(target)
+    if best in headings:
+        body = [target for target in available if target not in headings and len(available[target]) >= 2]
+        if body:
+            selected.add(min(body, key=lambda target: (-len(available[target]), target)))
+    return sorted(selected)
+
+
+def match_cues(cues, targets, source_words, headings):
+    spoken, owners, starts, counts = [], [], [], []
     for index, (_, _, text) in enumerate(cues):
         tokens = words(text)
+        starts.append(len(spoken))
         spoken.extend(tokens)
         owners.extend([index] * len(tokens))
         counts.append(len(tokens))
-    votes = defaultdict(Counter)
+    votes = defaultdict(lambda: defaultdict(list))
     for i, j in align(spoken, source_words):
-        votes[owners[i]][targets[j]] += 1
+        cue = owners[i]
+        votes[cue][targets[j]].append(i - starts[cue])
     clips = defaultdict(list)
     previous = (-1, -1)
     matched = 0
     for index, (begin, end, _) in enumerate(cues):
         choices = votes[index]
-        if not choices or sum(choices.values()) * 2 < counts[index]:
+        if not choices or sum(map(len, choices.values())) * 2 < counts[index]:
             continue
-        target = min(choices, key=lambda key: (-choices[key], key))
-        if target < previous:
+        selected = cue_targets(choices, headings, previous)
+        if not selected:
             continue
-        doc, offset = target
-        if clips[doc] and clips[doc][-1][0] == offset and clips[doc][-1][2] == begin:
-            clips[doc][-1] = (offset, clips[doc][-1][1], end)
-        else:
-            clips[doc].append((offset, begin, end))
-        previous = target
+        if end - begin < len(selected):
+            selected = [max(selected, key=lambda target: len(choices[target]))]
+        boundaries = [begin]
+        # WebVTT only times the whole cue; estimate internal breaks from word positions.
+        for i, (left, right) in enumerate(zip(selected, selected[1:]), 1):
+            position = (choices[left][-1] + 1 + choices[right][0]) / 2
+            point = begin + round((end - begin) * position / counts[index])
+            boundaries.append(max(boundaries[-1] + 1, min(point, end - (len(selected) - i))))
+        boundaries.append(end)
+        for (doc, offset), start, stop in zip(selected, boundaries, boundaries[1:]):
+            if clips[doc] and clips[doc][-1][0] == offset and clips[doc][-1][2] == start:
+                clips[doc][-1] = (offset, clips[doc][-1][1], stop)
+            else:
+                clips[doc].append((offset, start, stop))
+        previous = selected[-1]
         matched += 1
     return clips, matched
 
@@ -256,6 +290,7 @@ def write_epub(destination, source, audio, cues):
             append(metadata, 'meta', property='media:duration', **attrs).appendChild(package.createTextNode(clock(value)))
 
         docs, source_words, targets = [], [], []
+        headings = {}
         seen = set()
         for ref in spine.getElementsByTagNameNS(OPF_NS, 'itemref'):
             entry = items[ref.getAttribute('idref')]
@@ -267,14 +302,17 @@ def write_epub(destination, source, audio, cues):
                 continue
             seen.add(path)
             data = original.read(path)
-            blocks, ids = read_xhtml(data)
+            blocks, ids, heading_offsets = read_xhtml(data)
             for offset, parts in blocks.items():
                 tokens = words(''.join(parts))
+                target = (len(docs), offset)
+                if offset in heading_offsets:
+                    headings[target] = len(tokens)
                 source_words.extend(tokens)
-                targets.extend([(len(docs), offset)] * len(tokens))
+                targets.extend([target] * len(tokens))
             docs.append((entry, path, data, ids))
 
-        clips, matched = match_cues(cues, targets, source_words)
+        clips, matched = match_cues(cues, targets, source_words, headings)
         if not matched:
             raise ValueError('Could not match any cues to the original EPUB text')
         _, audio_path = item('narration', 'm4a', 'audio/mp4')
