@@ -1,0 +1,144 @@
+#!/usr/bin/env python3
+import argparse
+import json
+import re
+import runpy
+import subprocess
+import sys
+import tempfile
+import xml.etree.ElementTree as ET
+import zipfile
+from functools import cache
+from pathlib import Path
+from xml.parsers import expat
+
+
+SHARED = runpy.run_path(str(Path(__file__).resolve().with_name('audiobook-to-epub')))
+MARKER = re.compile(r'\[(?:break|pause)\]', re.IGNORECASE)
+SNAPSHOT_PREFIX = '__saved_'
+
+
+def only(paths, description):
+    paths = list(paths)
+    if len(paths) != 1:
+        raise ValueError(f'Expected one {description}, found {len(paths)}')
+    return paths[0]
+
+
+def flac_samples(path):
+    with path.open('rb') as stream:
+        header = stream.read(26)
+    if len(header) != 26 or header[:4] != b'fLaC' or header[4] & 0x7f or header[5:8] != b'\x00\x00\x22':
+        raise ValueError(f'No FLAC STREAMINFO: {path}')
+    packed = int.from_bytes(header[18:26], 'big')
+    rate, frames = packed >> 44, packed & ((1 << 36) - 1)
+    if not rate or not frames:
+        raise ValueError(f'Unknown FLAC duration: {path}')
+    return rate, frames
+
+
+def read_project(folder, snapshot, rate, frames):
+    blocks = json.loads(snapshot.read_text(encoding='utf-8'))['blocks']
+    cues, sentence_files, breaks = [], [], []
+    total = 0
+    for block in blocks:
+        if not block['keep']:
+            continue
+        block_id = block['id']
+        if not block_id or block_id in {'.', '..'} or Path(block_id).name != block_id:
+            raise ValueError(f'Invalid block ID: {block_id!r}')
+        for index, sentence in enumerate(block['sentences']):
+            clip = folder / 'chapters' / 'sentences' / block_id / f'{index}.flac'
+            clip_rate, samples = flac_samples(clip)
+            if clip_rate != rate:
+                raise ValueError(f'Sample rate does not match the combined FLAC: {clip}')
+            begin = total * 1000 // rate
+            total += samples
+            end = total * 1000 // rate
+            positions = [
+                len(SHARED['words'](MARKER.sub(' ', sentence[:mark.start()])))
+                for mark in MARKER.finditer(sentence) if mark.group().lower() == '[break]'
+            ]
+            breaks.append(positions)
+            cues.append((begin, end, MARKER.sub(' ', sentence).strip()))
+            sentence_files.append(clip)
+    if not cues or total != frames:
+        raise ValueError('Sentence clips do not add up to the combined FLAC. Use a complete temp job and its own audio.')
+    return cues, sentence_files, breaks
+
+
+@cache
+def silence_intervals(path):
+    result = subprocess.run([
+        'ffmpeg', '-nostdin', '-hide_banner', '-i', str(path),
+        '-af', 'silencedetect=noise=-40dB:d=0.25', '-f', 'null', '-',
+    ], check=True, capture_output=True, text=True)
+    events = re.findall(r'silence_(start|end):\s*([0-9.]+)', result.stderr)
+    start = None
+    intervals = []
+    for event, seconds in events:
+        point = round(float(seconds) * 1000)
+        if event == 'start':
+            start = point
+        elif start is not None:
+            intervals.append((start, point))
+            start = None
+    return intervals
+
+
+def pause_refiner(cues, sentence_files, breaks):
+    def refine(index, word_position, estimate):
+        if not any(abs(word_position - marker) <= 2 for marker in breaks[index]):
+            return estimate
+        begin, end, _ = cues[index]
+        length = end - begin
+        guess = estimate - begin
+        window = min(2500, max(650, length // 5))
+        pauses = [
+            (max(start - guess, guess - stop, 0), start - stop, stop)
+            for start, stop in silence_intervals(sentence_files[index])
+            if start >= 150 and stop <= length - 150 and start - window <= guess <= stop + window
+        ]
+        return begin + min(pauses)[2] if pauses else estimate
+    return refine
+
+
+def main():
+    parser = argparse.ArgumentParser(description='Build a read-along EPUB 3 from a completed ebook2audiobook temp job.')
+    parser.add_argument('input', type=Path, help='temp book directory containing __saved_*.json, a combined FLAC, and chapters/sentences/')
+    parser.add_argument('--source-epub', type=Path, help='original styled EPUB (default: the original EPUB in the temp job)')
+    parser.add_argument('-o', '--output', type=Path, help='destination (default: ORIGINAL - Read Along.epub beside the source EPUB)')
+    args = parser.parse_args()
+    folder = args.input.expanduser().resolve()
+    snapshot = only(folder.glob(f'{SNAPSHOT_PREFIX}*.json'), 'saved JSON snapshot')
+    audio = only(folder.glob('*.flac'), 'combined FLAC')
+    original = snapshot.name.removeprefix(SNAPSHOT_PREFIX).removesuffix('.json') + '.epub'
+    source = (args.source_epub or folder / original).expanduser().absolute()
+    if not source.is_file():
+        raise ValueError(f'Original EPUB not found: {source}. Pass --source-epub to select it.')
+    output = (args.output or source.with_name(source.stem + SHARED['OUTPUT_SUFFIX'])).expanduser().absolute()
+    if output.exists():
+        raise FileExistsError(f'Output already exists: {output}')
+    rate, frames = flac_samples(audio)
+    cues, sentence_files, breaks = read_project(folder, snapshot, rate, frames)
+    with tempfile.TemporaryDirectory(dir=output.parent) as temp:
+        narration = Path(temp) / 'narration.m4a'
+        print(f'Encoding narration from {len(cues):,} timed clips. This can take several minutes.', file=sys.stderr)
+        subprocess.run([
+            'ffmpeg', '-nostdin', '-v', 'error', '-i', str(audio), '-map', '0:a:0',
+            '-c:a', 'aac', '-b:a', '80k', '-map_metadata', '-1', '-map_chapters', '-1',
+            '-movflags', '+faststart', str(narration),
+        ], check=True)
+        result = Path(temp) / 'readalong.epub'
+        matched = SHARED['write_epub'](result, source, narration, cues, pause_refiner(cues, sentence_files, breaks))
+        output.hardlink_to(result)
+    print(f'{output} ({matched:,}/{len(cues):,} cues matched to the original text)')
+    if matched < len(cues):
+        print('Unmatched narration remains embedded but is skipped during read-along playback.', file=sys.stderr)
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except (OSError, ValueError, KeyError, IndexError, ET.ParseError, expat.ExpatError, zipfile.BadZipFile, subprocess.CalledProcessError) as error:
+        sys.exit(f'ebook2audiobook-tmp-to-epub: {error}')

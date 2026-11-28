@@ -182,7 +182,7 @@ def cue_targets(matches, headings, previous):
     return sorted(selected)
 
 
-def match_cues(cues, targets, source_words, headings):
+def match_cues(cues, targets, source_words, headings, refine_split=None):
     spoken, owners, starts, counts = [], [], [], []
     for index, (_, _, text) in enumerate(cues):
         tokens = words(text)
@@ -207,10 +207,14 @@ def match_cues(cues, targets, source_words, headings):
         if end - begin < len(selected):
             selected = [max(selected, key=lambda target: len(choices[target]))]
         boundaries = [begin]
-        # WebVTT only times the whole cue; estimate internal breaks from word positions.
+        # Estimate internal breaks from word positions when no better timing is available.
         for i, (left, right) in enumerate(zip(selected, selected[1:]), 1):
             position = (choices[left][-1] + 1 + choices[right][0]) / 2
             point = begin + round((end - begin) * position / counts[index])
+            if refine_split is not None:
+                refined = refine_split(index, position, point)
+                if boundaries[-1] < refined < end:
+                    point = refined
             boundaries.append(max(boundaries[-1] + 1, min(point, end - (len(selected) - i))))
         boundaries.append(end)
         for (doc, offset), start, stop in zip(selected, boundaries, boundaries[1:]):
@@ -254,7 +258,7 @@ def package_path(archive):
     return rootfiles[0].attrib['full-path']
 
 
-def write_epub(destination, source, audio, cues):
+def write_epub(destination, source, audio, cues, refine_split=None):
     with zipfile.ZipFile(source) as original, zipfile.ZipFile(destination, 'w', zipfile.ZIP_DEFLATED) as book:
         if 'META-INF/signatures.xml' in original.namelist():
             raise ValueError('Cannot modify a signed EPUB')
@@ -312,7 +316,7 @@ def write_epub(destination, source, audio, cues):
                 targets.extend([target] * len(tokens))
             docs.append((entry, path, data, ids))
 
-        clips, matched = match_cues(cues, targets, source_words, headings)
+        clips, matched = match_cues(cues, targets, source_words, headings, refine_split)
         if not matched:
             raise ValueError('Could not match any cues to the original EPUB text')
         _, audio_path = item('narration', 'm4a', 'audio/mp4')
