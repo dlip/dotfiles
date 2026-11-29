@@ -21,6 +21,19 @@
   programs.eden.enable = true;
   services.openssh.enable = true;
 
+  services.fprintd = {
+    enable = true;
+    enablePam = false;
+  };
+  services.displayManager.noctalia-greeter.settings.auth.allow_empty_password = true;
+  # Noctalia's lock screen talks to fprintd directly. Only greetd needs a PAM rule.
+  security.pam.services.greetd.rules.auth.fprintd = {
+    order = config.security.pam.services.greetd.rules.auth.login.order - 10;
+    control = "sufficient";
+    modulePath = "${config.services.fprintd.package}/lib/security/pam_fprintd.so";
+    settings.timeout = 10;
+  };
+
   # Bootloader.
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
