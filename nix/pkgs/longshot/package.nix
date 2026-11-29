@@ -33,7 +33,7 @@ rustPlatform.buildRustPackage {
   version = "0-unstable-${builtins.substring 0 8 src.lastModifiedDate}";
   inherit src;
 
-  cargoHash = "sha256-8bciKQ5C9i3VN2xx45xn3mDT77w1sRLsrp9UTX4ib84=";
+  cargoHash = "sha256-aIpoySIB/QLu35j+JDNy8JG4eId7mfHKQa73MrLCsoU=";
   cargoBuildFlags = [
     "-p"
     "longshot-builder"
@@ -51,6 +51,15 @@ rustPlatform.buildRustPackage {
   nativeCheckInputs = [ clang ];
 
   postPatch = ''
+    # The release parser deliberately omits this debug-only command.
+    substituteInPlace builder/crates/longshot-builder/src/main.rs \
+      --replace-fail '            assert!(taken.contains(c), "{c} in COMMANDS is no command parse takes");' \
+        '            if *c != "panic-test" || cfg!(debug_assertions) {
+                assert!(taken.contains(c), "{c} in COMMANDS is no command parse takes");
+            }'
+    substituteInPlace builder/crates/longshot-builder/src/from_source/cargo.rs \
+      --replace-fail 'let Some(cargo) = std::env::var_os("CARGO").map(PathBuf::from) else { return };' \
+        'let cargo = PathBuf::from(std::env::var_os("LONGSHOT_TEST_CARGO").expect("test toolchain is set"));'
     substituteInPlace builder/crates/build-compile/src/packages.rs \
       --replace-fail '(Some(c), Some(l)) => Ok((c, l)),' \
         '(Some(c), Some(mut l)) => { l.push("-Wl,-rpath,${lib.getLib ffmpeg}/lib".into()); Ok((c, l)) },'
@@ -63,6 +72,15 @@ rustPlatform.buildRustPackage {
 
   postBuild = ''
     cargo build --frozen --target ${target} --profile game -p longshot-rs -j "$NIX_BUILD_CORES"
+  '';
+
+  preCheck = ''
+    # Upstream's test expects cargo and rustc in the same toolchain directory.
+    testBin="$TMPDIR/longshot-test-toolchain/bin"
+    mkdir -p "$testBin"
+    ln -s "$(command -v cargo)" "$testBin/cargo"
+    ln -s "$(command -v rustc)" "$testBin/rustc"
+    export LONGSHOT_TEST_CARGO="$testBin/cargo"
   '';
 
   installPhase = ''

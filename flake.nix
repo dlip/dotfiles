@@ -10,10 +10,6 @@
       url = "git+https://git.eden-emu.dev/NuLLxD/eden-fefw?ref=main&shallow=1";
       flake = false;
     };
-    hookshot = {
-      url = "git+https://git.notrexed.dev/Hookshot/Hookshot.git?ref=main&shallow=1";
-      flake = false;
-    };
     lichii = {
       url = "github:zortos293/Lichii/nx2";
       flake = false;

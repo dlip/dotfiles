@@ -175,8 +175,6 @@
 !/nix/**
 !/nix/modules/nixos/umbriel.nix
 !/nix/pkgs/eden-fefw/package.nix
-!/nix/pkgs/hookshot/linux-game-build.patch
-!/nix/pkgs/hookshot/package.nix
 !/nix/pkgs/lichii/package.nix
 !/nix/pkgs/longshot/package.nix
 !/nix/pkgs/manatan/fix-anki-sentence-mapping.patch
