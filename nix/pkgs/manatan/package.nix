@@ -69,8 +69,8 @@ let
   };
 
   extensionServer = fetchurl {
-    url = "https://github.com/KolbyML/Manatan/releases/download/v6.2.19/manatan-runtime-extension-server-e0b8c0cb02db80e089091697a22b5795db61d9dc850405339da02732d1f5b09d.zip";
-    hash = "sha256-CecmAw6v4Ztw0PqniBLq4abSJ14H29v+OCvch93s8rY=";
+    url = "https://github.com/KolbyML/Manatan/releases/download/v6.3.36/manatan-runtime-extension-server-542b979acd243a10de0f98cb3d75da574ede080a4b34c8e92569ff62d1916523.zip";
+    hash = "sha256-NviCVx3vD+5CymlIL8Fs9mZuQXBUPD5d6m6a3W4ukGA=";
   };
 
   serverLibrary =

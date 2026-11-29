@@ -10,7 +10,7 @@ let
     gofumpt
     gopls
     gotools
-    hadolint
+    # hadolint
     lua-language-server
     markdownlint-cli2
     marksman

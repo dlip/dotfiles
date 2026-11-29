@@ -1,6 +1,7 @@
 {
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    nixpkgs-obsidian.url = "github:NixOS/nixpkgs/0bb8272318b4ca41bf0edc6224df3e3e3046b70d";
     nixpkgs-stable.url = "github:NixOS/nixpkgs/nixos-26.05";
     eden = {
       url = "github:Daaboulex/eden-nix";

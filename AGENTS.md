@@ -17,7 +17,7 @@ Because the repo lives in `~`, the `.gitignore` uses an **ignore-everything-then
 
 ### When you add a new file
 
-You **must** add a corresponding `!/<path>` entry to `.gitignore` so git will track it. Place the entry in the appropriate sorted section (top-level dotfiles, `Library/`, `.config/`, etc.) to keep the file organized.
+Unless the directory already has a `**` wildcard, you **must** add a corresponding `!/<path>` entry to `.gitignore` so git will track it. Place the entry in the appropriate sorted section (top-level dotfiles, `Library/`, `.config/`, etc.) to keep the file organized.
 
 ### When you delete a tracked file
 
@@ -90,3 +90,12 @@ Always ask the user to run commands that require `sudo`, including `nixos-rebuil
 - This repo is configuration-only. Don't add build artifacts, caches, or generated files.
 - Many configs reference [Catppuccin Macchiato](https://github.com/catppuccin/catppuccin) as the color scheme.
 - Shell scripts in `bin/` should be executable and have shebangs.
+
+## Aliases
+
+When the user mentions these you should follow the steps
+
+- `nixupdate`
+  - Update the flake inputs
+  - Do a nixos-rebuild and if it fails try to fix the errors and run again
+  - Tell the user when its successful and show them how to switch to the new version
