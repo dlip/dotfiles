@@ -41,8 +41,6 @@
 !/.config/chordgen/config_directional.yaml
 !/.config/chordgen/progress.json
 !/.config/chordgen/training.txt
-!/.config/discord/
-!/.config/discord/settings.json
 !/.config/ghostty/
 !/.config/ghostty/config
 !/.config/git/
