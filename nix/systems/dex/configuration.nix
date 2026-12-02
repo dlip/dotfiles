@@ -576,6 +576,8 @@ rec {
   # SparkyFitness enables its own PostgreSQL via the module when
   # database.createLocally is true (the default).
   services.postgresql.enable = true;
+  # Keep using the existing PostgreSQL 16 cluster without SparkyFitness's pin.
+  services.postgresql.package = lib.mkOverride 900 pkgs.postgresql_16;
 
   sops.secrets.romm-env = {
     restartUnits = [
@@ -644,9 +646,9 @@ rec {
     backendPackage = lib.mkForce (
       self.inputs.sparkyfitness.packages.${pkgs.system}.sparkyfitness-server.overrideAttrs (old: {
         doCheck = false;
-        pnpmDeps = old.pnpmDeps.overrideAttrs {
-          outputHash = "sha256-r9XoqmYxxdhR3Esti6X63o0gNY1ecZxpUWZ1J/si3/Q=";
-        };
+        # pnpmDeps = old.pnpmDeps.overrideAttrs {
+        #   outputHash = "sha256-X4rEfgxFWYkFvbR723oV2RMA+L6JOTIfhQtsPd6Eh8U=";
+        # };
       })
     );
     frontendPackage = lib.mkForce (
@@ -741,6 +743,12 @@ rec {
   # FRIGATE_TAPO_BACK_DOOR_USER=back-door-camera-account
   # FRIGATE_TAPO_BACK_DOOR_PASSWORD=url-encoded-password
   sops.secrets.frigate-tapo-env = { };
+  services.nginx.virtualHosts."frigate.${domain}".listen = [
+    {
+      addr = "127.0.0.1";
+      port = 8971;
+    }
+  ];
   services.frigate = {
     enable = true;
     hostname = "frigate.${domain}";

@@ -157,7 +157,7 @@
     };
     nixgl.url = "github:nix-community/nixGL";
     tududi.url = "github:dlip/tududi/feature/nixos-module";
-    sparkyfitness.url = "github:CodeWithCJ/SparkyFitness";
+    sparkyfitness.url = "github:CodeWithCJ/SparkyFitness/v1.13.2";
   };
 
   outputs =
