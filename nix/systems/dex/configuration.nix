@@ -442,7 +442,6 @@ rec {
     with pkgs;
     groups.extra
     ++ [
-      ebook2audiobook
       restic
       restic-dex
       switch-library-manager
@@ -685,42 +684,42 @@ rec {
     port = 13378;
   };
 
-  # Reserve the old IDs while files outside the app state still use them.
-  users.groups.ebook2audiobook.gid = 964;
-  users.users.ebook2audiobook = {
-    isSystemUser = true;
-    uid = 969;
-    group = "ebook2audiobook";
-    description = "Reserved ebook2audiobook UID";
-  };
-
-  users.groups.ebook2audiobook-web = { };
-  users.users.ebook2audiobook-web = {
-    isSystemUser = true;
-    group = "ebook2audiobook-web";
-    home = "/var/lib/ebook2audiobook";
-  };
-
-  systemd.services.ebook2audiobook = {
-    description = "ebook2audiobook web UI";
-    wantedBy = [ "multi-user.target" ];
-    wants = [ "network-online.target" ];
-    after = [ "network-online.target" ];
-    environment = {
-      HOME = "/var/lib/ebook2audiobook";
-      DO_NOT_TRACK = "1";
-    };
-    serviceConfig = {
-      ExecStart = lib.getExe pkgs.ebook2audiobook;
-      User = "ebook2audiobook-web";
-      Group = "ebook2audiobook-web";
-      StateDirectory = "ebook2audiobook";
-      StateDirectoryMode = "0700";
-      WorkingDirectory = "/var/lib/ebook2audiobook";
-      Restart = "on-failure";
-      RestartSec = "30s";
-    };
-  };
+  # # Reserve the old IDs while files outside the app state still use them.
+  # users.groups.ebook2audiobook.gid = 964;
+  # users.users.ebook2audiobook = {
+  #   isSystemUser = true;
+  #   uid = 969;
+  #   group = "ebook2audiobook";
+  #   description = "Reserved ebook2audiobook UID";
+  # };
+  #
+  # users.groups.ebook2audiobook-web = { };
+  # users.users.ebook2audiobook-web = {
+  #   isSystemUser = true;
+  #   group = "ebook2audiobook-web";
+  #   home = "/var/lib/ebook2audiobook";
+  # };
+  #
+  # systemd.services.ebook2audiobook = {
+  #   description = "ebook2audiobook web UI";
+  #   wantedBy = [ "multi-user.target" ];
+  #   wants = [ "network-online.target" ];
+  #   after = [ "network-online.target" ];
+  #   environment = {
+  #     HOME = "/var/lib/ebook2audiobook";
+  #     DO_NOT_TRACK = "1";
+  #   };
+  #   serviceConfig = {
+  #     ExecStart = lib.getExe pkgs.ebook2audiobook;
+  #     User = "ebook2audiobook-web";
+  #     Group = "ebook2audiobook-web";
+  #     StateDirectory = "ebook2audiobook";
+  #     StateDirectoryMode = "0700";
+  #     WorkingDirectory = "/var/lib/ebook2audiobook";
+  #     Restart = "on-failure";
+  #     RestartSec = "30s";
+  #   };
+  # };
 
   services.mosquitto = {
     enable = true;
