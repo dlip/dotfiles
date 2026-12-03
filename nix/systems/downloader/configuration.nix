@@ -1,6 +1,7 @@
 { self, inputs, ... }:
 {
   pkgs,
+  servicesDir ? "/mnt/services",
   ...
 }:
 let
@@ -80,7 +81,7 @@ in
   services.openvpn.servers = {
     nordvpn = {
       updateResolvConf = true;
-      config = "config /mnt/services/openvpn/nordvpn.ovpn";
+      config = "config ${servicesDir}/openvpn/nordvpn.ovpn";
     };
   };
 

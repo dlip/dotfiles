@@ -977,7 +977,7 @@ rec {
   #   containers.storyteller = {
   #     image = "registry.gitlab.com/storyteller-platform/storyteller:latest";
   #     ports = [ "127.0.0.1:8001:8001" ];
-  #     volumes = [ "/mnt/services/storyteller:/data:rw" ];
+  #     volumes = [ "/media/personal/services/storyteller:/data:rw" ];
   #     # storyteller-env supplies STORYTELLER_SECRET_KEY (openssl rand -base64 32).
   #     environmentFiles = [ config.sops.secrets.storyteller-env.path ];
   #   };
@@ -1112,15 +1112,12 @@ rec {
     enableTun = true;
     config = import ../downloader/configuration.nix top {
       inherit pkgs config;
+      servicesDir = "/media/personal/services";
     };
     privateNetwork = true;
     hostAddress = "10.1.0.1";
     localAddress = "10.1.0.2";
     bindMounts = {
-      "/mnt/services" = {
-        hostPath = "/mnt/services";
-        isReadOnly = false;
-      };
       "/media/media" = {
         hostPath = "/media/media";
         isReadOnly = false;
@@ -1340,10 +1337,11 @@ rec {
     group = "users";
   };
 
+  systemd.services.plex.unitConfig.RequiresMountsFor = [ "/media/personal/services" ];
   services.plex = {
     enable = true;
     openFirewall = true;
-    dataDir = "/mnt/services/plex";
+    dataDir = "/media/personal/services/plex";
     user = "root";
     group = "root";
   };
@@ -1441,13 +1439,15 @@ rec {
   sops.secrets.kavita-token = {
     owner = "kavita";
     group = "kavita";
+    restartUnits = [ "kavita.service" ];
   };
 
   services.kavita = {
     enable = true;
-    tokenKeyFile = config.sops.secrets.kavita-token.path;
+    credentials.token_key = config.sops.secrets.kavita-token.path;
     settings = {
       Port = 6000;
+      TokenKey = "@token_key@";
     };
   };
 
@@ -1619,12 +1619,12 @@ rec {
     VirtualBox VMs
     node_modules
   '';
+  systemd.services.restic-backups-dex.unitConfig.RequiresMountsFor = [ "/media/personal" ];
   services.restic.backups = {
     dex = {
       paths = [
         "/home"
         "/root"
-        "/mnt/services"
         "/mnt/downloader"
         "/mnt/hermes"
         "/mnt/tony"
@@ -1688,6 +1688,7 @@ rec {
         browsable = "yes";
         "read only" = "no";
         "guest ok" = "no";
+        "veto files" = "/services/";
         "create mask" = "0644";
         "directory mask" = "0755";
       };
