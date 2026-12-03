@@ -205,6 +205,7 @@ rec {
       import ../hermes-agent/configuration.nix
         {
           settings = {
+            agent.reasoning_effort = "low";
             model = {
               provider = "custom:litellm";
               default = "gpt-6.2-sol";
@@ -264,6 +265,7 @@ rec {
       import ../hermes-agent/configuration.nix
         {
           settings = {
+            agent.reasoning_effort = "low";
             model = {
               provider = "custom:litellm";
               default = "gpt-6.2-sol";
@@ -333,6 +335,7 @@ rec {
           model_name = "gpt-6.2-sol";
           model_info.mode = "responses";
           litellm_params.model = "chatgpt/gpt-6.2-sol";
+          litellm_params.reasoning_effort = "low";
         }
         {
           model_name = "gpt-6.1-sol";
