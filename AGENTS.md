@@ -87,6 +87,8 @@ Always ask the user to run commands that require `sudo`, including `nixos-rebuil
 
 ## General Guidelines
 
+- Never create or use Git worktrees for this dotfiles repository. Work in the home-directory checkout.
+
 - This repo is configuration-only. Don't add build artifacts, caches, or generated files.
 - Many configs reference [Catppuccin Macchiato](https://github.com/catppuccin/catppuccin) as the color scheme.
 - Shell scripts in `bin/` should be executable and have shebangs.

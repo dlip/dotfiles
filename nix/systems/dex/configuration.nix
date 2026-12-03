@@ -240,7 +240,7 @@ rec {
         isReadOnly = true;
       };
       "/var/lib/hermes" = {
-        hostPath = "/mnt/hermes";
+        hostPath = "/media/personal/services/hermes";
         isReadOnly = false;
       };
       "/var/lib/hermes/workspace/Books" = {
@@ -302,7 +302,7 @@ rec {
         isReadOnly = true;
       };
       "/var/lib/hermes" = {
-        hostPath = "/mnt/tony";
+        hostPath = "/media/personal/services/tony";
         isReadOnly = false;
       };
       "/var/lib/hermes/workspace" = {
@@ -1143,7 +1143,7 @@ rec {
         isReadOnly = false;
       };
       "/var/lib" = {
-        hostPath = "/mnt/downloader/var/lib";
+        hostPath = "/media/personal/services/downloader/var/lib";
         isReadOnly = false;
       };
     };
@@ -1625,9 +1625,6 @@ rec {
       paths = [
         "/home"
         "/root"
-        "/mnt/downloader"
-        "/mnt/hermes"
-        "/mnt/tony"
         "/var/lib"
         "/media/personal"
       ];
