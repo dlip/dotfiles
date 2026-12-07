@@ -73,5 +73,6 @@ video/mp4=mpv.desktop
 x-scheme-handler/abc=plexamp.desktop
 x-scheme-handler/ton=org.telegram.desktop.desktop
 x-scheme-handler/bitwarden=bitwarden.desktop
+x-scheme-handler/freetube=freetube.desktop
 
 [Removed Associations]

@@ -100,6 +100,7 @@
       godot
       # hermes-desktop
       # lichii
+      freetube
       longshot
       manatan
       nup

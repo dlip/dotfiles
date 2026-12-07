@@ -4,9 +4,15 @@
   rustPlatform,
   src,
   clang,
+  cmake,
+  git,
+  glslang,
   lld,
   llvm,
+  nasm,
+  ninja,
   pkg-config,
+  python3,
   ffmpeg,
   SDL2,
   sdl3,
@@ -33,33 +39,35 @@ rustPlatform.buildRustPackage {
   version = "0-unstable-${builtins.substring 0 8 src.lastModifiedDate}";
   inherit src;
 
-  cargoHash = "sha256-aIpoySIB/QLu35j+JDNy8JG4eId7mfHKQa73MrLCsoU=";
+  cargoHash = "sha256-5nAfGfx53o2KdAEZqNW1b/ZK8+EyfyibWZsejcUkcXA=";
   cargoBuildFlags = [
     "-p"
     "longshot-builder"
-    "-p"
-    "longshot-packager"
   ];
   cargoTestFlags = [
     "-p"
     "longshot-builder"
   ];
   nativeBuildInputs = [
+    cmake
+    git
     makeWrapper
     copyDesktopItems
+    nasm
+    ninja
+    python3
   ];
   nativeCheckInputs = [ clang ];
+  dontUseCmakeConfigure = true;
+  dontUseNinjaBuild = true;
+  dontUseNinjaInstall = true;
+  dontUseNinjaCheck = true;
+  env.LONGSHOT_GLSLANG = lib.getExe' glslang "glslang";
 
   postPatch = ''
-    # The release parser deliberately omits this debug-only command.
-    substituteInPlace builder/crates/longshot-builder/src/main.rs \
-      --replace-fail '            assert!(taken.contains(c), "{c} in COMMANDS is no command parse takes");' \
-        '            if *c != "panic-test" || cfg!(debug_assertions) {
-                assert!(taken.contains(c), "{c} in COMMANDS is no command parse takes");
-            }'
-    substituteInPlace builder/crates/longshot-builder/src/from_source/cargo.rs \
-      --replace-fail 'let Some(cargo) = std::env::var_os("CARGO").map(PathBuf::from) else { return };' \
-        'let cargo = PathBuf::from(std::env::var_os("LONGSHOT_TEST_CARGO").expect("test toolchain is set"));'
+    substituteInPlace builder/crates/build-driver/src/sources.rs \
+      --replace-fail 'CARRIED_TREE.get().map(PathBuf::as_path), root' \
+        'CARRIED_TREE.get().map(PathBuf::as_path).or(Some(Path::new("${placeholder "out"}/share/longshot"))), root'
     substituteInPlace builder/crates/build-compile/src/packages.rs \
       --replace-fail '(Some(c), Some(l)) => Ok((c, l)),' \
         '(Some(c), Some(mut l)) => { l.push("-Wl,-rpath,${lib.getLib ffmpeg}/lib".into()); Ok((c, l)) },'
@@ -74,23 +82,15 @@ rustPlatform.buildRustPackage {
     cargo build --frozen --target ${target} --profile game -p longshot-rs -j "$NIX_BUILD_CORES"
   '';
 
-  preCheck = ''
-    # Upstream's test expects cargo and rustc in the same toolchain directory.
-    testBin="$TMPDIR/longshot-test-toolchain/bin"
-    mkdir -p "$testBin"
-    ln -s "$(command -v cargo)" "$testBin/cargo"
-    ln -s "$(command -v rustc)" "$testBin/rustc"
-    export LONGSHOT_TEST_CARGO="$testBin/cargo"
-  '';
-
   installPhase = ''
     runHook preInstall
     tools=$out/share/longshot
     prebuilt=$tools/longshot-rs/prebuilt/linux-x64
     mkdir -p "$tools" "$out/bin"
     cp -r Cargo.toml Cargo.lock assets builder game gpu host longshot-rs third_party tools.lock "$tools/"
+    mkdir -p "$tools/gen"
+    cp -r gen/shaders "$tools/gen/"
     mkdir -p "$prebuilt"
-    target/${target}/release/longshot-packager rust-key --root "$tools" > "$prebuilt/sources.key"
     install -m644 target/${target}/game/liblongshot_rs.a "$prebuilt/"
     install -m755 target/${target}/release/longshot-builder "$out/bin/"
     wrapProgram "$out/bin/longshot-builder" \
