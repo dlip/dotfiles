@@ -413,10 +413,10 @@
     "longshot": {
       "flake": false,
       "locked": {
-        "lastModified": 1796594797,
-        "narHash": "sha256-VQeSi1YZxUqWqRSc7a1XJrT5RxMmbUZKFkgkh3SgCYc=",
+        "lastModified": 1796783721,
+        "narHash": "sha256-Z+c1nh0UFzIs0mAjPyt7fkygixjdRwClCYWHHvxCS2w=",
         "ref": "main",
-        "rev": "802ab11ac21d3527584a0a44ce6328813d3d96cc",
+        "rev": "238971531a277e32983a2641d24a5c6664a000a1",
         "shallow": true,
         "type": "git",
         "url": "https://git.magicbean.dev/MagicBeanDev/Longshot.git"

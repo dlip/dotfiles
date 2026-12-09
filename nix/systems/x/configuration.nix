@@ -96,6 +96,7 @@
     ++ groups.gaming
     ++ [
       bitwarden-desktop
+      codex
       ebook2audiobook
       godot
       # hermes-desktop
