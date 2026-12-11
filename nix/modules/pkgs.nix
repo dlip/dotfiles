@@ -89,9 +89,9 @@
             in
             {
               # Obsidian 1.15.1 crashes reading frame.origin with Electron 45.4.1.
-              obsidian = prev.obsidian.override {
-                electron = inputs.nixpkgs-obsidian.legacyPackages.${system}.electron_45;
-              };
+              # obsidian = prev.obsidian.override {
+              #   electron = inputs.nixpkgs-obsidian.legacyPackages.${system}.electron_45;
+              # };
 
               tagainijisho = prev.tagainijisho.overrideAttrs (old: {
                 patches = old.patches ++ [ ../pkgs/tagainijisho/sqlite-bind-result.patch ];

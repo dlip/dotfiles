@@ -39,7 +39,7 @@ rustPlatform.buildRustPackage {
   version = "0-unstable-${builtins.substring 0 8 src.lastModifiedDate}";
   inherit src;
 
-  cargoHash = "sha256-hnHFnSRwfuu5/ee0dqfwERcaHzZ4fswuV76Bo1Oc9S8=";
+  cargoHash = "sha256-CBsDN5UqEZb4QV5AhW8LkintdV8/bDpEcBfbPfnJDtw=";
   cargoBuildFlags = [
     "-p"
     "longshot-builder"
@@ -66,8 +66,8 @@ rustPlatform.buildRustPackage {
 
   postPatch = ''
     substituteInPlace builder/crates/build-driver/src/sources.rs \
-      --replace-fail 'CARRIED_TREE.get().map(PathBuf::as_path), root' \
-        'CARRIED_TREE.get().map(PathBuf::as_path).or(Some(Path::new("${placeholder "out"}/share/longshot"))), root'
+      --replace-fail 'CARRIED_TREE.get().map(PathBuf::as_path)' \
+        'CARRIED_TREE.get().map(PathBuf::as_path).or(Some(Path::new("${placeholder "out"}/share/longshot")))'
     substituteInPlace builder/crates/build-compile/src/packages.rs \
       --replace-fail '(Some(c), Some(l)) => Ok((c, l)),' \
         '(Some(c), Some(mut l)) => { l.push("-Wl,-rpath,${lib.getLib ffmpeg}/lib".into()); Ok((c, l)) },'

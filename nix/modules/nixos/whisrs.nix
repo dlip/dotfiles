@@ -18,6 +18,17 @@
       };
 
       whisperServer = pkgs.whisper-cpp.override { cudaSupport = cfg.cuda; };
+      backendPort = cfg.port + 1;
+      waitReady = pkgs.writeShellScript "whisper-server-wait-ready" ''
+        for ((i = 0; i < 300; i++)); do
+          if ${pkgs.curl}/bin/curl -sf --max-time 1 "http://127.0.0.1:${toString backendPort}/health" >/dev/null; then
+            exit 0
+          fi
+          kill -0 "$MAINPID" 2>/dev/null || exit 1
+          ${pkgs.coreutils}/bin/sleep 0.1
+        done
+        exit 1
+      '';
 
       # whisrs talks to whisper-server through its generic `asr-sidecar`
       # backend, which needs no patching: whisrs POSTs multipart `file` +
@@ -79,6 +90,12 @@
           description = "Loopback port for the whisper-server sidecar.";
         };
 
+        idleTimeout = lib.mkOption {
+          type = lib.types.str;
+          default = "1h";
+          description = "Idle duration before whisper-server shuts down (systemd.time format).";
+        };
+
         model = lib.mkOption {
           type = lib.types.str;
           default = "base.en";
@@ -123,25 +140,51 @@
           KERNEL=="uinput", SUBSYSTEM=="misc", RUN+="${pkgs.acl}/bin/setfacl -m g:input:rw /dev/$name"
         '';
 
+        # Socket-activated proxy on cfg.port that starts whisper-server on
+        # demand and shuts down after cfg.idleTimeout with no connections.
+        systemd.sockets.whisper-server-proxy = {
+          description = "Socket for whisper-server on-demand proxy";
+          wantedBy = [ "sockets.target" ];
+          listenStreams = [ "127.0.0.1:${toString cfg.port}" ];
+        };
+
+        systemd.services.whisper-server-proxy = {
+          description = "On-demand proxy for whisper-server";
+          requires = [ "whisper-server.service" ];
+          after = [ "whisper-server.service" ];
+          serviceConfig = {
+            ExecStart = "${config.systemd.package}/lib/systemd/systemd-socket-proxyd --exit-idle-time=${cfg.idleTimeout} 127.0.0.1:${toString backendPort}";
+            DynamicUser = true;
+            ProtectSystem = "strict";
+            ProtectHome = true;
+            PrivateTmp = true;
+            NoNewPrivileges = true;
+            RestrictAddressFamilies = [
+              "AF_INET"
+              "AF_UNIX"
+            ];
+          };
+        };
+
         # Transcription sidecar. Bound to loopback only — the HTTP API has no
-        # authentication, so it must not be exposed. System-wide rather than a
-        # user service since it holds the model in memory and has no dependency
-        # on the graphical session.
+        # authentication, so it must not be exposed. Started on demand by
+        # whisper-server-proxy and stopped when the proxy exits on idle.
         systemd.services.whisper-server = {
           description = "whisper.cpp HTTP transcription server (whisrs sidecar)";
-          wantedBy = [ "multi-user.target" ];
           after = [ "network.target" ];
+          unitConfig.StopWhenUnneeded = true;
 
           serviceConfig = {
             ExecStart = lib.concatStringsSep " " [
               "${whisperServer}/bin/whisper-server"
               "--model ${model}"
               "--host 127.0.0.1"
-              "--port ${toString cfg.port}"
+              "--port ${toString backendPort}"
               # Stops "(silence)" / "[BLANK_AUDIO]" style artefacts being typed
               # at the cursor when a phrase is mostly quiet.
               "--suppress-nst"
             ];
+            ExecStartPost = waitReady;
             Restart = "on-failure";
             RestartSec = 3;
 

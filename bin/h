@@ -4,7 +4,7 @@ export SHELL
 
 # Herdr project workspace manager (herdr port of `t`).
 # Picks a project under $PROJECTS with fzf and opens a Herdr workspace for it,
-# with one tab each for editor, shell, git (lazygit), files (yazi), and ai (opencode).
+# with one tab each for editor, shell, git (lazygit), files (yazi), and ai (agy).
 
 PROJECTS="$HOME/code"
 CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/h-projects"
@@ -28,7 +28,7 @@ tab_program() {
     editor) echo "${EDITOR:-vi}" ;;
     git) echo lazygit ;;
     files) echo yazi ;;
-    ai) echo opencode ;;
+    ai) echo agy ;;
     *) echo "" ;;
   esac
 }
@@ -154,10 +154,10 @@ build_workspace() {
     jq -r '.result.root_pane.pane_id')
   herdr pane run "$files_pane" "yazi" >/dev/null
 
-  # ai tab -> opencode
+  # ai tab -> agy
   ai_pane=$(herdr tab create --workspace "$ws_id" --cwd "$dir" --label ai --no-focus |
     jq -r '.result.root_pane.pane_id')
-  herdr pane run "$ai_pane" "opencode" >/dev/null
+  herdr pane run "$ai_pane" "agy" >/dev/null
 
   # Focus the workspace (leaves the editor tab active).
   herdr workspace focus "$ws_id" >/dev/null

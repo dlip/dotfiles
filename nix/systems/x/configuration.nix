@@ -95,6 +95,7 @@
     groups.gui
     ++ groups.gaming
     ++ [
+      antigravity-cli
       bitwarden-desktop
       codex
       ebook2audiobook

@@ -206,7 +206,7 @@ buildFHSEnv {
       wayland
       libxkbcommon
       freetype
-      libz
+      zlib
       libGL
       glib
       gtk3
