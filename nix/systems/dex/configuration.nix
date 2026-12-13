@@ -859,7 +859,7 @@ rec {
   };
 
   services.home-assistant = {
-    enable = false;
+    enable = true;
     package = pkgs.home-assistant.overrideAttrs {
       doCheck = false;
       doInstallCheck = false;
