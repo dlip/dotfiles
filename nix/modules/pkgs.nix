@@ -179,25 +179,17 @@
               #   ) old.dependencies;
               # });
               #
-              # codex = prev.codex.overrideAttrs (old: let
-              #   src = final.fetchFromGitHub {
-              #     owner = "openai";
-              #     repo = "codex";
-              #     tag = "rust-v0.159.2";
-              #     hash = "sha256-fYzQEit5MxsEZw/UaISMbEIsy5iaAcqb7ElEOq9eVgs=";
-              #   };
-              #   cargoHash = "sha256-U20V8MkGJZd+qTOQETzqB25QJPYxJGV89LiR1kToW7A=";
-              # in {
-              #   version = "0.159.2";
-              #   inherit src cargoHash;
-              #   cargoDeps = final.rustPlatform.fetchCargoVendor {
-              #     pname = old.pname;
-              #     version = "0.159.2";
-              #     inherit src;
-              #     sourceRoot = "${src.name}/codex-rs";
-              #     hash = cargoHash;
-              #   };
-              # });
+              codex = prev.codex.overrideAttrs (finalAttrs: _: {
+                version = "0.177.1";
+                buildCommit = "68bee04c62461278e97c4b88a9b04770aaa8539b";
+                src = final.fetchFromGitHub {
+                  owner = "openai";
+                  repo = "codex";
+                  rev = finalAttrs.buildCommit;
+                  hash = "sha256-n6pZ7ZZAmWEpQPSavk2SpHnJ85xKPnItNott/hgXn3A=";
+                };
+                cargoHash = "sha256-VhI0Y14sF+WoMW8TF6tJe1/Km1qcJ0P582tU1Z3zsqs=";
+              });
 
               ebook2audiobook = inputs.ebook2audiobook.packages.${pkgs.stdenv.hostPlatform.system}.default;
               emulationstation-de = final.callPackage ../pkgs/emulationstation-de { };

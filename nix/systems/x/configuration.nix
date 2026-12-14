@@ -96,6 +96,7 @@
     ++ groups.gaming
     ++ [
       antigravity-cli
+      antigravity-ide-fhs
       bitwarden-desktop
       codex
       ebook2audiobook
