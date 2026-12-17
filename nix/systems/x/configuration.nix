@@ -420,6 +420,7 @@
     allowedTCPPorts = [
       3000
       4000
+      4096
       9901
     ];
     allowedUDPPorts = [

@@ -9,6 +9,7 @@
     {
       packages.eden-fefw = pkgs.eden-fefw;
       packages.fusee-launcher = pkgs.fusee-launcher;
+      packages.gemini-api = pkgs.gemini-api;
       packages.lichii = pkgs.lichii;
       packages.longshot = pkgs.longshot;
       packages.manatan = pkgs.manatan;
@@ -202,6 +203,7 @@
               fusee-launcher = final.callPackage ../pkgs/fusee-launcher/package.nix {
                 src = inputs.fusee-launcher;
               };
+              gemini-api = final.callPackage ../pkgs/gemini-api/package.nix { };
               groups = final.callPackage ../pkgs/groups.nix { };
               # myEspanso = final.callPackage ../pkgs/espanso {};
               # hyprland = hyprland.packages.${final.stdenv.hostPlatform.system}.hyprland;

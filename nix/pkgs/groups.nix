@@ -46,6 +46,7 @@ let
     fontconfig
     fzf
     gcc
+    gemini-api
     gh
     gh-markdown-preview
     git
