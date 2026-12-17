@@ -56,6 +56,10 @@
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    hex = {
+      url = "github:anomalyco/hex";
+      inputs.home-manager.follows = "home-manager";
+    };
     hermes-agent.url = "github:NousResearch/hermes-agent/v1.0.2";
     ebook2audiobook.url = "github:DrewThomasson/ebook2audiobook";
     storyteller.url = "git+https://gitlab.com/dlip/storyteller?ref=feat/nixos-module";

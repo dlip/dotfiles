@@ -11,6 +11,7 @@
   imports = [
     ./hardware-configuration.nix
     inputs.eden.nixosModules.default
+    inputs.hex.nixosModules.hex
     self.modules.nixos.common
     self.modules.nixos.sops
     self.modules.nixos.niri
@@ -19,6 +20,7 @@
   ];
 
   programs.eden.enable = true;
+  programs.hex.enable = true;
   services.openssh.enable = true;
 
   services.fprintd = {
