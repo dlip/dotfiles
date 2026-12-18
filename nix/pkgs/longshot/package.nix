@@ -65,6 +65,12 @@ rustPlatform.buildRustPackage {
   env.LONGSHOT_GLSLANG = lib.getExe' glslang "glslang";
 
   postPatch = ''
+    # SDL2 inherits the store's read-only mode, so replace it instead of overwriting it.
+    substituteInPlace builder/crates/build-compile/src/lib.rs \
+      --replace-fail 'std::fs::copy(sdl, l.out.join("libSDL2-2.0.so.0")).at(sdl)?;' \
+        'let tmp = l.out.join("libSDL2-2.0.so.0.tmp");
+         std::fs::copy(sdl, &tmp).at(sdl)?;
+         std::fs::rename(&tmp, l.out.join("libSDL2-2.0.so.0")).at(&tmp)?;'
     substituteInPlace builder/crates/build-driver/src/sources.rs \
       --replace-fail 'CARRIED_TREE.get().map(PathBuf::as_path)' \
         'CARRIED_TREE.get().map(PathBuf::as_path).or(Some(Path::new("${placeholder "out"}/share/longshot")))'
@@ -124,21 +130,9 @@ rustPlatform.buildRustPackage {
 
     cat > "$out/bin/longshot" <<'SCRIPT'
     #!${stdenv.shell}
-    set -eu
-    case "''${1:-}" in
-      --cli)
-        shift
-        exec @builder@ "$@"
-        ;;
-      --play|--launch) shift ;;
-    esac
-    folder=''${1:-$HOME/Games/Longshot}
-    cd -- "$folder"
-    export LONGSHOT_NO_UPDATE_CHECK=1
-    if [ -f longshot_build.json ]; then
-      exec ./longshot
-    fi
-    exec ./bin/longshot
+    export LONGSHOT_BUILDS_DIR="$HOME/Games/Longshot/builds"
+    export LONGSHOT_PROFILE_DIR="$HOME/Games/Longshot/profile"
+    exec @builder@ "$@"
     SCRIPT
     substituteInPlace "$out/bin/longshot" --replace-fail @builder@ "$out/bin/longshot-builder"
     chmod +x "$out/bin/longshot"
@@ -151,7 +145,7 @@ rustPlatform.buildRustPackage {
       name = "longshot";
       desktopName = "Longshot";
       comment = "The Legend of Zelda: Ocarina of Time, built from your copy";
-      exec = "longshot --play";
+      exec = "longshot";
       icon = "longshot";
       categories = [ "Game" ];
       terminal = false;
