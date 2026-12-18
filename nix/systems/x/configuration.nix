@@ -23,33 +23,6 @@
   programs.hex.enable = true;
   services.openssh.enable = true;
 
-  services.fprintd = {
-    enable = true;
-    enablePam = false;
-  };
-  services.displayManager.noctalia-greeter.settings.auth.allow_empty_password = true;
-  # Noctalia's lock screen talks to fprintd directly.
-  security.pam.services.greetd.rules.auth.fprintd = {
-    order = config.security.pam.services.greetd.rules.auth.login.order - 10;
-    control = "sufficient";
-    modulePath = "${config.services.fprintd.package}/lib/security/pam_fprintd.so";
-    settings.timeout = 10;
-  };
-  security.pam.services.polkit-1 = {
-    fprintAuth = true;
-    rules.auth.fprintd.settings.timeout = 10;
-  };
-  systemd.user.services.polkit-gnome = {
-    description = "Graphical Polkit authentication agent";
-    wantedBy = [ "graphical-session.target" ];
-    partOf = [ "graphical-session.target" ];
-    serviceConfig = {
-      ExecStart = "${pkgs.polkit_gnome}/libexec/polkit-gnome-authentication-agent-1";
-      Restart = "on-failure";
-      RestartSec = 3;
-    };
-  };
-
   # Bootloader.
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
