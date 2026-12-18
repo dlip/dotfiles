@@ -8,6 +8,8 @@ if [[ $(whoami) == 'dane' ]]; then
   waytron google-chrome-stable &
   waytron obsidian &
   waytron discord &
+  hex start &
+  opencode service start &
 fi
 
 udiskie --tray &

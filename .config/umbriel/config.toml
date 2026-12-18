@@ -166,6 +166,8 @@ default_floating_size_px = { width = 800, height = 600 }
 "Mod+E" = { action = "spawn emoji-menu", repeat = false }
 "Mod+D" = { action = "spawn whisrs toggle", repeat = false }
 "Mod+Shift+D" = { action = "spawn whisrs cancel", repeat = false }
+"Mod+A" = { action = "spawn hex dictation toggle", repeat = false }
+"Mod+I" = { action = "spawn hex dictation cancel", repeat = false }
 "Ctrl+Space" = { action = "spawn fcitx5-remote -t", repeat = false }
 
 "Mod+O" = { action = "overview-toggle", repeat = false }
