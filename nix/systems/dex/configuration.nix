@@ -223,6 +223,8 @@ rec {
             display = {
               tool_progress = "all";
             };
+            webapp.public_url = "https://hermes-webapp.${domain}";
+            dashboard.trusted_proxies = [ "10.1.1.1" ];
           };
           mcpServers.tududi = {
             url = "https://tududi.${domain}/api/mcp";
@@ -280,6 +282,8 @@ rec {
               model = "fal-ai/gpt-image-2";
               use_gateway = "false";
             };
+            webapp.public_url = "https://tony-webapp.${domain}";
+            dashboard.trusted_proxies = [ "10.1.1.3" ];
           };
           mcpServers.tududi = {
             url = "https://tududi.${domain}/api/mcp";
@@ -448,6 +452,7 @@ rec {
       restic
       restic-dex
       switch-library-manager
+      antigravity-cli
     ];
 
   # programs.steam = {

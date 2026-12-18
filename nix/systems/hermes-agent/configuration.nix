@@ -8,10 +8,12 @@
   config,
   ...
 }:
+let
+  hermes-services = import ./services.nix;
+in
 {
   imports = [
     self.inputs.hermes-agent.nixosModules.default
-    self.modules.nixos.hermes-dashboard
   ];
 
   # https://github.com/NousResearch/hermes-agent/issues/12195
@@ -65,13 +67,14 @@
       "web"
       "fal"
     ];
-    inherit settings mcpServers;
-  };
-
-  services.hermes-dashboard = {
-    enable = true;
-    group = config.services.hermes-agent.group;
-    environmentFiles = [ "/run/secrets/hermes-env" ];
+    settings = pkgs.lib.recursiveUpdate {
+      webapp = {
+        enabled = true;
+        host = "0.0.0.0";
+        port = hermes-services.webapp;
+      };
+    } settings;
+    inherit mcpServers;
   };
 
   system.stateVersion = "25.05";

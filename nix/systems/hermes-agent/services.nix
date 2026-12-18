@@ -1,3 +1,3 @@
 {
-  dashboard = 9119;
+  webapp = 9120;
 }

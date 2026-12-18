@@ -60,7 +60,7 @@
       url = "github:anomalyco/hex";
       inputs.home-manager.follows = "home-manager";
     };
-    hermes-agent.url = "github:NousResearch/hermes-agent/v1.0.2";
+    hermes-agent.url = "github:NousResearch/hermes-agent/v1.0.6";
     ebook2audiobook.url = "github:DrewThomasson/ebook2audiobook";
     storyteller.url = "git+https://gitlab.com/dlip/storyteller?ref=feat/nixos-module";
     # nix-darwin = {
