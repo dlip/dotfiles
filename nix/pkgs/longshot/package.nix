@@ -39,7 +39,7 @@ rustPlatform.buildRustPackage {
   version = "0-unstable-${builtins.substring 0 8 src.lastModifiedDate}";
   inherit src;
 
-  cargoHash = "sha256-Ttpj1TVB010LI7UnR3ZbIg0xW+316S414b4zdaIn0po=";
+  cargoHash = "sha256-ODjrFGZknJua22JjKjjuhwET7NC3J2OcykBD666l8uQ=";
   cargoBuildFlags = [
     "-p"
     "longshot-builder"
