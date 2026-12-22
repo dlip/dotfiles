@@ -207,14 +207,8 @@ rec {
           settings = {
             agent.reasoning_effort = "low";
             model = {
-              provider = "custom:litellm";
-              default = "gpt-6.2-sol";
-              base_url = "https://litellm.${domain}/v1";
-            };
-            providers.litellm = {
-              base_url = "https://litellm.${domain}/v1";
-              api_mode = "codex_responses";
-              key_env = "OPENAI_API_KEY";
+              provider = "openai-codex";
+              default = "gpt-6.3-astra";
             };
             image_gen = {
               model = "fal-ai/gpt-image-2";

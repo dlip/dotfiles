@@ -119,6 +119,10 @@ in
     enable = true;
   };
 
+  systemd.services.prowlarr.preStart = ''
+    install -Dm644 ${./torrentio.yml} "$STATE_DIRECTORY/Definitions/Custom/torrentio.yml"
+  '';
+
   services.seerr = {
     enable = true;
     port = downloader-services.seerr;
