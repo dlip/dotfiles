@@ -303,7 +303,7 @@ let
     # sidequest
     # wine64
     # (emulationstation-de { retroarch = retroarchWithCores; })
-    alvr
+    # alvr
     bottles
     cdecrypt
     # cemu

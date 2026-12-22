@@ -159,7 +159,7 @@
               switch-library-manager = final.callPackage ../pkgs/switch-library-manager/package.nix {
                 src = inputs.switch-library-manager;
               };
-              bottles = (prev.bottles.override { removeWarningPopup = true; });
+              # bottles = (prev.bottles.override { removeWarningPopup = true; });
               eden = prev.eden.overrideAttrs (old: {
                 postPatch = (old.postPatch or "") + ''
                   substituteInPlace src/core/memory/cheat_engine.h \
@@ -180,17 +180,19 @@
               #   ) old.dependencies;
               # });
               #
-              codex = prev.codex.overrideAttrs (finalAttrs: _: {
-                version = "0.177.1";
-                buildCommit = "68bee04c62461278e97c4b88a9b04770aaa8539b";
-                src = final.fetchFromGitHub {
-                  owner = "openai";
-                  repo = "codex";
-                  rev = finalAttrs.buildCommit;
-                  hash = "sha256-n6pZ7ZZAmWEpQPSavk2SpHnJ85xKPnItNott/hgXn3A=";
-                };
-                cargoHash = "sha256-VhI0Y14sF+WoMW8TF6tJe1/Km1qcJ0P582tU1Z3zsqs=";
-              });
+              # codex = prev.codex.overrideAttrs (
+              #   finalAttrs: _: {
+              #     version = "0.177.1";
+              #     buildCommit = "68bee04c62461278e97c4b88a9b04770aaa8539b";
+              #     src = final.fetchFromGitHub {
+              #       owner = "openai";
+              #       repo = "codex";
+              #       rev = finalAttrs.buildCommit;
+              #       hash = "sha256-n6pZ7ZZAmWEpQPSavk2SpHnJ85xKPnItNott/hgXn3A=";
+              #     };
+              #     cargoHash = "sha256-VhI0Y14sF+WoMW8TF6tJe1/Km1qcJ0P582tU1Z3zsqs=";
+              #   }
+              # );
 
               ebook2audiobook = inputs.ebook2audiobook.packages.${pkgs.stdenv.hostPlatform.system}.default;
               emulationstation-de = final.callPackage ../pkgs/emulationstation-de { };

@@ -19,7 +19,7 @@
     self.modules.nixos.whisrs
   ];
 
-  programs.eden.enable = true;
+  # programs.eden.enable = true;
   programs.hex.enable = true;
   services.openssh.enable = true;
 
@@ -71,18 +71,15 @@
     ++ groups.gaming
     ++ [
       antigravity-cli
-      antigravity-ide-fhs
-      bitwarden-desktop
-      codex
-      ebook2audiobook
+      # codex
+      # ebook2audiobook
       godot
       # hermes-desktop
       # lichii
-      freetube
       longshot
-      manatan
+      # manatan
       nup
-      nx2android
+      # nx2android
       plex-desktop
       # pokedinner
     ];

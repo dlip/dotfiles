@@ -98,6 +98,8 @@
 !/.config/nvim.bak/**
 !/.config/opencode/
 !/.config/opencode/cli.json
+!/.config/opencode/commands/
+!/.config/opencode/commands/*.md
 !/.config/opencode/opencode.jsonc
 !/.config/plex-mpv-shim/
 !/.config/plex-mpv-shim/conf.json

@@ -39,7 +39,7 @@ rustPlatform.buildRustPackage {
   version = "0-unstable-${builtins.substring 0 8 src.lastModifiedDate}";
   inherit src;
 
-  cargoHash = "sha256-ODjrFGZknJua22JjKjjuhwET7NC3J2OcykBD666l8uQ=";
+  cargoHash = "sha256-56GTza7aMh9kgdF9Cxa72/lEld4IYHPnXl36MTUE8wg=";
   cargoBuildFlags = [
     "-p"
     "longshot-builder"
@@ -65,6 +65,10 @@ rustPlatform.buildRustPackage {
   env.LONGSHOT_GLSLANG = lib.getExe' glslang "glslang";
 
   postPatch = ''
+    # A concurrent fork can retain the descriptor until exec. Only wait after dropping the lock.
+    substituteInPlace builder/crates/longshot-builder/src/main.rs \
+      --replace-fail 'assert!(build_base::lock::SaveLock::take(&pack).unwrap().is_some());' \
+        'assert!(build_base::lock::SaveLock::take_within(&pack, std::time::Duration::from_secs(1)).unwrap().is_some());'
     # SDL2 inherits the store's read-only mode, so replace it instead of overwriting it.
     substituteInPlace builder/crates/build-compile/src/lib.rs \
       --replace-fail 'std::fs::copy(sdl, l.out.join("libSDL2-2.0.so.0")).at(sdl)?;' \

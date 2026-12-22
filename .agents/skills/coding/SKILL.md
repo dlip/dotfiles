@@ -1,14 +1,7 @@
 ---
 name: coding
-description: Always load this at the start of the session
+description: Load this when instructed to use the coding skill
 ---
-
-## Dependencies
-
-You must load these skills first:
-
-- i-have-adhd
-- humanizer
 
 ## Aliases
 
