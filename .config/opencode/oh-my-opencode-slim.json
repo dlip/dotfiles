@@ -1,0 +1,52 @@
+{
+  "$schema": "https://unpkg.com/oh-my-opencode-slim@latest/oh-my-opencode-slim.schema.json",
+  "preset": "openai",
+  "presets": {
+    "openai": {
+      "orchestrator": {
+        "model": "openai/gpt-6.2-sol",
+        "variant": "medium"
+      },
+      "oracle": {
+        "model": "openai/gpt-6.2-sol",
+        "variant": "high"
+      },
+      "explorer": {
+        "model": "openai/gpt-6.3-astra",
+        "variant": "low"
+      },
+      "designer": {
+        "model": "openai/gpt-6.3-astra",
+        "variant": "medium"
+      },
+      "fixer": {
+        "model": "openai/gpt-6.2-sol",
+        "variant": "low"
+      }
+    },
+    "opencode-go": {
+      "orchestrator": {
+        "model": "opencode-go/minimax-m3",
+        "variant": "thinking"
+      },
+      "oracle": {
+        "model": "opencode-go/qwen3.8-max",
+        "variant": "xhigh"
+      },
+      "explorer": {
+        "model": "opencode-go/deepseek-v4.1-flash",
+        "variant": "high"
+      },
+      "designer": {
+        "model": "opencode-go/kimi-k2.7-code"
+      },
+      "fixer": {
+        "model": "opencode-go/deepseek-v4.1-flash",
+        "variant": "high"
+      },
+      "observer": {
+        "model": "opencode-go/mimo-v2.5"
+      }
+    }
+  }
+}

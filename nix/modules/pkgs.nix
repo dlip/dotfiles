@@ -15,6 +15,7 @@
       packages.manatan = pkgs.manatan;
       packages.nx2android = pkgs.nx2android;
       packages.nup = pkgs.nup;
+      packages.omo = pkgs.omo;
       packages.pokedinner = pkgs.pokedinner;
       packages.rom-converto = pkgs.rom-converto;
       packages.romm = pkgs.romm;
@@ -146,6 +147,8 @@
               nup = final.callPackage ../pkgs/nup/package.nix {
                 src = inputs.nup;
               };
+              omo = final.callPackage ../pkgs/omo/package.nix { };
+              opencode = final.callPackage ../pkgs/opencode/package.nix { };
               plex-desktop = final.callPackage ../pkgs/plex-desktop/package.nix {
                 inherit (prev) plex-desktop;
               };

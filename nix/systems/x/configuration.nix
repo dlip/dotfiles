@@ -80,6 +80,7 @@
       # manatan
       nup
       # nx2android
+      omo
       plex-desktop
       # pokedinner
     ];

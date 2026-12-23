@@ -38,5 +38,9 @@
         }
       }
     }
-  }
+  },
+  "plugins": [
+    "oh-my-opencode-slim@3.0.10"
+  ],
+  "lsp": true
 }
