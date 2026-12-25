@@ -29,6 +29,7 @@ let
   downloader-services = lib.optionalAttrs extras (import ../downloader/services.nix);
   hermes-services = lib.optionalAttrs extras (import ../hermes-agent/services.nix);
   domain = "dex-lips.duckdns.org";
+  wgPeerRule = "FORWARD -i wg0 -o wg0 -s 10.100.0.0/24 -d 10.100.0.0/24 -j ACCEPT";
 
   restic-dex = pkgs.writeShellScriptBin "restic-dex" ''
     export RESTIC_REPOSITORY="/media/backup/restic"
@@ -104,6 +105,12 @@ rec {
   # Open ports in the firewall.
   networking.firewall.enable = true;
   networking.firewall.allowPing = true;
+  networking.firewall.extraCommands = ''
+    iptables -w -C ${wgPeerRule} 2>/dev/null || iptables -w -I ${wgPeerRule}
+  '';
+  networking.firewall.extraStopCommands = ''
+    iptables -w -D ${wgPeerRule} 2>/dev/null || true
+  '';
 
   networking.firewall.allowedTCPPorts = [
     443
