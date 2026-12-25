@@ -1,14 +1,15 @@
 {
   "$schema": "https://unpkg.com/oh-my-opencode-slim@latest/oh-my-opencode-slim.schema.json",
-  "preset": "openai",
+  "preset": "gamedev",
+  "disabled_agents": [],
   "presets": {
-    "openai": {
+    "gamedev": {
       "orchestrator": {
         "model": "openai/gpt-6.2-sol",
-        "variant": "medium"
+        "variant": "high"
       },
       "oracle": {
-        "model": "openai/gpt-6.2-sol",
+        "model": "openai/gpt-6.3-astra",
         "variant": "high"
       },
       "explorer": {
@@ -17,11 +18,37 @@
       },
       "designer": {
         "model": "openai/gpt-6.3-astra",
-        "variant": "medium"
+        "variant": "high"
       },
       "fixer": {
         "model": "openai/gpt-6.2-sol",
+        "variant": "medium"
+      },
+      "observer": {
+        "model": "openai/gpt-6.3-astra",
+        "variant": "medium"
+      }
+    },
+    "openai": {
+      "orchestrator": {
+        "model": "openai/gpt-6.2-sol",
+        "variant": "medium"
+      },
+      "oracle": {
+        "model": "openai/gpt-6.3-astra",
+        "variant": "high"
+      },
+      "explorer": {
+        "model": "openai/gpt-6.3-astra",
         "variant": "low"
+      },
+      "designer": {
+        "model": "openai/gpt-6.3-astra",
+        "variant": "high"
+      },
+      "fixer": {
+        "model": "openai/gpt-6.2-sol",
+        "variant": "high"
       }
     },
     "opencode-go": {

@@ -31,6 +31,10 @@
       url = "github:a55uka/nup";
       flake = false;
     };
+    pi-roam = {
+      url = "github:earendil-works/pi/4c332f6e99c2febf056bd10ff0d6ee85084337f3";
+      flake = false;
+    };
     pokedinner = {
       url = "git+https://git.eden-emu.dev/Franseven/PokeDinner-a-Eglantine-Fork?ref=master&shallow=1";
       flake = false;
@@ -42,6 +46,11 @@
     switch-library-manager = {
       url = "github:trembon/switch-library-manager";
       flake = false;
+    };
+    serena = {
+      url = "github:oraios/serena/v2.1.0";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.flake-utils.follows = "flake-utils";
     };
     flake-utils = {
       url = "github:numtide/flake-utils";

@@ -15,6 +15,7 @@
     self.modules.nixos.common
     self.modules.nixos.sops
     self.modules.nixos.niri
+    self.modules.nixos.pi-roam
     self.modules.nixos.umbriel
     self.modules.nixos.whisrs
   ];
@@ -39,6 +40,12 @@
       "cdrom"
       "nordvpn"
     ]; # Enable ‘sudo’ for the user.
+  };
+
+  services.pi-roam = {
+    enable = true;
+    user = "dane";
+    host = "0.0.0.0";
   };
 
   services.whisrs = {
@@ -71,18 +78,24 @@
     ++ groups.gaming
     ++ [
       antigravity-cli
+      antigravity-acp
       # codex
       # ebook2audiobook
       godot
       # hermes-desktop
+      ldtk
       # lichii
       longshot
       # manatan
       nup
       # nx2android
       omo
+      pi-coding-agent
       plex-desktop
       # pokedinner
+      serena
+      t3code
+      tea
     ];
 
   hardware.graphics = {
@@ -396,6 +409,7 @@
       4096
       49374
       9901
+      3773 # t3code
     ];
     allowedUDPPorts = [
       51820

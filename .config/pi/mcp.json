@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "serena": {
+      "command": "/run/current-system/sw/bin/serena",
+      "args": [
+        "start-mcp-server",
+        "--context", "agent",
+        "--project-from-cwd",
+        "--open-web-dashboard", "false"
+      ]
+    }
+  }
+}

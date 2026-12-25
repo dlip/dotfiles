@@ -74,5 +74,6 @@ x-scheme-handler/abc=plexamp.desktop
 x-scheme-handler/ton=org.telegram.desktop.desktop
 x-scheme-handler/bitwarden=bitwarden.desktop
 x-scheme-handler/freetube=freetube.desktop
+x-scheme-handler/t3code=com.t3tools.T3Code.desktop
 
 [Removed Associations]

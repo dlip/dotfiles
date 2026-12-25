@@ -125,6 +125,10 @@ match.app_id = "kitty"
 default_workspace = ""
 
 [[window_rule]]
+match.app_id = "com.t3tools.T3Code"
+default_workspace = ""
+
+[[window_rule]]
 match.app_id = "google-chrome"
 default_workspace = ""
 

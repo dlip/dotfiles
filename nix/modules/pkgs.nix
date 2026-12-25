@@ -16,9 +16,11 @@
       packages.nx2android = pkgs.nx2android;
       packages.nup = pkgs.nup;
       packages.omo = pkgs.omo;
+      packages.pi-roam = pkgs.pi-roam;
       packages.pokedinner = pkgs.pokedinner;
       packages.rom-converto = pkgs.rom-converto;
       packages.romm = pkgs.romm;
+      packages.serena = pkgs.serena;
       packages.switch-library-manager = pkgs.switch-library-manager;
       _module.args.pkgs = import inputs.nixpkgs {
         inherit system;
@@ -147,8 +149,12 @@
               nup = final.callPackage ../pkgs/nup/package.nix {
                 src = inputs.nup;
               };
+              serena = inputs.serena.packages.${system}.default;
               omo = final.callPackage ../pkgs/omo/package.nix { };
               opencode = final.callPackage ../pkgs/opencode/package.nix { };
+              pi-roam = final.callPackage ../pkgs/pi-roam/package.nix {
+                src = inputs.pi-roam;
+              };
               plex-desktop = final.callPackage ../pkgs/plex-desktop/package.nix {
                 inherit (prev) plex-desktop;
               };
