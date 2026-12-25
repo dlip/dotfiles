@@ -102,8 +102,6 @@
 !/.config/opencode/commands/*.md
 !/.config/opencode/opencode.jsonc
 !/.config/opencode/oh-my-opencode-slim.json
-!/.config/pi/
-!/.config/pi/mcp.json
 !/.config/plex-mpv-shim/
 !/.config/plex-mpv-shim/conf.json
 !/.config/retroarch/
@@ -141,6 +139,9 @@
 !/.omp/
 !/.omp/agent/
 !/.omp/agent/config.yml
+!/.pi/
+!/.pi/agent/
+!/.pi/agent/mcp.json
 !/.profile
 !/.shell/
 !/.shell/**
