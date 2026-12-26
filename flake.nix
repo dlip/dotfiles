@@ -1,8 +1,6 @@
 {
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    nixpkgs-obsidian.url = "github:NixOS/nixpkgs/0bb8272318b4ca41bf0edc6224df3e3e3046b70d";
-    nixpkgs-stable.url = "github:NixOS/nixpkgs/nixos-26.05";
     eden = {
       url = "github:Daaboulex/eden-nix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -90,10 +88,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.home-manager.follows = "home-manager";
     };
-    # actual-server = {
-    #   url = "github:actualbudget/actual-server";
-    #   flake = false;
-    # };
     emoji-menu = {
       url = "github:jchook/emoji-menu";
       flake = false;
@@ -153,16 +147,6 @@
     # repo-catppuccin-zsh-syntax-highlighting = {
     #   url = "github:catppuccin/zsh-syntax-highlighting";
     #   flake = false;
-    # };
-    # nixvim = {
-    #   url = "github:nix-community/nixvim";
-    #   # If you are not running an unstable channel of nixpkgs, select the corresponding branch of nixvim.
-    #   # url = "github:nix-community/nixvim/nixos-23.05";
-    #
-    #   # inputs.nixpkgs.follows = "nixpkgs";
-    # };
-    # talon = {
-    #   url = "github:nix-community/talon-nix";
     # };
     whisrs = {
       url = "github:y0sif/whisrs";

@@ -32,7 +32,6 @@
             "dotnet-sdk-wrapped-6.0.428"
             "dotnet-sdk-6.0.428"
             "libsoup-2.74.3"
-            "freeimage-3.18.0-unstable-2024-04-18"
             "ventoy-1.1.12"
             "pnpm-9.15.9"
             "hakuneko-6.1.7"
@@ -93,20 +92,9 @@
               # });
             in
             {
-              # Obsidian 1.15.1 crashes reading frame.origin with Electron 45.4.1.
-              # obsidian = prev.obsidian.override {
-              #   electron = inputs.nixpkgs-obsidian.legacyPackages.${system}.electron_45;
-              # };
-
               tagainijisho = prev.tagainijisho.overrideAttrs (old: {
                 patches = old.patches ++ [ ../pkgs/tagainijisho/sqlite-bind-result.patch ];
               });
-
-              # actualServer = final.callPackage ../pkgs/actualServer {
-              #   src = actual-server;
-              #   nodejs = final.nodejs-16_x;
-              # };
-              # vscodeNodeDebug2 = final.callPackage ../pkgs/vscodeNodeDebug2 {src = vscodeNodeDebug2;};
 
               # tempfix https://github.com/NixOS/nixpkgs/issues/554550
               # karakeep = final.callPackage "${inputs.nixpkgs}/pkgs/by-name/ka/karakeep/package.nix" {
@@ -212,19 +200,15 @@
               # );
 
               ebook2audiobook = inputs.ebook2audiobook.packages.${pkgs.stdenv.hostPlatform.system}.default;
-              emulationstation-de = final.callPackage ../pkgs/emulationstation-de { };
               emoji-menu = final.writeShellScriptBin "emoji-menu" (
                 builtins.readFile "${inputs.emoji-menu}/bin/emoji-menu"
               );
 
-              freeimage = final.callPackage ../pkgs/freeimage/package.nix { };
-              # libjpeg_turbo = final.callPackage ../pkgs/libjpeg-turbo/package.nix { };
               fusee-launcher = final.callPackage ../pkgs/fusee-launcher/package.nix {
                 src = inputs.fusee-launcher;
               };
               gemini-api = final.callPackage ../pkgs/gemini-api/package.nix { };
               groups = final.callPackage ../pkgs/groups.nix { };
-              # myEspanso = final.callPackage ../pkgs/espanso {};
               # hyprland = hyprland.packages.${final.stdenv.hostPlatform.system}.hyprland;
               # hyprcursor-catppuccin = hyprcursor-catppuccin.packages.${final.stdenv.hostPlatform.system}.hyprcursor-catppuccin;
               hermes-agent = inputs.hermes-agent.packages.${final.stdenv.hostPlatform.system}.default.override {
@@ -237,13 +221,6 @@
               nnn = prev.nnn.overrideAttrs (oldAttrs: {
                 makeFlags = oldAttrs.makeFlags ++ [ "O_NERD=1" ];
               });
-
-              # nixvim = nixvim.legacyPackages.${final.stdenv.hostPlatform.system}.makeNixvimWithModule {
-              #   module = import ./nixvim;
-              #   extraSpecialArgs = {
-              #     extraPluginsSrc = final.lib.filterAttrs (n: v: final.lib.hasPrefix "vimplugin-" n) inputs;
-              #   };
-              # };
 
               retroarchWithCores = (
                 final.retroarch.withCores (
@@ -271,17 +248,12 @@
               });
               # helix = helix.packages.${final.stdenv.hostPlatform.system}.default;
 
-              myNodePackages = final.callPackage ../pkgs/nodePackages { };
-              # myPythonPackages = final.callPackage ../pkgs/pythonPackages { };
               skyscraper = final.callPackage ../pkgs/skyscraper { };
-              # solang = final.callPackage ../pkgs/solang { };
               # Stock upstream build: CPU-only and cheap, because GPU decoding is
               # done by whisper-cpp via the asr-sidecar backend rather than by
               # whisrs's own vendored whisper.cpp.
               whisrs = inputs.whisrs.packages.${final.stdenv.hostPlatform.system}.default;
               whisper-ggml-model = final.callPackage ../pkgs/whisper-ggml-model { };
-              # juliusSpeech = final.callPackage ../pkgs/juliusSpeech { };
-              # talon = final.callPackage ../pkgs/talon { };
               # inherit (final.callPackages "${openvpn-aws}/derivations/openvpn.nix" { }) openvpn_aws;
               # freecad fix https://github.com/NixOS/nixpkgs/issues/429237
               # coin3d = prev.coin3d.overrideAttrs {
@@ -316,30 +288,6 @@
                   }
                 ) (builtins.attrNames (final.lib.filterAttrs (k: v: final.lib.hasPrefix "vimplugin" k) inputs))
               );
-          })
-          (final: prev: {
-            stable = import inputs.nixpkgs-stable {
-              inherit system;
-              config = {
-                allowUnfree = true;
-                permittedInsecurePackages = [
-                  "freeimage-3.18.0-unstable-2024-04-18"
-                  "pnpm-9.15.9"
-                ];
-              };
-              overlays = [
-                (final: prev: {
-                  emulationstation-de = final.callPackage ../pkgs/emulationstation-de { };
-                })
-              ];
-            };
-            cudaPkgs = import inputs.nixpkgs {
-              inherit system;
-              config = {
-                allowUnfree = true;
-                cudaSupport = true;
-              };
-            };
           })
         ];
       };
