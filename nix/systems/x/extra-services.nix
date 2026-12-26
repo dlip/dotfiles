@@ -77,7 +77,10 @@ in
 
     users.users.dane.extraGroups = [ "adbusers" ];
     services.flatpak.enable = true;
-    networking.firewall.allowedTCPPorts = [ 3773 ]; # t3code
+    networking.firewall.allowedTCPPorts = [
+      3773 # t3code
+      6768 # orca
+    ];
 
     services.triggerhappy =
       let
