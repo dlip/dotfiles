@@ -47,6 +47,7 @@
       url = "github:trembon/switch-library-manager";
       flake = false;
     };
+    llm-agents.url = "github:numtide/llm-agents.nix";
     serena = {
       url = "github:oraios/serena/v2.1.0";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -183,8 +184,10 @@
       "https://nixpkgs-wayland.cachix.org"
       "https://cache.nixos-cuda.org"
       "https://noctalia.cachix.org"
+      "https://cache.numtide.com"
     ];
     extra-trusted-public-keys = [
+      "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
       "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
       "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
       "nixpkgs-wayland.cachix.org-1:3lwxaILxMRkVhehr5StQprHdEo4IrE8sRho9R9HOLYA="

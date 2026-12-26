@@ -49,6 +49,7 @@
           (
             final: prev:
             let
+              llmAgents = inputs.llm-agents.packages.${system};
               # LiteLLM 1.97.0 has two regressions relevant here: it imports
               # get_flat_dependant from FastAPI and its chatgpt/* bridge breaks
               # non-streaming chat completions. Keep the known-good 1.89.5
@@ -116,18 +117,23 @@
               openldap = prev.openldap.overrideAttrs {
                 doCheck = !prev.stdenv.hostPlatform.isi686;
               };
-              omp = prev.omp.overrideAttrs (old: {
-                # Voice backends use dlopen; expose their libraries to Bun at startup.
-                postFixup = (old.postFixup or "") + ''
+              inherit (llmAgents) antigravity-cli;
+              pi-coding-agent = llmAgents.pi;
+              omp = final.symlinkJoin {
+                inherit (llmAgents.omp)
+                  name
+                  pname
+                  version
+                  meta
+                  ;
+                paths = [ llmAgents.omp ];
+                nativeBuildInputs = [ final.makeWrapper ];
+                # Keep the ALSA voice backend available alongside Numtide's PulseAudio and PipeWire.
+                postBuild = ''
                   wrapProgram "$out/bin/omp" \
-                    --prefix LD_LIBRARY_PATH : ${
-                      final.lib.makeLibraryPath [
-                        final.libpulseaudio
-                        final.alsa-lib
-                      ]
-                    }
+                    --prefix LD_LIBRARY_PATH : ${final.lib.makeLibraryPath [ final.alsa-lib ]}
                 '';
-              });
+              };
               mokuro-reader = inputs.mokuro-reader.packages.${final.stdenv.hostPlatform.system}.default;
               luciole = inputs.luciole.packages.${final.stdenv.hostPlatform.system}.default;
               eden-fefw = final.callPackage ../pkgs/eden-fefw/package.nix {
@@ -151,7 +157,9 @@
               };
               serena = inputs.serena.packages.${system}.default;
               omo = final.callPackage ../pkgs/omo/package.nix { };
-              opencode = final.callPackage ../pkgs/opencode/package.nix { };
+              opencode = final.callPackage ../pkgs/opencode/package.nix {
+                inherit (llmAgents) opencode2;
+              };
               pi-roam = final.callPackage ../pkgs/pi-roam/package.nix {
                 src = inputs.pi-roam;
               };

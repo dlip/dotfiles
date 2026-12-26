@@ -95,7 +95,8 @@ let
     zoxide
     zsh
   ];
-  extra = default ++ [
+  extra = default ++ extraPackages;
+  extraPackages = [
     (lua.withPackages (ps: with ps; [ luacheck ]))
     (python3.withPackages (
       ps: with ps; [
@@ -219,7 +220,12 @@ let
     yt-dlp
     zoxide
   ];
-  gui = extra ++ [
+  guiBase = default ++ [
+    google-chrome
+    kitty
+  ];
+  gui = guiBase ++ guiExtras;
+  guiExtras = extraPackages ++ [
     # calibre # Test /get ... /nix/store/ncv68hjnidcd2bm5abkhklrijhn0cgn6-stdenv-linux/setup: line 1721: 20786 Segmentation fault      (core dumped) python setup.py test ${EXCLUDED_FLAGS[@]}
     # kicad-unstable
     # memento
@@ -250,7 +256,6 @@ let
     fstl
     ghostty
     gimp
-    google-chrome
     gparted
     gramps
     hakuneko
@@ -258,12 +263,10 @@ let
     karere # whatsapp-for-linux
     # kdePackages.kdenlive
     keyd
-    kitty
     kooha
     krename
     krita
     libreoffice
-    luciole
     mlt
     mpv
     neovide
@@ -335,6 +338,8 @@ in
     default
     extra
     gui
+    guiBase
+    guiExtras
     gaming
     ;
 }

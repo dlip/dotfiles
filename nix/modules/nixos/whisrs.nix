@@ -221,17 +221,7 @@
           documentation = [ "https://github.com/y0sif/whisrs" ];
           partOf = [ "graphical-session.target" ];
           after = [ "graphical-session.target" ];
-          wantedBy = [
-            "niri.service"
-            "umbriel-session.target"
-          ];
-
-          # Window tracking shells out to `niri msg --json focused-window`, so
-          # the daemon needs niri on PATH. niri-session runs
-          # `systemctl --user import-environment`, which puts NIRI_SOCKET and
-          # WAYLAND_DISPLAY into the user manager's environment before
-          # niri.service pulls this unit in.
-          path = [ config.programs.niri.package ];
+          wantedBy = [ "umbriel-session.target" ];
 
           serviceConfig = {
             Type = "simple";
