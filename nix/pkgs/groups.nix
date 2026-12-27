@@ -66,7 +66,7 @@ let
     neovim
     nettools
     nmap
-    opencode
+    llmAgents.opencode2
     openssh_gssapi
     p7zip
     pciutils

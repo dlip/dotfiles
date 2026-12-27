@@ -45,7 +45,6 @@
           (
             final: prev:
             let
-              llmAgents = inputs.llm-agents.packages.${system};
               # LiteLLM 1.97.0 has two regressions relevant here: it imports
               # get_flat_dependant from FastAPI and its chatgpt/* bridge breaks
               # non-streaming chat completions. Keep the known-good 1.89.5
@@ -93,8 +92,7 @@
                 patches = old.patches ++ [ ../pkgs/tagainijisho/sqlite-bind-result.patch ];
               });
 
-              inherit (llmAgents) antigravity-cli;
-              pi-coding-agent = llmAgents.pi;
+              llmAgents = inputs.llm-agents.packages.${system};
               mokuro-reader = inputs.mokuro-reader.packages.${final.stdenv.hostPlatform.system}.default;
               luciole = inputs.luciole.packages.${final.stdenv.hostPlatform.system}.default;
               longshot = final.callPackage ../pkgs/longshot/package.nix {
@@ -112,7 +110,6 @@
               };
               serena = inputs.serena.packages.${system}.default;
               omo = final.callPackage ../pkgs/omo/package.nix { };
-              opencode = llmAgents.opencode2;
               pi-roam = final.callPackage ../pkgs/pi-roam/package.nix {
                 src = inputs.pi-roam;
               };

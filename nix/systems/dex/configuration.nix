@@ -246,7 +246,7 @@ rec {
       restic
       restic-dex
       switch-library-manager
-      antigravity-cli
+      llmAgents.antigravity-cli
     ];
 
   # programs.steam = {

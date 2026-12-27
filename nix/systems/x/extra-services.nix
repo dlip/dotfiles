@@ -5,9 +5,6 @@
   pkgs,
   ...
 }:
-let
-  llmAgents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
-in
 {
   imports = [
     inputs.eden.nixosModules.default
@@ -50,7 +47,7 @@ in
       groups.guiExtras
       ++ groups.gaming
       ++ [
-        antigravity-cli
+        llmAgents.antigravity-cli
         antigravity-acp
         llmAgents.codex
         # ebook2audiobook
@@ -62,7 +59,7 @@ in
         nup
         # nx2android
         # omo
-        pi-coding-agent
+        llmAgents.pi
         plex-desktop
         serena
         tea
