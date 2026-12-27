@@ -90,24 +90,6 @@
         "type": "github"
       }
     },
-    "eden-fefw": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1793548650,
-        "narHash": "sha256-gygfnVK9qPzXKvv8/a3RP0WpWQxqVbviIQXjns7nxio=",
-        "ref": "main",
-        "rev": "8c6f0522b6ee07caa47ab4363823d3dc00aa8ac1",
-        "shallow": true,
-        "type": "git",
-        "url": "https://git.eden-emu.dev/NuLLxD/eden-fefw"
-      },
-      "original": {
-        "ref": "main",
-        "shallow": true,
-        "type": "git",
-        "url": "https://git.eden-emu.dev/NuLLxD/eden-fefw"
-      }
-    },
     "emoji-menu": {
       "flake": false,
       "locked": {
@@ -462,23 +444,6 @@
       "original": {
         "owner": "vic",
         "repo": "import-tree",
-        "type": "github"
-      }
-    },
-    "lichii": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1797779750,
-        "narHash": "sha256-8AR+FETcpazipQ6xk20tOK9MCb92RlH10SSY2unYtDg=",
-        "owner": "zortos293",
-        "repo": "Lichii",
-        "rev": "0d1788a1fb18a1be60d6fd11fa5817e285fe863b",
-        "type": "github"
-      },
-      "original": {
-        "owner": "zortos293",
-        "ref": "nx2",
-        "repo": "Lichii",
         "type": "github"
       }
     },
@@ -1030,24 +995,6 @@
         "type": "github"
       }
     },
-    "pokedinner": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1793814222,
-        "narHash": "sha256-Fcyj5/7M1yzvQmZGIIzfO/4e6k5z93MRcYbTlKIkbP8=",
-        "ref": "master",
-        "rev": "23f383cab532bf3834ea55f3488b48841f3c727b",
-        "shallow": true,
-        "type": "git",
-        "url": "https://git.eden-emu.dev/Franseven/PokeDinner-a-Eglantine-Fork"
-      },
-      "original": {
-        "ref": "master",
-        "shallow": true,
-        "type": "git",
-        "url": "https://git.eden-emu.dev/Franseven/PokeDinner-a-Eglantine-Fork"
-      }
-    },
     "power-menu": {
       "flake": false,
       "locked": {
@@ -1169,7 +1116,6 @@
         "disko": "disko",
         "ebook2audiobook": "ebook2audiobook",
         "eden": "eden",
-        "eden-fefw": "eden-fefw",
         "emoji-menu": "emoji-menu",
         "flake-parts": "flake-parts_3",
         "flake-utils": "flake-utils",
@@ -1178,7 +1124,6 @@
         "hex": "hex",
         "home-manager": "home-manager_2",
         "import-tree": "import-tree",
-        "lichii": "lichii",
         "llm-agents": "llm-agents",
         "longshot": "longshot",
         "luciole": "luciole",
@@ -1191,7 +1136,6 @@
         "nup": "nup",
         "nx2android": "nx2android",
         "pi-roam": "pi-roam",
-        "pokedinner": "pokedinner",
         "power-menu": "power-menu",
         "serena": "serena",
         "sops-nix": "sops-nix",

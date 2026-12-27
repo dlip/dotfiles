@@ -52,12 +52,11 @@ in
       ++ [
         antigravity-cli
         antigravity-acp
-        # codex
+        llmAgents.codex
         # ebook2audiobook
         godot
         # hermes-desktop
         ldtk
-        # lichii
         longshot
         # manatan
         nup
@@ -65,7 +64,6 @@ in
         # omo
         pi-coding-agent
         plex-desktop
-        # pokedinner
         serena
         tea
       ]

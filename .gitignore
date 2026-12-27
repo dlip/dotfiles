@@ -176,8 +176,6 @@
 !/nix/
 !/nix/**
 !/nix/modules/nixos/umbriel.nix
-!/nix/pkgs/eden-fefw/package.nix
-!/nix/pkgs/lichii/package.nix
 !/nix/pkgs/longshot/package.nix
 !/nix/pkgs/manatan/fix-anki-sentence-mapping.patch
 !/nix/pkgs/manatan/fix-sentence-audio-fallback.patch
@@ -189,7 +187,6 @@
 !/nix/pkgs/plex-desktop/package.nix
 !/nix/pkgs/plexamp/package.nix
 !/nix/pkgs/nx2android/package.nix
-!/nix/pkgs/pokedinner/package.nix
 !/nix/pkgs/rom-converto/package.nix
 !/nix/pkgs/romm/package.nix
 !/nix/pkgs/romm/watch-library.py

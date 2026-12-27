@@ -5,14 +5,6 @@
       url = "github:Daaboulex/eden-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    eden-fefw = {
-      url = "git+https://git.eden-emu.dev/NuLLxD/eden-fefw?ref=main&shallow=1";
-      flake = false;
-    };
-    lichii = {
-      url = "github:zortos293/Lichii/nx2";
-      flake = false;
-    };
     longshot = {
       url = "git+https://git.magicbean.dev/MagicBeanDev/Longshot.git?ref=main&shallow=1";
       flake = false;
@@ -31,10 +23,6 @@
     };
     pi-roam = {
       url = "github:earendil-works/pi/4c332f6e99c2febf056bd10ff0d6ee85084337f3";
-      flake = false;
-    };
-    pokedinner = {
-      url = "git+https://git.eden-emu.dev/Franseven/PokeDinner-a-Eglantine-Fork?ref=master&shallow=1";
       flake = false;
     };
     fusee-launcher = {

@@ -7,17 +7,14 @@
   perSystem =
     { system, pkgs, ... }:
     {
-      packages.eden-fefw = pkgs.eden-fefw;
       packages.fusee-launcher = pkgs.fusee-launcher;
       packages.gemini-api = pkgs.gemini-api;
-      packages.lichii = pkgs.lichii;
       packages.longshot = pkgs.longshot;
       packages.manatan = pkgs.manatan;
       packages.nx2android = pkgs.nx2android;
       packages.nup = pkgs.nup;
       packages.omo = pkgs.omo;
       packages.pi-roam = pkgs.pi-roam;
-      packages.pokedinner = pkgs.pokedinner;
       packages.rom-converto = pkgs.rom-converto;
       packages.romm = pkgs.romm;
       packages.serena = pkgs.serena;
@@ -96,40 +93,10 @@
                 patches = old.patches ++ [ ../pkgs/tagainijisho/sqlite-bind-result.patch ];
               });
 
-              # tempfix https://github.com/NixOS/nixpkgs/issues/554550
-              # karakeep = final.callPackage "${inputs.nixpkgs}/pkgs/by-name/ka/karakeep/package.nix" {
-              #   # Avoid nodejs 24 while waiting on bugfix for https://github.com/karakeep-app/karakeep/issues/2989
-              #   nodejs = final.nodejs_22;
-              # };
-              # https://github.com/NixOS/nixpkgs/issues/514113
-              openldap = prev.openldap.overrideAttrs {
-                doCheck = !prev.stdenv.hostPlatform.isi686;
-              };
               inherit (llmAgents) antigravity-cli;
               pi-coding-agent = llmAgents.pi;
-              omp = final.symlinkJoin {
-                inherit (llmAgents.omp)
-                  name
-                  pname
-                  version
-                  meta
-                  ;
-                paths = [ llmAgents.omp ];
-                nativeBuildInputs = [ final.makeWrapper ];
-                # Keep the ALSA voice backend available alongside Numtide's PulseAudio and PipeWire.
-                postBuild = ''
-                  wrapProgram "$out/bin/omp" \
-                    --prefix LD_LIBRARY_PATH : ${final.lib.makeLibraryPath [ final.alsa-lib ]}
-                '';
-              };
               mokuro-reader = inputs.mokuro-reader.packages.${final.stdenv.hostPlatform.system}.default;
               luciole = inputs.luciole.packages.${final.stdenv.hostPlatform.system}.default;
-              eden-fefw = final.callPackage ../pkgs/eden-fefw/package.nix {
-                src = inputs.eden-fefw;
-              };
-              lichii = final.callPackage ../pkgs/lichii/package.nix {
-                src = inputs.lichii;
-              };
               longshot = final.callPackage ../pkgs/longshot/package.nix {
                 src = inputs.longshot;
                 inherit (final.llvmPackages_23) clang lld llvm;
@@ -145,9 +112,7 @@
               };
               serena = inputs.serena.packages.${system}.default;
               omo = final.callPackage ../pkgs/omo/package.nix { };
-              opencode = final.callPackage ../pkgs/opencode/package.nix {
-                inherit (llmAgents) opencode2;
-              };
+              opencode = llmAgents.opencode2;
               pi-roam = final.callPackage ../pkgs/pi-roam/package.nix {
                 src = inputs.pi-roam;
               };
@@ -155,9 +120,6 @@
                 inherit (prev) plex-desktop;
               };
               plexamp = final.callPackage ../pkgs/plexamp/package.nix { };
-              pokedinner = final.callPackage ../pkgs/pokedinner/package.nix {
-                src = inputs.pokedinner;
-              };
               rom-converto = final.callPackage ../pkgs/rom-converto/package.nix { };
               romm = final.callPackage ../pkgs/romm/package.nix { romm = prev.romm; };
               rommix = final.callPackage ../pkgs/rommix/package.nix { };
