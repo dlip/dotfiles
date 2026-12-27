@@ -139,6 +139,9 @@
 !/.omp/
 !/.omp/agent/
 !/.omp/agent/config.yml
+!/.orca/
+!/.orca/keybindings.json
+!/.orca/settings.json
 !/.pi/
 !/.pi/agent/
 !/.pi/agent/mcp.json

@@ -1,0 +1,13 @@
+{
+  "appearance.theme": "system",
+  "terminal.fontFamily": "DejaVu Sans Mono",
+  "terminal.fontSize": 14,
+  "terminal.cursorStyle": "block",
+  "terminal.cursorBlink": true,
+  "terminal.darkTheme": "plugin:stablyai.orca-catppuccin-theme/catppuccin-macchiato",
+  "terminal.lightTheme": "Builtin Tango Light",
+  "terminal.separateLightTheme": true,
+  "diff.defaultView": "inline",
+  "chat.inlineVisuals": true,
+  "chat.showChangedFiles": true
+}
