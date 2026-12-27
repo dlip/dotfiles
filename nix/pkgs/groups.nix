@@ -226,15 +226,6 @@ let
   ];
   gui = guiBase ++ guiExtras;
   guiExtras = extraPackages ++ [
-    # calibre # Test /get ... /nix/store/ncv68hjnidcd2bm5abkhklrijhn0cgn6-stdenv-linux/setup: line 1721: 20786 Segmentation fault      (core dumped) python setup.py test ${EXCLUDED_FLAGS[@]}
-    # kicad-unstable
-    # memento
-    # obs-studio # sudo modprobe v4l2loopback devices=1 video_nr=21 card_label="OBS Cam" exclusive_caps=1
-    # orca-slicer
-    # plexamp
-    # plover-dev
-    # postman not found error
-    # super-slicer-latest
     anki
     arandr
     audacity
