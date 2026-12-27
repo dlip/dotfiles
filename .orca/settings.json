@@ -1,6 +1,7 @@
 {
   "appearance.theme": "system",
-  "terminal.fontFamily": "DejaVu Sans Mono",
+  "appearance.fontFamily": "Noto Sans",
+  "terminal.fontFamily": "RobotoMono Nerd Font Mono",
   "terminal.fontSize": 14,
   "terminal.cursorStyle": "block",
   "terminal.cursorBlink": true,
