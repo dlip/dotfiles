@@ -8,7 +8,7 @@
 {
   imports = [
     inputs.eden.nixosModules.default
-    inputs.hex.nixosModules.hex
+    # inputs.hex.nixosModules.hex
     self.modules.nixos.pi-roam
     self.modules.nixos.whisrs
   ];
@@ -17,7 +17,7 @@
 
   config = lib.mkIf config.x.extraServices.enable {
     # programs.eden.enable = true;
-    programs.hex.enable = true;
+    # programs.hex.enable = true;
 
     services.pi-roam = {
       enable = false;

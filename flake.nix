@@ -56,7 +56,7 @@
       url = "github:anomalyco/hex/blood";
       flake = false;
     };
-    blood-hex-pkgs = {
+    blood = {
       url = "github:anomalyco/blood/427981f4d5a53da52eaa1f70b75170bd23c2de46";
       flake = false;
     };

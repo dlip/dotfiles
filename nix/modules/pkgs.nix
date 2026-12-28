@@ -7,6 +7,7 @@
   perSystem =
     { system, pkgs, ... }:
     {
+      packages.blood = pkgs.blood;
       packages.blood-hex = pkgs.blood-hex;
       packages.fusee-launcher = pkgs.fusee-launcher;
       packages.gemini-api = pkgs.gemini-api;
@@ -96,9 +97,10 @@
               llmAgents = inputs.llm-agents.packages.${system};
               mokuro-reader = inputs.mokuro-reader.packages.${final.stdenv.hostPlatform.system}.default;
               luciole = inputs.luciole.packages.${final.stdenv.hostPlatform.system}.default;
+              blood = final.callPackage ../pkgs/blood/package.nix { };
               blood-hex = final.callPackage ../pkgs/blood-hex/package.nix {
                 src = inputs.blood-hex-src;
-                bloodPackages = inputs.blood-hex-pkgs;
+                bloodSrc = inputs.blood;
                 transcribeSrc = inputs.blood-hex-transcribe;
               };
               longshot = final.callPackage ../pkgs/longshot/package.nix {

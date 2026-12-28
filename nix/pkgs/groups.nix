@@ -115,6 +115,7 @@ let
     avrdude
     binutils
     blisp
+    blood
     btop
     btop
     bun

@@ -2,7 +2,8 @@
   lib,
   stdenv,
   src,
-  bloodPackages,
+  blood,
+  bloodSrc,
   transcribeSrc,
   fetchurl,
   bash,
@@ -10,7 +11,6 @@
   cmake,
   ninja,
   pkg-config,
-  patchelf,
   unzip,
   autoPatchelfHook,
   makeWrapper,
@@ -37,23 +37,16 @@ let
       x86_64-linux = {
         compilerArch = "x86_64";
         wgpuArch = "x86_64";
-        compilerHash = "0c5e90877eda2a174500dbe02f37b35b0c5e771a7e60919b3eb42cb517fd7e84";
         wgpuHash = "95a4d90c071005a98d03eab348beaa6b07e16eb00d1dcdb9f8348f75eb97ec5a";
       };
       aarch64-linux = {
         compilerArch = "arm64";
         wgpuArch = "aarch64";
-        compilerHash = "68a0dd09f4386ee8a39c4120857e015fc94afa1830ca98341bb7a0fb294b2249";
         wgpuHash = "015fcdf1dbae82e614a783cc38017e5399ae0927a889fe9b69c9b664bc61b47a";
       };
     }
     .${stdenv.hostPlatform.system};
-  compilerVersion = "0.0.25";
   wgpuVersion = "v29.0.1.1";
-  compiler = fetchurl {
-    url = "https://github.com/anomalyco/blood/releases/download/v${compilerVersion}/blood-${compilerVersion}-linux-${toolchain.compilerArch}.tar.gz";
-    sha256 = toolchain.compilerHash;
-  };
   wgpu = fetchurl {
     url = "https://github.com/gfx-rs/wgpu-native/releases/download/${wgpuVersion}/wgpu-linux-${toolchain.wgpuArch}-release.zip";
     sha256 = toolchain.wgpuHash;
@@ -91,7 +84,6 @@ stdenv.mkDerivation {
   nativeBuildInputs = [
     clang
     pkg-config
-    patchelf
     unzip
     autoPatchelfHook
     makeWrapper
@@ -130,15 +122,13 @@ stdenv.mkDerivation {
     export BLOOD_CACHE_DIR="$TMPDIR/blood-cache"
     export BLOOD_TOOLCHAIN=local
     export NIX_CFLAGS_COMPILE="$NIX_CFLAGS_COMPILE $(pkg-config --cflags fontconfig freetype2 harfbuzz)"
-    mkdir -p "$HOME" "$BLOOD_CACHE_DIR" .toolchain/compiler
-    tar -xf ${compiler} -C .toolchain/compiler
-    patchelf --set-interpreter "$(cat "$NIX_CC/nix-support/dynamic-linker")" .toolchain/compiler/blood
+    mkdir -p "$HOME" "$BLOOD_CACHE_DIR" .toolchain
     unzip -q ${wgpu} -d .toolchain/wgpu-native-${wgpuVersion}
 
-    export BLOOD_HEX_COMPILER="$PWD/.toolchain/compiler/blood"
+    export BLOOD_HEX_COMPILER="${blood}/lib/blood/blood"
     export BLOOD_HEX_BLOOD="$BLOOD_HEX_COMPILER"
-    export BLOOD_PKG_SRC="${bloodPackages}/pkg"
-    export BLOOD_PKG_REF="${bloodPackages.rev}"
+    export BLOOD_PKG_SRC="${bloodSrc}/pkg"
+    export BLOOD_PKG_REF="${bloodSrc.rev}"
     mkdir -p libs/hex_host/vendor
     cp -r ${transcribe} libs/hex_host/vendor/transcribe
     bash scripts/bootstrap.sh

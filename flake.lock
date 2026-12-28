@@ -1,6 +1,6 @@
 {
   "nodes": {
-    "blood-hex-pkgs": {
+    "blood": {
       "flake": false,
       "locked": {
         "lastModified": 1798335802,
@@ -1164,7 +1164,7 @@
     },
     "root": {
       "inputs": {
-        "blood-hex-pkgs": "blood-hex-pkgs",
+        "blood": "blood",
         "blood-hex-src": "blood-hex-src",
         "blood-hex-transcribe": "blood-hex-transcribe",
         "disko": "disko",
