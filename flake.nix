@@ -52,6 +52,18 @@
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    blood-hex-src = {
+      url = "github:anomalyco/hex/blood";
+      flake = false;
+    };
+    blood-hex-pkgs = {
+      url = "github:anomalyco/blood/427981f4d5a53da52eaa1f70b75170bd23c2de46";
+      flake = false;
+    };
+    blood-hex-transcribe = {
+      url = "github:anomalyco/transcribe.cpp/7e3eca579c05792b37a693c322866ef3a4f097a3";
+      flake = false;
+    };
     hex = {
       url = "github:anomalyco/hex";
       inputs.home-manager.follows = "home-manager";

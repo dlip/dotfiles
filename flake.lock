@@ -1,5 +1,56 @@
 {
   "nodes": {
+    "blood-hex-pkgs": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798335802,
+        "narHash": "sha256-2u4qny62ikTgKrgdQzO0ZXVj7nXwHL4GJCtEB6c1bFE=",
+        "owner": "anomalyco",
+        "repo": "blood",
+        "rev": "427981f4d5a53da52eaa1f70b75170bd23c2de46",
+        "type": "github"
+      },
+      "original": {
+        "owner": "anomalyco",
+        "repo": "blood",
+        "rev": "427981f4d5a53da52eaa1f70b75170bd23c2de46",
+        "type": "github"
+      }
+    },
+    "blood-hex-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798438419,
+        "narHash": "sha256-qjoVEkWkkYMeDUr2yttDehj8uidKr0G8yjuxHbw08fI=",
+        "owner": "anomalyco",
+        "repo": "hex",
+        "rev": "fd9151a152223a3b336070c072b0df92724029d6",
+        "type": "github"
+      },
+      "original": {
+        "owner": "anomalyco",
+        "ref": "blood",
+        "repo": "hex",
+        "type": "github"
+      }
+    },
+    "blood-hex-transcribe": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796851727,
+        "narHash": "sha256-ahUtERsA26QyR2MBcxlU5XB2GQI4Bk7/+HAnLqkwCMk=",
+        "owner": "anomalyco",
+        "repo": "transcribe.cpp",
+        "rev": "7e3eca579c05792b37a693c322866ef3a4f097a3",
+        "type": "github"
+      },
+      "original": {
+        "owner": "anomalyco",
+        "repo": "transcribe.cpp",
+        "rev": "7e3eca579c05792b37a693c322866ef3a4f097a3",
+        "type": "github"
+      }
+    },
     "bun2nix": {
       "inputs": {
         "flake-parts": [
@@ -1113,6 +1164,9 @@
     },
     "root": {
       "inputs": {
+        "blood-hex-pkgs": "blood-hex-pkgs",
+        "blood-hex-src": "blood-hex-src",
+        "blood-hex-transcribe": "blood-hex-transcribe",
         "disko": "disko",
         "ebook2audiobook": "ebook2audiobook",
         "eden": "eden",
