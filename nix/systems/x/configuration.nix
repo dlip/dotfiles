@@ -129,7 +129,7 @@ top@{ self, ... }:
 
   networking.firewall = {
     allowedTCPPorts = [
-      3000
+      3000 # Shared development port, including Kofun Motion
       4000
       4096
       49374
