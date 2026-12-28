@@ -5,22 +5,26 @@
     "aarch64-linux"
   ];
   perSystem =
-    { system, pkgs, ... }:
+    { lib, system, pkgs, ... }:
     {
-      packages.blood = pkgs.blood;
-      packages.blood-hex = pkgs.blood-hex;
-      packages.fusee-launcher = pkgs.fusee-launcher;
-      packages.gemini-api = pkgs.gemini-api;
-      packages.longshot = pkgs.longshot;
-      packages.manatan = pkgs.manatan;
-      packages.nx2android = pkgs.nx2android;
-      packages.nup = pkgs.nup;
-      packages.omo = pkgs.omo;
-      packages.pi-roam = pkgs.pi-roam;
-      packages.rom-converto = pkgs.rom-converto;
-      packages.romm = pkgs.romm;
-      packages.serena = pkgs.serena;
-      packages.switch-library-manager = pkgs.switch-library-manager;
+      packages = {
+        blood = pkgs.blood;
+        blood-hex = pkgs.blood-hex;
+        fusee-launcher = pkgs.fusee-launcher;
+        gemini-api = pkgs.gemini-api;
+        longshot = pkgs.longshot;
+        manatan = pkgs.manatan;
+        nx2android = pkgs.nx2android;
+        nup = pkgs.nup;
+        omo = pkgs.omo;
+        pi-roam = pkgs.pi-roam;
+        rom-converto = pkgs.rom-converto;
+        romm = pkgs.romm;
+        serena = pkgs.serena;
+        switch-library-manager = pkgs.switch-library-manager;
+      } // lib.optionalAttrs (system == "x86_64-linux") {
+        bloodshot = pkgs.bloodshot;
+      };
       _module.args.pkgs = import inputs.nixpkgs {
         inherit system;
         config = {
@@ -103,6 +107,7 @@
                 bloodSrc = inputs.blood;
                 transcribeSrc = inputs.blood-hex-transcribe;
               };
+              bloodshot = final.callPackage ../pkgs/bloodshot/package.nix { };
               longshot = final.callPackage ../pkgs/longshot/package.nix {
                 src = inputs.longshot;
                 inherit (final.llvmPackages_23) clang lld llvm;

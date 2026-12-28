@@ -50,6 +50,7 @@
         llmAgents.antigravity-cli
         antigravity-acp
         blood-hex
+        bloodshot
         llmAgents.codex
         # ebook2audiobook
         godot
