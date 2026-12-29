@@ -1,6 +1,6 @@
 ---
 name: create-project-team
-description: "Create or improve the project-local $team skill with technical owners, automatic scheduling, a project-specific ship command and a retrospective on shipping. Use for team setup. Use $team to coordinate work."
+description: "Create or improve the project-local $team skill with technical owners, scheduling, shipping and an optional document-driven workflow with $design and $overseer. Use for team setup. Use $team to coordinate work."
 ---
 
 # Create project team
@@ -28,6 +28,21 @@ Preserve existing hook behaviour when updating references during a rename.
    shipping policy, hand-edited briefs and setup markers. Never overwrite
    an unrelated `team` skill. If ownership is ambiguous, ask one focused
    question. Respect existing changes and local tracking rules.
+
+## Choose the workflow
+
+At first setup offer the ordinary team or a document-driven team with
+`$design` and an Orca `$overseer`. Bundle the choice with the shipping
+question. Explain that publishing a design on `p0/*` through `p3/*`
+authorizes implementation. Confirm who may publish there and whether
+the project permits Orca worktrees. Respect a request that already
+makes the choice. Never enable this for a checkout that bans worktrees.
+
+Record the choice in the local team entrypoint. Keep it on updates and
+treat existing teams with no setting as ordinary unless asked to upgrade.
+Check the same ownership, symlink and tracking rules for sibling skills
+as for `team`. Preserve customizations. Never remove a project's existing
+skills just because a workflow is disabled.
 
 ## Agree on shipping during setup
 
@@ -58,6 +73,18 @@ project skill, or link to the authoritative project rule if it already
 captures the agreement. Keep one source of truth. Reuse the saved choice
 on later updates and ordinary team launches unless the user wants to
 change it or the project has changed in a way that invalidates it.
+
+For document-driven projects also record the trusted remote, target branch
+and whether publishing a ready design authorizes automatic shipping through
+verified merge. Offer this only with a compatible merge policy. Prefer
+history-preserving merges so stacked designs and cleanup can use Git ancestry.
+Without that explicit setup choice keep the normal ship trigger. Never infer
+automatic integration from permission to publish a design. For enabled
+projects specify how to serialize merges (use the project's merge queue
+or a shared local lock around final integration on a single host).
+Check whether remote URLs resolve consistently from child worktrees.
+With relative paths use the trusted primary checkout for remote operations.
+
 Setup configures future behaviour only. Never ship during setup.
 
 ## Derive responsibilities from the code
@@ -103,9 +130,39 @@ several responsibilities. Keep QA and technical review independent.
   specific to unrelated projects. Limit changes outside the skill to
   relevant discovery links, tracking rules and required project docs.
 
+## Generate the optional skills
+
+Skip this section for ordinary teams. For enabled projects copy these assets
+into the project's `.agents/skills/` and adapt the Markdown in place.
+
+| Source | Destination |
+| --- | --- |
+| [Authoring](assets/document-driven/design.md) | `design/SKILL.md` |
+| [Supervision](assets/document-driven/overseer.md) | `overseer/SKILL.md` |
+| [Feature delivery](assets/document-driven/feature.md) | `team/feature.md` |
+| [Git inspection](assets/document-driven/features.py) | `team/scripts/features.py` |
+
+- Give both sibling skills project-specific descriptions. Link them to the
+  team's single project policy, including the local Orca agent selection,
+  setup, concurrency, branch protections, integration and cleanup rules.
+  Check Git, Python 3.8+ and Orca availability. Keep generated links local.
+  Preserve the two-team limit and use the project’s regular worker limit
+  inside each team. Make the project's merge and cleanup authority explicit.
+- In the team entrypoint route `$team implement <branch>` to `feature.md`
+  before the ordinary worker rule. Only an explicitly assigned feature
+  coordinator may run the team from a dispatch. Specialists stay scoped.
+  Apply the feature shipping exception in the ship section only when selected.
+- Tailor baseline investigation to real entry points, test commands and
+  specialist briefs. Use existing documentation where possible. Report
+  `$design baseline` as the separate onboarding step. The skills and reviewed
+  baseline must reach the target branch before feature teams can use them.
+  Setup itself never creates a worktree, publishes docs or starts workers.
+
 ## Verify without dispatch
 
 Validate the frontmatter, names, relative links, roster and brief coverage.
+Keep angle brackets out of skill descriptions. Put command syntax in the
+body. Run the installed skill validator on each generated skill if available.
 Check quoted commands against real scripts or CI. Run the project's relevant
 skill or configuration tests when available. Review the diff, including new
 files, and check a second invocation would preserve the result.
@@ -115,5 +172,9 @@ an interruption, ordinary completion and an explicit `ship` request.
 Dry-run the selected procedure in reasoning only. Check its stopping
 point, an unchanged retry, and the retrospective with and without a
 high-value finding. For PR workflows cover existing, absent and unknown
-PR status. Report the generated invocation, ownership, chosen shipping
-policy and anything unverified.
+PR status. For document-driven projects also walk through baseline review,
+a pushed draft, promotion, stacked designs, duplicate starts, an interrupted
+run and cleanup after a verified merge. Check what happens with a dirty
+checkout, a moved remote tip and a failed worker. Verify a second setup
+preserves the workflow and local policy. Report the generated invocation,
+ownership, chosen shipping policy and anything unverified.
