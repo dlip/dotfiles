@@ -1,0 +1,4 @@
+interface:
+  display_name: "Create Project Team"
+  short_description: "Build a project-specific team skill with automatic scheduling"
+  default_prompt: "Use $create-project-team to create a local skill named team with technical owners and ask how ship should work here."

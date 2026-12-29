@@ -3,6 +3,8 @@
 !/.agents/skills/
 !/.agents/skills/coding/
 !/.agents/skills/coding/**
+!/.agents/skills/create-project-team/
+!/.agents/skills/create-project-team/**
 !/.agents/skills/i-have-adhd/
 !/.agents/skills/i-have-adhd/**
 !/.agents/skills/humanizer
