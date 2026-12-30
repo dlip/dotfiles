@@ -24,6 +24,7 @@
         switch-library-manager = pkgs.switch-library-manager;
       } // lib.optionalAttrs (system == "x86_64-linux") {
         bloodshot = pkgs.bloodshot;
+        chimahon-desktop = pkgs.chimahon-desktop;
       };
       _module.args.pkgs = import inputs.nixpkgs {
         inherit system;
@@ -108,6 +109,9 @@
                 transcribeSrc = inputs.blood-hex-transcribe;
               };
               bloodshot = final.callPackage ../pkgs/bloodshot/package.nix { };
+              chimahon-desktop = final.callPackage ../pkgs/chimahon-desktop/package.nix {
+                src = inputs.chimahon-desktop;
+              };
               longshot = final.callPackage ../pkgs/longshot/package.nix {
                 src = inputs.longshot;
                 inherit (final.llvmPackages_23) clang lld llvm;

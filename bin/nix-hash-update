@@ -1,0 +1,151 @@
+#!/usr/bin/env python3
+"""Refresh package dependency hashes after updating flake.lock."""
+
+import argparse
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+FAKE_HASH = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+
+# Probe the fixed-output downloads, even when the previous hash is cached.
+PROBES = f"""
+p:
+let
+  deps = [
+    (p.cargoDeps.vendorStaging or p.cargoDeps or null)
+    (p.goModules or null)
+    (p.npmDeps or null)
+    (p.yarnOfflineCache or null)
+    (p.webui.yarnOfflineCache or null)
+  ];
+in map (d: {{
+  inherit (d) name;
+  hash = d.outputHash;
+  drv = (d.overrideAttrs (_: {{ outputHash = "{FAKE_HASH}"; }})).drvPath;
+}}) (builtins.filter (d: d != null && d ? outputHash) deps)
+"""
+
+
+def run(*args):
+    return subprocess.run(args, cwd=ROOT, capture_output=True, text=True, check=False)
+
+
+def output(*args):
+    result = run(*args)
+    if result.returncode:
+        raise RuntimeError(result.stderr.strip())
+    return result.stdout
+
+
+def inputs(lock):
+    nodes = lock["nodes"]
+    return {
+        name: nodes[key]["locked"]
+        for name, key in nodes[lock["root"]]["inputs"].items()
+        if isinstance(key, str)
+    }
+
+
+def affected_packages(changed):
+    overlay = (ROOT / "nix/modules/pkgs.nix").read_text()
+    # Use the callPackage bindings so aliases and multiple source inputs work.
+    for name, path, args in re.findall(
+        r"^\s*([\w-]+)\s*=\s*final\.callPackage\s+\.\./(pkgs/\S+)\s*\{([^{}]*)\};",
+        overlay,
+        re.MULTILINE,
+    ):
+        if changed.intersection(re.findall(r"\binputs\.([\w-]+)", args)):
+            yield name, ROOT / "nix" / path
+
+
+def compute_hash(drv):
+    result = run(
+        "nix", "build", "--no-link", "--quiet", "--log-format", "raw", drv + "^out"
+    )
+    match = re.search(
+        rf"hash mismatch in fixed-output derivation '{re.escape(drv)}':\s*"
+        rf"specified:\s*{re.escape(FAKE_HASH)}\s+got:\s*(sha256-[\w+/]{{43}}=)",
+        result.stderr,
+    )
+    if not match:
+        raise RuntimeError(result.stderr.strip() or f"No hash reported for {drv}")
+    return match[1]
+
+
+def update(name, path, dry_run):
+    original = path.read_text()
+    if "sha256-" not in original:
+        print(f"{name}: no dependency hashes")
+        return
+    print(f"{name}: evaluating", flush=True)
+    deps = json.loads(
+        output(
+            "nix",
+            "eval",
+            "--no-update-lock-file",
+            "--json",
+            f".#{name}",
+            "--apply",
+            PROBES,
+        )
+    )
+    if not deps:
+        print(f"{name}: no dependency hashes")
+        return
+
+    changes = {}
+    for dep in deps:
+        old = dep["hash"]
+        print(f"{name}: checking {dep['name']}", flush=True)
+        new = compute_hash(dep["drv"])
+        if old != new:
+            if original.count(f'"{old}"') != 1 or old in changes:
+                raise RuntimeError(f"Cannot uniquely locate {old} in {path}")
+            print(f"  {old} -> {new}")
+            changes[old] = new
+    if not changes:
+        print(f"{name}: up to date")
+    elif not dry_run:
+        if path.read_text() != original:
+            raise RuntimeError(f"{path} changed during the build")
+        hashes = "|".join(map(re.escape, changes))
+        path.write_text(
+            re.sub(f'"({hashes})"', lambda m: f'"{changes[m[1]]}"', original)
+        )
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--base", default="HEAD", help="Git revision to compare against (default: HEAD)"
+    )
+    parser.add_argument(
+        "--dry-run", action="store_true", help="compute hashes without editing files"
+    )
+    args = parser.parse_args()
+
+    before = inputs(json.loads(output("git", "show", f"{args.base}:flake.lock")))
+    after = inputs(json.loads((ROOT / "flake.lock").read_text()))
+    changed = {key for key in after if before.get(key) != after[key]}
+    packages = list(affected_packages(changed))
+    if not packages:
+        print("No local packages use changed flake inputs.")
+    failed = False
+    for name, path in packages:
+        try:
+            update(name, path, args.dry_run)
+        except (RuntimeError, OSError, ValueError) as error:
+            print(f"{name}: {error}", file=sys.stderr)
+            failed = True
+    return int(failed)
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except (RuntimeError, OSError, ValueError) as error:
+        sys.exit(str(error))

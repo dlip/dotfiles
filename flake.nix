@@ -1,6 +1,10 @@
 {
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    chimahon-desktop = {
+      url = "tarball+https://github.com/Chimahon/chimahon/releases/download/desktop-v2.6.1/chimahon-desktop-linux-x64.tar.gz";
+      flake = false;
+    };
     eden = {
       url = "github:Daaboulex/eden-nix";
       inputs.nixpkgs.follows = "nixpkgs";

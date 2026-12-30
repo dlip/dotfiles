@@ -147,6 +147,45 @@ class Features(unittest.TestCase):
         self.assertIsNone(json.loads(self.inspect(*verify).stdout)["published_tip"])
         self.assertEqual(json.loads(self.inspect("p0/profile").stdout), record)
 
+    def test_design_only_ref_cleanup_after_target_delivery(self):
+        branch = "p2/widgets"
+        ref = f"refs/heads/{branch}"
+        self.git("switch", "-c", branch)
+        design = self.commit(
+            "widgets", f"Widgets\n\nFeature-Id: widgets\nDesign-Base: {self.base}"
+        )
+        self.git("push", "source", branch)
+        self.git("switch", "-c", "local/widgets")
+        (self.repo / "widgets.py").write_text("enabled = True\n")
+        self.git("add", "widgets.py")
+        self.git(
+            "commit", "-m",
+            f"Add widgets\n\nImplemented-Feature: widgets\nDesign-Commit: {design}",
+        )
+        delivered = self.git("rev-parse", "HEAD")
+        verify = (branch, "--verify-merge", design, delivered)
+        self.assertNotEqual(self.inspect(*verify, check=False).returncode, 0)
+        self.git("push", "source", "HEAD:trunk")
+        self.assertEqual(json.loads(self.inspect(*verify).stdout)["published_tip"], design)
+        self.git("merge-base", "--is-ancestor", delivered, "source/trunk")
+        self.git("push", "--no-follow-tags", f"--force-with-lease={ref}:{design}",
+                 "source", f":{ref}")
+        self.git("branch", "-d", branch)
+        self.assertIsNone(json.loads(self.inspect(*verify).stdout)["published_tip"])
+        self.assertEqual(self.git("rev-parse", "source/trunk"), delivered)
+
+    def test_cleanup_lease_rejects_a_ref_that_moves_after_verification(self):
+        branch = "p1/users"
+        ref = f"refs/heads/{branch}"
+        self.git("push", "source", f"HEAD:{ref}")
+        self.inspect(branch, "--verify-merge", self.base, self.base)
+        moved = self.commit("users", "New work")
+        self.git("push", "source", f"HEAD:{ref}")
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.git("push", "--no-follow-tags", f"--force-with-lease={ref}:{self.base}",
+                     "source", f":{ref}")
+        self.assertEqual(self.git("ls-remote", "--heads", "source", ref), f"{moved}\t{ref}")
+
     def test_reject_unrelated_changes_or_invalid_metadata(self):
         self.git("switch", "-c", "p1/settings")
         self.commit("settings", "Settings\n\nDepends-On: settings")

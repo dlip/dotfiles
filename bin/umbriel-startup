@@ -10,6 +10,7 @@ if [[ $(whoami) == 'dane' ]]; then
   waytron discord &
   blood-hex &
   opencode service start &
+  orca &
 fi
 
 udiskie --tray &

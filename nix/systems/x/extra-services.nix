@@ -26,7 +26,7 @@
     };
 
     services.whisrs = {
-      enable = true;
+      enable = false;
       user = "dane";
       cuda = true;
       # GPU decoding makes a larger model than base.en affordable.
@@ -51,6 +51,7 @@
         antigravity-acp
         blood-hex
         bloodshot
+        chimahon-desktop
         llmAgents.codex
         # ebook2audiobook
         godot

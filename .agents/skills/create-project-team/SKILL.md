@@ -85,6 +85,16 @@ or a shared local lock around final integration on a single host).
 Check whether remote URLs resolve consistently from child worktrees.
 With relative paths use the trusted primary checkout for remote operations.
 
+For new document-driven teams, include automatic branch cleanup in the
+shipping policy presented during setup. After verified integration the
+overseer retires the exact ready branch locally and remotely, along with
+the managed feature worktree and its temporary branch. The baseline
+shipping coordinator retires `wip/baseline` after verified integration.
+Explain the option to keep branches. Honor explicit retention policies
+and preserve existing choices on updates unless the user changes them.
+An unmerged push, an open PR or a successful worker report alone never
+triggers cleanup. Keep ordinary teams' shipping choices unchanged.
+
 Setup configures future behaviour only. Never ship during setup.
 
 ## Derive responsibilities from the code
@@ -152,6 +162,14 @@ into the project's `.agents/skills/` and adapt the Markdown in place.
   before the ordinary worker rule. Only an explicitly assigned feature
   coordinator may run the team from a dispatch. Specialists stay scoped.
   Apply the feature shipping exception in the ship section only when selected.
+- Connect verified shipping to [branch cleanup](assets/document-driven/overseer.md#retire-shipped-branches)
+  as a separate step in the generated policy. Link to the generated local
+  instructions and assign a cleanup owner even when the target is updated
+  directly. Record the expected tip of each branch separately. If a ready
+  ref stays at the design commit, use that ID for its lease and verify
+  implementation ancestry separately. If the feature ref advances through
+  delivery, use its verified delivered ID. Adapt the feature handoff and
+  inspection example to the actual publication route.
 - Tailor baseline investigation to real entry points, test commands and
   specialist briefs. Use existing documentation where possible. Report
   `$design baseline` as the separate onboarding step. The skills and reviewed
@@ -174,7 +192,9 @@ point, an unchanged retry, and the retrospective with and without a
 high-value finding. For PR workflows cover existing, absent and unknown
 PR status. For document-driven projects also walk through baseline review,
 a pushed draft, promotion, stacked designs, duplicate starts, an interrupted
-run and cleanup after a verified merge. Check what happens with a dirty
-checkout, a moved remote tip and a failed worker. Verify a second setup
-preserves the workflow and local policy. Report the generated invocation,
-ownership, chosen shipping policy and anything unverified.
+run and cleanup after a verified merge. Cover a local-only baseline,
+ready refs at design and implementation tips, an already removed ref,
+a retention request, a dirty checkout, a moved remote tip and a failed
+worker. Verify a second setup preserves the workflow and local policy.
+Report the generated invocation, ownership, chosen shipping policy and
+anything unverified.

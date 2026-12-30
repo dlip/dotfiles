@@ -50,7 +50,9 @@ where silence could mean either deletion or omission.
    Report coverage, gaps and any unavailable isolation or review. A sample
    only demonstrates the tested slice.
 6. Present the baseline for human review. Route the approved documentation
-   through the ordinary shipping policy. Never promote the baseline to a
+   through the ordinary shipping policy. After verified integration the
+   shipping coordinator retires `wip/baseline` by default under the
+   cleanup rules in `../overseer/SKILL.md`. Never promote the baseline to a
    feature branch. Begin feature work once the complete reviewed baseline
    and local skills are present on the target.
 

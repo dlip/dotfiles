@@ -1,6 +1,6 @@
 ---
 name: overseer
-description: "Use $overseer run to launch feature teams in Orca and clean up their merged worktrees. Use $overseer status for a read-only summary."
+description: "Use $overseer run to launch feature teams in Orca and retire shipped branches and worktrees. Use $overseer status for a read-only summary."
 ---
 
 # Launch and clean up feature teams
@@ -66,8 +66,17 @@ discover new pushes when idle. No background watcher is installed.
 An Orca task finishing can mean it found a failure. Require the team's
 merged result and independently check the exact identifiers before removal.
 
-- Fetch and run from the trusted primary checkout with full commit IDs
-  `python3 .agents/skills/team/scripts/features.py REMOTE BASE BRANCH --verify-merge DELIVERED INTEGRATION`.
+- Hold the project's integration lock through final checks, cleanup and
+  verification. Fetch and run from the trusted primary checkout with full IDs
+  `python3 .agents/skills/team/scripts/features.py REMOTE BASE BRANCH --verify-merge EXPECTED_TIP INTEGRATION`.
+  Use the recorded remote feature tip for `EXPECTED_TIP`. Verify the
+  design, delivery trailers and actual implementation diff. Require
+  design ancestry in the delivered commit, delivery ancestry in the
+  integration commit and integration ancestry in the fetched target.
+  When the ready branch stays at the design, separately run
+  `git merge-base --is-ancestor "$delivered" "$integration"` with the
+  verified implementation commit. The helper only checks the expected
+  published tip and integration against the target.
   Require success and match the result to the team's evidence. A missing
   remote branch is acceptable only after a confirmed merge or on retry.
   Keep the workspace if the remote tip moved or the target history does
@@ -81,10 +90,41 @@ merged result and independently check the exact identifiers before removal.
   --worktree <exact-selector> --json` with the project's archive hook
   policy. Check the receipt and confirm removal. Never force removal,
   override a failed hook or run host-wide cleanup.
-- Delete only the recorded merged feature and temporary local branches.
-  Check each tip against the fresh target first and use safe Git deletion.
-  For the remote feature use a deletion guarded by an explicit lease on
-  the verified tip. Never delete the target branch. Verify the final refs.
-  If any check fails stop that cleanup, retain what remains and report it.
-  On retry skip steps already verified. Report delivery separately from
-  cleanup so a cleanup failure can never trigger fresh implementation.
+- Retire the verified temporary local branch and follow the
+  [branch cleanup policy](#retire-shipped-branches) for the ready branch.
+  Resume pending cleanup from the handoff even if the workspace is gone.
+
+## Retire shipped branches
+
+By default, once integration is verified, remove the workflow's matching
+local and remote branches without another prompt. Honor a request to keep
+them. The overseer handles only the recorded `p0/<slug>` through `p3/<slug>`
+ready branch and the managed child with its temporary local branch.
+The baseline shipping coordinator handles `wip/baseline` after verifying
+its reviewed delivery in the target. Return a clean baseline authoring
+checkout to a safe branch first. Never remove the controlling checkout.
+
+Under the same lock verify the trusted remote, live target and each
+recorded branch tip. Confirm each tip is included in the target history.
+The expected ready tip is the approved design ID for a design-only ref
+or the delivered ID for a ref that received implementation. Check local
+and remote copies separately against their own recorded IDs.
+Skip absent copies. Stop on drift, ambiguous ownership, a checked-out
+branch, an open review or a live dependency on the ref. Preserve all
+unrelated drafts, protected branches, the target and the default branch.
+Never sweep merged branches.
+
+For the exact existing remote ref, set `ref` to its full `refs/heads/...`
+name and `expected` to its recorded full ID. Use a separate deletion
+after the delivery push.
+
+```sh
+git push --no-follow-tags --force-with-lease="${ref}:${expected}" "$remote" ":${ref}"
+git ls-remote --heads "$remote" "$ref"
+```
+
+Require a successful lookup with no matching ref. Use safe `git branch -d`
+for verified local branches and confirm absence. Never force deletion.
+If a check fails, keep the remaining refs and report pending cleanup.
+On retry skip steps already verified. Record cleanup separately from
+delivery so cleanup failures never trigger a new implementation or push.

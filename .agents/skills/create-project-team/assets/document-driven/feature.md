@@ -71,4 +71,6 @@ an open PR or a passing test alone does not mean merged.
 - Return the feature slug, source and target refs, design, delivered and
   integration commits, worktree identity, checks, risks and result
   (blocked, failed, awaiting ship or merged). Keep the worktree intact.
-  The overseer owns cleanup.
+  Include the exact published and local branch names and their individual
+  tips. After verified integration the overseer retires shipped branches
+  by default under the cleanup rules in `../overseer/SKILL.md`.

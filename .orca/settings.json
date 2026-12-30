@@ -10,5 +10,8 @@
   "terminal.separateLightTheme": true,
   "diff.defaultView": "inline",
   "chat.inlineVisuals": true,
-  "chat.showChangedFiles": true
+  "chat.showChangedFiles": true,
+  "confirm.deleteWorkspace": false,
+  "agents.defaultAgent": "pi",
+  "agents.openAs": "chat"
 }
