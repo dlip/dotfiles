@@ -25,6 +25,8 @@
 !/.claude/skills/coding
 !/.claude/skills/i-have-adhd
 !/.claude/skills/humanizer
+!/.codex/
+!/.codex/AGENTS.md
 !/.config/
 !/.config/Code/
 !/.config/Code/keybindings.json
