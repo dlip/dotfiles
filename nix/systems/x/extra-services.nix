@@ -49,6 +49,26 @@
       ++ [
         llmAgents.antigravity-cli
         antigravity-acp
+        (llmAgents.backlog-md.overrideAttrs (old: {
+          # bun2nix drops patchedDependencies. Apply Backlog's own js-yaml 4
+          # compatibility patch if it is missing from the dependency cache.
+          preBuild = (old.preBuild or "") + lib.optionalString (old.version == "2.1.1") ''
+            if grep -q 'yaml.safeLoad' node_modules/gray-matter/lib/engines.js; then
+              patch -d node_modules/gray-matter -p1 < patches/gray-matter@4.0.3.patch
+            fi
+          '';
+
+          doInstallCheck = true;
+          installCheckPhase = ''
+            runHook preInstallCheck
+            mkdir -p "$TMPDIR/board"
+            cd "$TMPDIR/board"
+            "$out/bin/backlog" init Test --defaults --no-git --no-agent-instructions > /dev/null
+            "$out/bin/backlog" task create "Read YAML" --ac "Reload the task"
+            test "$("$out/bin/backlog" task list --ready --count)" = 1
+            runHook postInstallCheck
+          '';
+        }))
         blood-hex
         bloodshot
         chimahon-desktop

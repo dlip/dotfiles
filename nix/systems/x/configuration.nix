@@ -35,6 +35,7 @@ top@{ self, ... }:
       "dialout"
       "cdrom"
       "nordvpn"
+      "input"
     ]; # Enable ‘sudo’ for the user.
   };
 
