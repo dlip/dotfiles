@@ -87,7 +87,8 @@ reports work with or without a tracker. Set `retros.after_ship` in
 `.agents/project.yaml` to `manual` (default), `substantial` or `all`.
 Automatic reports cover only work led through `$dlip:team`. The original
 Lead includes feedback and fixes after verified shipping and before cleanup.
-Reports stay local until separately shipped. PM milestone retros remain manual.
+Reports are committed and pushed automatically in the primary checkout when
+shipping is configured. PM milestone retros remain manual.
 
 The [home config](.agents/project.yaml) and [team guidance](.agents/team/guidance.md)
 apply to dotfiles. This project uses ordinary teams without a tracker or

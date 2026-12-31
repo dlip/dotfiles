@@ -20,7 +20,7 @@ the assigned Lead may ship. Follow [delivery](../delivery.md) as well.
    and report commit, branch or PR, working tree, checks and gaps.
 4. After verifying the agreed stopping point, release any integration lock
    and follow [after shipping](#after-shipping). A retro problem cannot
-   invalidate a successful delivery or justify another push.
+   invalidate a successful delivery.
 
 ## Strategies
 

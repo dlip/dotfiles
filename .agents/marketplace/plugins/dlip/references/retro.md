@@ -1,6 +1,6 @@
 # Persistent retrospectives
 
-Save Markdown reports in `retros/` in the primary Git checkout. Explicit
+Save, commit and push Markdown reports in `retros/` in the primary Git checkout. Explicit
 team and milestone commands work with any policy, with or without a tracker.
 Only a task already led through `$dlip:team` qualifies for automatic review.
 This is a Lead workflow step, never a Git hook or background watcher.
@@ -51,8 +51,10 @@ deliveries on a settings change.
    Keep small reports brief, even when no improvement is warranted. Use
    `--follow-up "$delta"` instead of `--save "$draft"` for an existing report.
    Preserve the commit marker the helper adds to prevent duplicate reports.
-4. **Close out.** Verify the saved report and return its path. Leave it
-   unstaged for a later explicit shipment. Never push again to include it.
+4. **Close out.** Verify the saved report and return its path. The helper
+   commits only the report file in the primary checkout and pushes it when
+   shipping is configured, holding the project's integration lock and refusing
+   unrelated unpushed commits.
    If saving fails, preserve the draft, context and evidence, report successful
    delivery separately and retry only the pending retro. Tell the PM the
    task key, delivered commit and result before cleanup. Use the explicit retro command for feedback received later.
@@ -141,8 +143,8 @@ before writing. Preserve the draft and report the blocker if saving fails.
 
 An unchanged retry needs no edit. For new evidence append only a section
 headed `## Follow-up YYYY-MM-DD` with `--follow-up "$delta"` instead of
-`--save`. Retain earlier findings and human notes. Reopen the file, check
-links and Git visibility, then return its path, the most important lesson
-and any limits. Leave the report for normal review and explicit shipping.
+`--save`. Retain earlier findings and human notes. Reopen the file, check links and Git visibility, then return its path, the
+most important lesson and any limits. The helper commits only the report file
+in the primary checkout and pushes it when shipping is configured.
 The retro grants no authority to implement recommendations, edit policy,
-install tools, change tickets, publish or schedule follow-ups.
+install tools, change tickets or schedule follow-ups.

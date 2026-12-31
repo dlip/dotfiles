@@ -1,6 +1,7 @@
-"""Print or persist a Markdown retrospective in the primary Git checkout."""
+"""Print or persist, commit and push a Markdown retrospective in the primary Git checkout."""
 
 import argparse
+import fcntl
 import os
 import re
 import subprocess
@@ -53,7 +54,15 @@ def automatic_skip(path, commit, substantial):
         "Use the full shipped commit ID",
     )
     require(command("git", "cat-file", "-t", commit) == "commit", "Expected a commit")
-    if path.exists() and ship_marker(commit) in path.read_text(encoding="utf-8"):
+    root = path.parent.parent
+    rel = path.relative_to(root).as_posix()
+    ship = cfg["shipping"]
+    if (
+        path.exists()
+        and ship_marker(commit) in path.read_text(encoding="utf-8")
+        and not command("git", "status", "--porcelain", "--", rel, cwd=root)
+        and is_published(root, ship)
+    ):
         return "already recorded"
 
     ship = cfg["shipping"]
@@ -136,6 +145,143 @@ def save(path, draft, follow_up, commit=None):
             report.write(("\n" if previous.endswith("\n") else "\n\n") + body + "\n")
 
 
+def is_published(root, ship):
+    if ship["strategy"] == "disabled" or "remote" not in ship:
+        return True
+    branch = command("git", "branch", "--show-current", cwd=root)
+    if not branch:
+        return False
+    remote_ref = f"refs/remotes/{ship['remote']}/{branch}"
+    check = subprocess.run(
+        ["git", "merge-base", "--is-ancestor", "HEAD", remote_ref],
+        check=False,
+        cwd=root,
+        capture_output=True,
+    )
+    return check.returncode == 0
+
+
+def git_network(*args, cwd):
+    result = subprocess.run(
+        ("git", *args), check=False, cwd=cwd, text=True, capture_output=True, timeout=60
+    )
+    require(result.returncode == 0, result.stderr.strip() or f"git {args[0]} failed")
+    return result.stdout.strip()
+
+
+def verify_remote(root, ship):
+    remote = ship["remote"]
+    for flags in ((), ("--push",)):
+        urls = command(
+            "git", "remote", "get-url", *flags, "--all", "--", remote, cwd=root
+        )
+        require(urls == ship["trusted_url"], "Remote differs from trusted destination")
+
+
+def publish_report(path, kind, key, follow_up):
+    root = path.parent.parent
+    rel = path.relative_to(root).as_posix()
+    cfg = load(root)["config"]
+    ship = cfg["shipping"]
+    common = Path(
+        command("git", "rev-parse", "--path-format=absolute", "--git-common-dir", cwd=root)
+    )
+    lock_path = common / ship.get("lock", "dlip-ship.lock")
+    with lock_path.open("a+", encoding="utf-8") as lock_file:
+        fcntl.flock(lock_file.fileno(), fcntl.LOCK_EX)
+        branch = command("git", "branch", "--show-current", cwd=root)
+        require(branch, "Refusing to commit a retrospective on a detached HEAD")
+        should_push = ship["strategy"] != "disabled" and "remote" in ship
+        if should_push:
+            verify_remote(root, ship)
+            remote = ship["remote"]
+            remote_ref = f"refs/remotes/{remote}/{branch}"
+            fetch = subprocess.run(
+                ["git", "fetch", "--", remote, f"refs/heads/{branch}:{remote_ref}"],
+                check=False,
+                cwd=root,
+                text=True,
+                capture_output=True,
+                timeout=60,
+            )
+            if fetch.returncode == 0:
+                has_head = (
+                    subprocess.run(
+                        ["git", "rev-parse", "--verify", "--quiet", "HEAD"],
+                        check=False,
+                        cwd=root,
+                        capture_output=True,
+                    ).returncode
+                    == 0
+                )
+                if has_head:
+                    head = command("git", "rev-parse", "HEAD", cwd=root)
+                    remote_tip = command("git", "rev-parse", remote_ref, cwd=root)
+                    if head != remote_tip:
+                        behind = subprocess.run(
+                            ["git", "merge-base", "--is-ancestor", head, remote_tip],
+                            check=False,
+                            cwd=root,
+                            capture_output=True,
+                        )
+                        if behind.returncode == 0:
+                            command("git", "merge", "--ff-only", remote_tip, cwd=root)
+
+        status = command("git", "status", "--porcelain", "--", rel, cwd=root)
+        if status:
+            untracked = status.startswith("??")
+            if untracked:
+                command("git", "add", "-N", "--", rel, cwd=root)
+            action = "follow-up" if follow_up else "save"
+            message = f"retro({kind}): {action} {key}"
+            try:
+                command("git", "commit", "--only", "-m", message, "--", rel, cwd=root)
+            except (ValueError, subprocess.TimeoutExpired):
+                if untracked:
+                    subprocess.run(
+                        ["git", "reset", "-q", "--", rel],
+                        check=False,
+                        cwd=root,
+                        capture_output=True,
+                    )
+                raise
+
+        if not should_push:
+            return
+        remote = ship["remote"]
+        remote_ref = f"refs/remotes/{remote}/{branch}"
+        has_remote = (
+            subprocess.run(
+                ["git", "rev-parse", "--verify", "--quiet", remote_ref],
+                check=False,
+                cwd=root,
+                capture_output=True,
+            ).returncode
+            == 0
+        )
+        if has_remote:
+            head = command("git", "rev-parse", "HEAD", cwd=root)
+            remote_tip = command("git", "rev-parse", remote_ref, cwd=root)
+            if head == remote_tip:
+                return
+            changed = command(
+                "git",
+                "diff",
+                "--name-only",
+                "-z",
+                f"{remote_tip}..{head}",
+                cwd=root,
+            )
+            non_retro = [
+                name for name in changed.split("\0") if name and not name.startswith("retros/")
+            ]
+            require(
+                not non_retro,
+                f"Refusing to push unrelated unpushed commits on {branch}",
+            )
+        git_network("push", "--", remote, f"HEAD:refs/heads/{branch}", cwd=root)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("kind", choices=["team", "pm"])
@@ -180,6 +326,7 @@ if __name__ == "__main__":
                 args.follow_up is not None,
                 args.after_ship,
             )
+            publish_report(target, args.kind, args.key, args.follow_up is not None)
         print(target)
     except (OSError, ValueError, subprocess.TimeoutExpired) as exc:
         parser.error(str(exc))
