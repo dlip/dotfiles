@@ -187,13 +187,16 @@ def load(start="."):
         for p in (PLUGIN / folder).rglob("*")
         if p.suffix in (".md", ".py", ".json")
     ]
-    # A roadmap informs planning without becoming an authorization input.
-    roadmap = root / "ROADMAP.md"
+
+    # Planning documents inform decisions without granting permissions.
+    def planning_file(name):
+        path = root / name
+        return name if not path.is_symlink() and path.is_file() else None
+
     return {
         "root": str(root),
-        "roadmap": roadmap.name
-        if not roadmap.is_symlink() and roadmap.is_file()
-        else None,
+        "vision": planning_file("VISION.md"),
+        "roadmap": planning_file("ROADMAP.md"),
         "config": cfg,
         "policy": fingerprint(root, policy),
         "inputs": sorted(str(path.relative_to(root)) for path in policy),

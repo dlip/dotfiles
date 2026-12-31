@@ -13,8 +13,8 @@ to create it during project setup. Wait for acceptance before writing.
 If the user declines, continue without one. Never follow a symlink, replace
 a directory or overwrite a file that appeared while asking.
 
-Start from the user's stated goals and agreed priorities. A short opening
-release goal and **Now**, **Next**, **Later** and **Deferred** sections are
+Use the [vision](vision.md) when present, the user's stated goals and
+agreed priorities. A short opening release goal and **Now**, **Next**, **Later** and **Deferred** sections are
 enough. Describe the outcome, why it matters and what would demonstrate it.
 Link to existing evidence or milestones when useful. Mark proposals clearly
 and leave unknown priorities open. Keep owners, checklists, dependency
@@ -22,10 +22,13 @@ graphs and live task states in their existing sources.
 
 ## Review
 
-Read the local roadmap alongside product guidance, milestone goals, known
-decisions and evidence. For a tracker, compare linked records, active and
-completed work, readiness and direct dependencies using local read-only
-views. Without one, use available project notes, Git history and tests.
+Read the local roadmap alongside the [vision](vision.md#review) when
+present, product guidance, milestone goals, decisions and evidence.
+Flag outcomes that conflict with the vision and goals that lack a plan.
+Keep the vision unchanged during roadmap and status work.
+
+For a tracker, compare linked records, active and completed work, readiness
+and direct dependencies using local read-only views. Without one, use available project notes, Git history and tests.
 Match by stable references first, then by unambiguous scope.
 
 Report what has been achieved, what's missing, conflicting priorities,

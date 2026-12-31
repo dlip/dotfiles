@@ -8,13 +8,14 @@ in linked worktrees. Read its AGENTS.md and .agents/team/guidance.md when
 present. With missing or incompatible config report `$dlip:project setup`.
 Never silently borrow another project's policy.
 
-## Roadmap
+## Planning files
 
-The reader reports `roadmap` as `ROADMAP.md` for a regular file at the Git
-root, otherwise null. It stays separate from policy. Use the optional
-[root ROADMAP.md](roadmap.md) for planning with either backend. No YAML
-setting is needed. A missing roadmap leaves existing workflows intact.
-Do not follow a redirected path or interpret planning notes as permissions.
+The reader reports `vision` and `roadmap` independently. Each names a regular
+file at the Git root or is null. [VISION.md](vision.md) describes the intended
+experience and [ROADMAP.md](roadmap.md) orders release outcomes. Either,
+both or neither can be present with any backend. No YAML setting is needed.
+Keep these separate from policy. Never follow redirected paths or interpret
+planning notes as permissions.
 
 ## Version 1
 

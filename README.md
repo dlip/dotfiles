@@ -60,8 +60,10 @@ use `claude --plugin-dir "$HOME/.agents/marketplace/plugins/dlip"`.
 | Command | Purpose |
 | --- | --- |
 | `$dlip:project` | Show the current Git project's configuration |
-| `$dlip:project setup` | Configure the project and offer a root roadmap if missing |
+| `$dlip:project setup` | Configure the project and offer missing vision and roadmap files |
 | `$dlip:project check` | Check routing, dependencies and PM prerequisites without dispatch |
+| `$dlip:pm vision` | Review intended outcomes and flag conflicts with current plans |
+| `$dlip:pm vision update` | Record explicitly agreed changes to product direction |
 | `$dlip:pm roadmap` | Review priorities and highlight gaps without editing |
 | `$dlip:pm roadmap update` | Reconcile verified progress and approved changes |
 | `$dlip:pm design <feature>` | Review a proposal and the team's breakdown together before approval |
@@ -70,10 +72,11 @@ use `claude --plugin-dir "$HOME/.agents/marketplace/plugins/dlip"`.
 | `$dlip:pm run` | Dispatch eligible, approved work in roadmap order when a tracker is configured |
 | `$dlip:team` | Check the Lead, give a task or explicitly request `ship` |
 
-Each project can keep a single [ROADMAP.md](.agents/marketplace/plugins/dlip/references/roadmap.md)
-at its Git root. The file is optional and works with or without a tracker.
-Edit it directly or ask the PM to update it. Priority and release scope
-changes require your approval. Task status stays with the issue tracker.
+At the Git root, [VISION.md](.agents/marketplace/plugins/dlip/references/vision.md)
+describes the intended experience and [ROADMAP.md](.agents/marketplace/plugins/dlip/references/roadmap.md)
+orders milestones. Both files are optional and work independently with or
+without a tracker. You can edit them directly. The PM consults them before
+design review and needs your approval to change direction, scope or priority. Task status stays with the issue tracker.
 The old `$dlip:design` entry delegates to PM design and baseline commands.
 
 The [home config](.agents/project.yaml) and [team guidance](.agents/team/guidance.md)

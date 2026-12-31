@@ -1,7 +1,7 @@
 # Projects without an issue tracker
 
-PM roadmap, status, design and baseline workflows use the repository's
-own guidance, evidence and optional root ROADMAP.md. Keep the proposed
+PM planning and status use the repository's own guidance, evidence and
+optional root VISION.md and ROADMAP.md. Keep the proposed
 breakdown in chat or agreed project documentation. No tracker CLI, board
 files, claims or synthetic issue states are needed.
 

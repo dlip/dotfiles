@@ -2,8 +2,12 @@
 
 ## Feature design
 
-1. Read the [roadmap](roadmap.md#review), relevant product guidance,
-   existing behaviour and tests. Check the configured backend for proposals,
+1. Read the [vision](vision.md#review) and [roadmap](roadmap.md#review)
+   when present, relevant product guidance, existing behaviour and tests.
+   Explain which intended outcome the feature serves and any trade-offs.
+   Resolve conflicts with the user before assuming a new direction. Keep
+   vision changes separate from design approval.
+   Check the configured backend for proposals,
    milestones, delivered work, active owners and dependencies. Identify
    overlaps, conflicts and what this feature would displace. Without a
    tracker use project notes and existing plans.
@@ -11,9 +15,9 @@
    decisions with the user. Draft in chat or as a clearly marked proposal.
    Preserve the current specification and active assignments.
 3. **Before approval**, ask a separate [Team Lead](../skills/team/SKILL.md#planning-review)
-   for a read-only planning review. Give the Lead the draft, roadmap impact,
-   existing work and open questions. Use the configured delegation route
-   and available capacity. No claims, implementation worktrees, production
+   for a read-only planning review. Give the Lead the draft, relevant vision
+   principles, roadmap impact, existing work and open questions. Use the
+   configured delegation route and available capacity. No claims, implementation worktrees, production
    edits or delivery authority. If review is unavailable, label any suggested
    split provisional, disclose missing input and wait for the user's direction.
 4. Present the design and the Lead's proposed breakdown together. Include

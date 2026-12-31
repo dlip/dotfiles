@@ -52,6 +52,20 @@ class ProjectTest(unittest.TestCase):
         self.brief.write_text("# QA\n")
         self.assertNotEqual(data["policy"], project.load(self.root)["policy"])
 
+    def test_vision_is_optional_and_independent_of_roadmap(self):
+        before = project.load(self.root)
+        vision = self.root / "VISION.md"
+        self.assertIsNone(before["vision"])
+        self.assertFalse(vision.exists())
+        vision.write_text("# Product direction\n")
+        local = project.load(self.brief.parent)
+        self.assertEqual(local["vision"], "VISION.md")
+        self.assertIsNone(local["roadmap"])
+        self.assertEqual(local["config"], before["config"])
+        self.assertEqual(local["policy"], before["policy"])
+        self.assertNotIn("VISION.md", local["inputs"])
+        self.assertEqual(vision.read_text(), "# Product direction\n")
+
     def test_roadmap_is_optional_local_planning_context(self):
         before = project.load(self.root)
         roadmap = self.root / "ROADMAP.md"
@@ -64,30 +78,38 @@ class ProjectTest(unittest.TestCase):
         self.assertNotIn("ROADMAP.md", local["inputs"])
         self.assertEqual(local["policy"], before["policy"])
         self.assertEqual(roadmap.read_text(), "# Goal\n\n## Now\n")
+        (self.root / "VISION.md").write_text("# Outer vision\n")
         self.git("init", "-q", "nested")
         nested = self.root / "nested"
         (nested / ".agents").mkdir()
         (nested / ".agents/project.yaml").write_text("version: 1\nname: Inner\n")
-        self.assertIsNone(project.load(nested)["roadmap"])
+        inner = project.load(nested)
+        self.assertIsNone(inner["vision"])
+        self.assertIsNone(inner["roadmap"])
 
-    def test_roadmap_does_not_redirect_to_another_file(self):
-        roadmap = self.root / "ROADMAP.md"
-        roadmap.symlink_to(self.brief)
-        self.assertIsNone(project.load(self.root)["roadmap"])
-        roadmap.unlink()
-        roadmap.mkdir()
-        self.assertIsNone(project.load(self.root)["roadmap"])
+    def test_planning_files_must_be_regular_files_in_the_root(self):
+        for key in ("vision", "roadmap"):
+            with self.subTest(key=key):
+                path = self.root / f"{key.upper()}.md"
+                path.symlink_to(self.brief)
+                self.assertIsNone(project.load(self.root)[key])
+                path.unlink()
+                path.mkdir()
+                self.assertIsNone(project.load(self.root)[key])
 
-    def test_roadmap_does_not_change_backlog_eligibility_or_policy(self):
+    def test_planning_files_do_not_change_backlog_eligibility_or_policy(self):
         original = self.tracked_project()
         docs = self.root / "backlog/docs"
         docs.mkdir()
-        (docs / "ROADMAP.md").write_text("# Legacy document\n")
-        self.assertIsNone(project.load(self.root)["roadmap"])
-        roadmap = self.root / "ROADMAP.md"
-        for heading in ("Now", "Later"):
-            roadmap.write_text(f"## {heading}\n")
+        for key in ("vision", "roadmap"):
+            filename = f"{key.upper()}.md"
+            (docs / filename).write_text("# Legacy document\n")
+            self.assertIsNone(project.load(self.root)[key])
+        for heading in ("First draft", "Updated"):
+            (self.root / "VISION.md").write_text(f"# {heading}\n")
+            (self.root / "ROADMAP.md").write_text(f"## {heading}\n")
             current = project.load(self.root)
+            self.assertEqual(current["vision"], "VISION.md")
             self.assertEqual(current["roadmap"], "ROADMAP.md")
             self.assertEqual(current["policy"], original["policy"])
             self.assertIsNone(project.target_problem(current))

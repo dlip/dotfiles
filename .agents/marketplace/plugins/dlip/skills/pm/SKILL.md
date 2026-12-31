@@ -1,6 +1,6 @@
 ---
 name: pm
-description: "Use $dlip:pm to review a roadmap, design features with the team, baseline a product, report progress or dispatch approved issues to separate Leads."
+description: "Use $dlip:pm to review product vision and roadmap, design features with the team, baseline a product, report progress or dispatch approved issues to separate Leads."
 ---
 
 # Project manager
@@ -13,6 +13,8 @@ subcommand or an unknown one, show the commands and stop.
 
 | Command | Action |
 | --- | --- |
+| `$dlip:pm vision` | [Review the vision](../../references/vision.md#review) against plans and evidence. Read-only. |
+| `$dlip:pm vision update` | [Record agreed changes](../../references/vision.md#update) to product direction. |
 | `$dlip:pm roadmap` | [Review priorities](../../references/roadmap.md#review) against existing work. Read-only. |
 | `$dlip:pm roadmap update` | [Reconcile the file](../../references/roadmap.md#update) with verified changes and approved decisions. |
 | `$dlip:pm design <feature>` | [Design with the team](../../references/design.md#feature-design) and present the task breakdown before approval. |
@@ -21,7 +23,7 @@ subcommand or an unknown one, show the commands and stop.
 | `$dlip:pm run` | [Supervise approved issues](#run) with a separate Lead per team. |
 
 Only `run` starts implementation. Planning works without an issue tracker,
-a roadmap or implementation worktrees. Keep delivery and cleanup separate
+a vision, a roadmap or implementation worktrees. Keep delivery and cleanup separate
 from planning. Work through open questions with the user and wait for
 explicit answers before continuing anything that depends on them.
 
@@ -32,7 +34,7 @@ verified results, current work, blockers and pending decisions by outcome.
 Include known owners, ready work, dependencies, evidence and pending cleanup.
 Flag stale or unverified information and work with no clear mapping.
 Without a roadmap report the available project and issue state directly.
-For both read-only commands never fetch, poll, launch, claim, edit or clean up.
+On any read-only command, never fetch, poll, launch, claim, edit or clean up.
 
 ## Run
 

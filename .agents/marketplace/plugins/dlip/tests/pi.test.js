@@ -16,6 +16,8 @@ test("Pi routes namespaced commands to their own skill and preserves arguments",
   for (const [name, input] of [
     ["project", "setup"],
     ["design", "new map $1"],
+    ["pm", "vision"],
+    ["pm", "vision update"],
     ["pm", "roadmap"],
     ["pm", "roadmap update"],
     ["pm", "design new map $1"],

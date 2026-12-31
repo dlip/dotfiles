@@ -11,7 +11,8 @@ enclose other projects. Never fall back to its configuration for a nested
 project. If the target is unclear, resolve ownership before writing.
 
 - `$dlip:project` shows the [configuration](../../references/project.md),
-  commands, presence of the root roadmap and any missing setup. Keep it read-only.
+  commands, presence of the vision and roadmap, and any missing setup.
+  Keep it read-only.
 - `$dlip:project check` validates the configuration, briefs, issue backend,
   local tools and [execution capabilities](../../references/execution/check.md).
   Report actual limits and missing prerequisites separately for ordinary
@@ -32,8 +33,9 @@ project. If the target is unclear, resolve ownership before writing.
    [Backlog.md](../../references/issues/backlog.md). Explain that approval
    can create Git-tracked specifications and dependent issues. Agree on the
    approver, issue creation after approval and permission for isolated
-   worktrees. For any backend, [offer a root ROADMAP.md](../../references/roadmap.md#setup)
-   if missing. Keep this optional and preserve an existing roadmap.
+   worktrees. Offer any missing [VISION.md](../../references/vision.md#setup)
+   and [ROADMAP.md](../../references/roadmap.md#setup) together. Let users
+   choose either, both or neither. Preserve existing documents.
    In the same exchange ask **What should ship do in this project?** Offer
    [current branch, open PR, direct merge, custom or disabled](../../references/shipping/ship.md).
    Name detected destinations and confirm the actual choice, target, stopping
