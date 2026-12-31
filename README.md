@@ -25,19 +25,37 @@ This clones the repo's `.git` into `~`, backs up any conflicting files to `~/.do
 
 ## Project skills
 
-The local [dlip plugin](.agents/marketplace/plugins/dlip) provides shared
-commands. With Python 3.10+, kislyuk's `yq`, `jq` and Codex installed,
-register the local marketplace once and install the plugin.
+The [dlip plugin](.agents/marketplace/plugins/dlip) shares four skills across
+Codex, Claude Code, Antigravity CLI and Pi. The project reader uses Python
+3.10+, kislyuk's `yq` and `jq`. Run the commands for your client once from
+the dotfiles checkout.
 
 ```sh
+# Codex
 codex plugin marketplace add "$HOME/.agents/marketplace"
 codex plugin add dlip@dotfiles
+
+# Claude Code
+claude plugin marketplace add "$HOME/.agents/marketplace"
+claude plugin install dlip@dotfiles
+
+# Antigravity CLI
+agy plugin install "$HOME/.agents/marketplace/plugins/dlip"
+
+# Pi
+pi install "$HOME/.agents/marketplace/plugins/dlip"
 ```
 
-After updating the plugin, run the second command again and start a fresh
-session. Installed updates apply to all projects. For harnesses without
-plugin discovery, read the corresponding
-[skill file](.agents/marketplace/plugins/dlip/skills) directly.
+Start a fresh session. Codex uses `$dlip:` as shown below. Claude Code,
+Antigravity and Pi use `/dlip:`, for example `/dlip:project check` or
+`/dlip:pm status`. The [Pi extension](.agents/marketplace/plugins/dlip/extensions/dlip.js)
+reads the same Markdown and registers only the namespaced commands.
+
+Pi loads the local package in place. After updating the shared skills, refresh
+the installed copies with `codex plugin add dlip@dotfiles`, the Antigravity
+install command above or `claude plugin update dlip@dotfiles` for a new
+plugin version. To test local Claude Code changes without updating the cache,
+use `claude --plugin-dir "$HOME/.agents/marketplace/plugins/dlip"`.
 
 | Command | Purpose |
 | --- | --- |
@@ -54,6 +72,8 @@ worktrees. Shipping pushes only the current branch. See the
 [configuration reference](.agents/marketplace/plugins/dlip/references/project.md)
 for other projects. Run `python3 -B -m unittest discover -s "$HOME/.agents/marketplace/plugins/dlip/tests"`
 to exercise the reader and disposable boards with Backlog.md installed.
+Run `node --test "$HOME/.agents/marketplace/plugins/dlip/tests/pi.test.js"`
+to check Pi command routing.
 
 ## Home Manager
 
