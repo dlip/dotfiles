@@ -38,6 +38,7 @@ class ProjectTest(unittest.TestCase):
         self.assertEqual(self.git("status", "--porcelain", "-uall"), before)
         cfg = data["config"]
         self.assertEqual(cfg["team"]["lead"], {})
+        self.assertEqual(cfg["retros"]["after_ship"], "manual")
         self.assertEqual(
             cfg["team"]["specialists"]["qa"],
             {
@@ -122,6 +123,8 @@ class ProjectTest(unittest.TestCase):
     def test_invalid_configuration(self):
         for extra in (
             "execution: {max_workers: 0}",
+            "retros: {after_ship: sometimes}",
+            "retros: {after_ship: true}",
             "shipping: {strategy: branch}",
             "issues: {backend: mystery}",
             "worktrees: {allowed: 'false'}",

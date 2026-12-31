@@ -90,6 +90,12 @@ def load(start="."):
         n = limits.setdefault(key, default)
         require(type(n) is int and n > 0, f"{key} must be a positive integer")
 
+    after_ship = section("retros").setdefault("after_ship", "manual")
+    require(
+        after_ship in ("manual", "substantial", "all"),
+        "retros.after_ship must be manual, substantial or all",
+    )
+
     team = section("team")
     routing(team.setdefault("lead", {}))
     defaults = routing(team.get("defaults", {}), specialist=True)

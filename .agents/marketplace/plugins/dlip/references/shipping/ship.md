@@ -13,11 +13,14 @@ the assigned Lead may ship. Follow [delivery](../delivery.md) as well.
    have stopped. Block on unrelated outgoing work, detached HEAD, uncertain
    scope, destination or ownership, conflicts, protections or failed checks.
 2. Reuse passing evidence for identical inputs. Verify changed inputs and
-   the actual outgoing diff. Run the retrospective below for substantial
-   work. Follow only the selected procedure. Preserve unrelated staged and
-   unstaged changes and commit only authorized work. Never force-push.
+   the actual outgoing diff. Resolve defects and recheck any changes
+   from user feedback. Follow only the selected procedure. Preserve unrelated
+   staged and unstaged changes. Commit only authorized work. Never force-push.
 3. Reconcile remote results before any retry, resume only missing steps
    and report commit, branch or PR, working tree, checks and gaps.
+4. After verifying the agreed stopping point, release any integration lock
+   and follow [after shipping](#after-shipping). A retro problem cannot
+   invalidate a successful delivery or justify another push.
 
 ## Strategies
 
@@ -49,31 +52,17 @@ under `git rev-parse --path-format=absolute --git-common-dir`. Hold it in
 one process through the protected operation. On interruption reacquire and
 reverify all inputs. Stop if serialization cannot be guaranteed.
 
-## Automatic self-review on a ship request
+## After shipping
 
-The Lead reviews the work being shipped once it knows the scope.
-Include Full work and any other large or complex effort, including Solo
-work that grew through repeated fixes, risky integration or costly manual
-steps. Review the whole outgoing change once, even across sessions.
-Skip routine changes and avoid repeating the review on an unchanged retry.
-Keep normal implementation checks and independent reviews on their usual
-schedule.
+For work led through `$dlip:team`, follow the [team retro policy](../retro.md#after-shipping)
+in the original session. For PM assignments, wait for verified integration,
+Done on the target and synchronization. Coordinate this single step with
+[delivery](../delivery.md#integrate-and-report). Report the result before
+cleanup. Never write a retro for ordinary chats or PM-only work.
 
-Use the task record, actual diff and evidence. Check the outcome against
-the original request, then look for repeated effort, late discoveries,
-avoidable waiting, overlapping ownership, redundant reviews and checks
-that missed a real failure. Handle actual defects under the project's
-shipping rules. Always disclose unresolved defects, risks and verification gaps.
-
-Surface at most two improvement suggestions, only when a concrete incident
-or measurement points to a substantial recurring saving or prevents a
-serious repeat failure. For each, give the evidence, underlying cause,
-smallest useful change and a way to measure the benefit. Label estimates.
-Include worthwhile suggestions in the ship result without delaying the
-agreed procedure. If nothing clears that bar, omit the retrospective entirely.
-
-This is a Lead step. It needs no separate prompt, extra worker or
-scheduled job. Only an explicit [retro command](../retro.md) saves a report.
-Suggestions do not authorize extra work.
-Leave process changes, new tickets and edits to shared instructions for
-the user to request.
+Summarize the saved report once. Do not repeat the analysis on retry.
+In manual mode keep the brief conversational review for substantial team
+work. In either case, surface at most two improvements in chat when a
+concrete incident shows recurring cost or a serious failure. Always
+disclose unresolved defects and risks. Suggestions never authorize changes,
+tickets or publication.

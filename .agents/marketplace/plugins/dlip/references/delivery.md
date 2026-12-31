@@ -59,6 +59,11 @@ authorized delivery according to the project policy and verify the target
 contains it. If interrupted after integration, retry only the missing
 record or synchronization step. Never repeat implementation or merge.
 
+Once integration, closure and synchronization are verified, release the
+integration lock and run the Lead's [post-ship step](retro.md#after-shipping)
+once, before relinquishing the workspace. Tell the PM the report path or
+why it was skipped or remains pending. Keep it out of task-only closure.
+
 Return the Backlog ID, task and document revisions, actual implementation
 topic and tip, worktree identity, delivered and integration commits,
 closure revision, evidence and remaining risks. Leave the workspace intact

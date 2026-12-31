@@ -81,12 +81,13 @@ without a tracker. You can edit them directly. The PM consults them before
 design review and needs your approval to change direction, scope or priority. Task status stays with the issue tracker.
 The old `$dlip:design` entry delegates to PM design and baseline commands.
 
-Explicit [retrospectives](.agents/marketplace/plugins/dlip/references/retro.md)
-save Markdown under `retros/` in the project's primary checkout. A team
-report covers one feature or session. A PM report compares related work
-and follows up on previous recommendations. Both work without a tracker.
-New evidence goes in a dated follow-up in the same file. Reports remain
-local until shipped. The automatic review during `ship` stays in chat.
+[Retrospectives](.agents/marketplace/plugins/dlip/references/retro.md)
+save Markdown under `retros/` in the primary checkout. Explicit team and PM
+reports work with or without a tracker. Set `retros.after_ship` in
+`.agents/project.yaml` to `manual` (default), `substantial` or `all`.
+Automatic reports cover only work led through `$dlip:team`. The original
+Lead includes feedback and fixes after verified shipping and before cleanup.
+Reports stay local until separately shipped. PM milestone retros remain manual.
 
 The [home config](.agents/project.yaml) and [team guidance](.agents/team/guidance.md)
 apply to dotfiles. This project uses ordinary teams without a tracker or

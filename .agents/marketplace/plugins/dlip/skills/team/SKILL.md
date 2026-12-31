@@ -20,6 +20,12 @@ separately dispatched Lead may delegate within the assigned checkout.
   Start no workers. A setup prompt cannot authorize work or publication.
 - `$dlip:team ship` or standalone `ship` in this team chat (case insensitive)
   follows [shipping](../../references/shipping/ship.md).
+- For a task led through `$dlip:team`, retain the task key, original request,
+  selected mode and [retro policy](../../references/retro.md#after-shipping)
+  with the handoff. This includes Solo work and PM-assigned implementation.
+  Calling only `ship` in an ordinary chat never creates a team assignment.
+  Keep the session and scratch evidence through user feedback, delivery
+  and any required retro. Do not generate a report at verification time.
 - For other requests use the workflow below. For delegated work, select
   [execution tools](../../references/execution/check.md), read the selected
   briefs and name the mode, reason and ready owners. Use `complex_effort`
@@ -80,6 +86,9 @@ of scope. No keyword is needed. Honour explicit sequencing and worker limits.
    the owner for related fixes. Use the resolved role settings from
    project.yaml and the selected provider's fallback rules. Report
    actual routing. Never delegate beyond the current assignment.
+   When automatic retros are enabled, ask each specialist and reviewer
+   to include a brief reflection in their normal handoff before release.
+   Keep notes with the evidence through feedback, fixes and shipping.
 5. Inspect results before releasing dependents. Start newly ready work
    without waiting for unrelated tasks. Keep a recoverable record of
    assignments, evidence, remaining checks and unresolved ownership.

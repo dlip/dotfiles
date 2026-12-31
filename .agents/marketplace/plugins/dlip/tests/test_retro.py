@@ -85,8 +85,16 @@ class RetroTest(unittest.TestCase):
         self.retro("team", "KOF-002", "--follow-up", self.draft, fail=True)
         self.assertEqual(self.draft.read_text(), "# Task\n\nA finding.\n")
 
-    def test_report_survives_removing_linked_checkout(self):
-        self.git("add", ".agents")
+    def shipped_task(self, mode):
+        (self.root / ".agents/project.yaml").write_text(
+            f"version: 1\nname: Example\nretros: {{after_ship: {mode}}}\n"
+            "shipping: {strategy: direct-merge, remote: origin, base: main, "
+            "trusted_url: https://example.org/test.git}\n"
+        )
+        return self.publish(".agents")
+
+    def publish(self, path):
+        self.git("add", path)
         self.git(
             "-c",
             "user.name=Test",
@@ -96,11 +104,97 @@ class RetroTest(unittest.TestCase):
             "commit.gpgsign=false",
             "commit",
             "-qm",
-            "Project",
+            "Task",
         )
+        self.git("update-ref", "refs/remotes/origin/main", "HEAD")
+        return self.git("rev-parse", "HEAD").strip()
+
+    def test_manual_mode_does_not_disable_explicit_retros(self):
+        tip = self.shipped_task("manual")
+        self.retro(
+            "team",
+            "KOF-002",
+            "--after-ship",
+            tip,
+            "--substantial",
+            "--save",
+            self.draft,
+        )
+        self.assertFalse(self.report.exists())
+        self.retro("team", "KOF-002", "--save", self.draft)
+        self.assertEqual(self.report.read_text(), self.draft.read_text())
+
+    def test_substantial_mode_skips_routine_work(self):
+        tip = self.shipped_task("substantial")
+        args = ("team", "KOF-002", "--after-ship", tip, "--save", self.draft)
+        self.retro(*args)
+        self.assertFalse(self.report.exists())
+        self.retro(*args, "--substantial")
+        self.assertIn(tip, self.report.read_text())
+
+    def test_all_mode_requires_published_team_work_and_skips_retries(self):
+        tip = self.shipped_task("all")
+        args = ("team", "KOF-002", "--after-ship", tip)
+        self.retro("pm", "m-0", "--after-ship", tip, "--save", self.draft, fail=True)
+        self.git("update-ref", "-d", "refs/remotes/origin/main")
+        self.retro(*args, "--save", self.draft, fail=True)
+        self.assertFalse(self.report.parent.exists())
+        self.git("update-ref", "refs/remotes/origin/main", tip)
+        self.assertEqual(self.retro(*args), str(self.report))
+        self.assertFalse(self.report.exists())
+        self.retro(*args, "--save", self.draft)
+        original = self.report.read_text()
+        self.assertIn(tip, original)
+        self.draft.write_text("## Follow-up 2027-01-02\n\nDuplicate automatic retry.\n")
+        self.retro(*args, "--follow-up", self.draft)
+        self.assertEqual(self.report.read_text(), original)
+        self.assertEqual(self.git("diff", "--cached", "--name-only"), "")
+
+    def test_branch_policy_checks_the_actual_topic(self):
+        self.shipped_task("all")
+        self.git("switch", "-q", "-c", "topic")
+        config = self.root / ".agents/project.yaml"
+        config.write_text(config.read_text().replace("direct-merge", "branch"))
+        tip = self.publish(".agents")
+        args = ("team", "small-fix", "--after-ship", tip, "--save", self.draft)
+        self.retro(*args, fail=True)
+        self.git("update-ref", "refs/remotes/origin/topic", tip)
+        self.retro(*args)
+        self.assertIn(tip, (self.report.parent / "team-small-fix.md").read_text())
+
+    def test_report_only_publication_never_starts_another_retro(self):
+        self.shipped_task("all")
+        self.retro("team", "KOF-002", "--save", self.draft)
+        tip = self.publish("retros")
+        result = self.retro(
+            "team", "reports", "--after-ship", tip, "--save", self.draft
+        )
+        self.assertIn("Skipped", result)
+        self.assertFalse((self.report.parent / "team-reports.md").exists())
+
+    def test_new_delivery_preserves_prior_review_and_records_feedback(self):
+        first = self.shipped_task("all")
+        args = ("team", "KOF-002", "--after-ship")
+        self.retro(*args, first, "--save", self.draft)
+        original = self.report.read_text()
+        (self.root / "fix").write_text("Response to review")
+        second = self.publish("fix")
+        self.draft.write_text("## Follow-up 2027-01-02\n\nUser feedback addressed.\n")
+        self.retro(*args, second, "--save", self.draft, fail=True)
+        self.retro(*args, second, "--follow-up", self.draft)
+        updated = self.report.read_text()
+        self.assertTrue(updated.startswith(original))
+        self.assertIn("User feedback addressed", updated)
+        self.assertIn(second, updated)
+
+    def test_report_survives_removing_linked_checkout(self):
+        tip = self.shipped_task("all")
         child = self.root.parent / "child"
         self.git("worktree", "add", "-q", "--detach", str(child))
-        self.retro("team", "KOF-002", "--save", self.draft, cwd=child)
+        self.retro(
+            "team", "KOF-002", "--after-ship", tip, "--save", self.draft, cwd=child
+        )
         self.assertFalse((child / "retros").exists())
         self.git("worktree", "remove", str(child))
-        self.assertEqual(self.report.read_text(), self.draft.read_text())
+        self.assertIn(self.draft.read_text(), self.report.read_text())
+        self.assertIn(tip, self.report.read_text())

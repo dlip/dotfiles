@@ -42,6 +42,10 @@ worktrees:
   Use empty mappings for harness defaults. Keep the roster in YAML.
 - `execution.max_teams` and `execution.max_workers` default to two teams and
   three specialists per team including reviewers. Respect lower limits.
+- [`retros.after_ship`](retro.md#after-shipping) controls automatic reports
+  for tasks led through `$dlip:team`. Choose `manual` (default), `substantial`
+  or `all`. This setting never authorizes shipment. Explicit team and PM
+  retrospectives remain available in every mode.
 - `issues.backend` defaults to `none`. For `backlog` use the board's own
   configuration. Set `design.guide` to a root-relative guide, `approver` to
   the authorized person, `baseline` to the approved full commit ID and

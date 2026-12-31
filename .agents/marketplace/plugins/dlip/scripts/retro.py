@@ -7,7 +7,7 @@ import subprocess
 from datetime import date
 from pathlib import Path
 
-from project import command, require
+from project import command, load, require
 
 
 def destination(kind, key):
@@ -41,9 +41,65 @@ def destination(kind, key):
     return path
 
 
-def save(path, draft, follow_up):
+def automatic_skip(path, commit, substantial):
+    """Check policy and local delivery evidence after the Lead verifies shipping."""
+    cfg = load()["config"]
+    mode = cfg["retros"]["after_ship"]
+    if mode == "manual" or (mode == "substantial" and not substantial):
+        return "outside project policy"
+
+    require(
+        re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", commit),
+        "Use the full shipped commit ID",
+    )
+    require(command("git", "cat-file", "-t", commit) == "commit", "Expected a commit")
+    if path.exists() and ship_marker(commit) in path.read_text(encoding="utf-8"):
+        return "already recorded"
+
+    ship = cfg["shipping"]
+    strategy = ship["strategy"]
+    require(strategy != "disabled", "Shipping is disabled")
+    if strategy in ("branch", "direct-merge"):
+        branch = (
+            ship["base"]
+            if strategy == "direct-merge"
+            else command("git", "branch", "--show-current")
+        )
+        require(branch, "Cannot verify a detached branch")
+        target = f"refs/remotes/{ship['remote']}/{branch}"
+        published = subprocess.run(
+            ["git", "merge-base", "--is-ancestor", commit, target],
+            check=False,
+            capture_output=True,
+        )
+        require(published.returncode == 0, f"Delivery unverified on {target}")
+    # PR and custom stopping points require the Lead's provider-specific receipt.
+    changes = command(
+        "git",
+        "diff-tree",
+        "--root",
+        "--no-commit-id",
+        "-r",
+        "-m",
+        "--name-only",
+        "--no-renames",
+        "-z",
+        commit,
+    )
+    if not any(name and not name.startswith("retros/") for name in changes.split("\0")):
+        return "no changes outside retros/"
+    return None
+
+
+def ship_marker(commit):
+    return f"<!-- dlip:after-ship {commit} -->"
+
+
+def save(path, draft, follow_up, commit=None):
     body = draft.read_text(encoding="utf-8").strip()
     require(body, "Refusing an empty report")
+    if commit:
+        body += "\n\n" + ship_marker(commit)
     root = path.parent.parent
     ignored = subprocess.run(
         ["git", "check-ignore", "-q", "--", path.relative_to(root)],
@@ -84,6 +140,16 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("kind", choices=["team", "pm"])
     parser.add_argument("key")
+    parser.add_argument(
+        "--after-ship",
+        metavar="COMMIT",
+        help="apply the project's automatic team policy after verified delivery",
+    )
+    parser.add_argument(
+        "--substantial",
+        action="store_true",
+        help="the shipped team task was substantial",
+    )
     action = parser.add_mutually_exclusive_group()
     action.add_argument(
         "--save", type=Path, help="create a report from a Markdown draft"
@@ -93,9 +159,27 @@ if __name__ == "__main__":
     )
     args = parser.parse_args()
     try:
+        require(
+            not args.substantial or args.after_ship,
+            "--substantial requires --after-ship",
+        )
+        require(
+            args.after_ship is None or args.kind == "team",
+            "Only team tasks have automatic retros",
+        )
         target = destination(args.kind, args.key)
+        if args.after_ship is not None:
+            reason = automatic_skip(target, args.after_ship, args.substantial)
+            if reason:
+                print(f"Skipped: {reason}")
+                raise SystemExit(0)
         if args.save or args.follow_up:
-            save(target, args.save or args.follow_up, args.follow_up is not None)
+            save(
+                target,
+                args.save or args.follow_up,
+                args.follow_up is not None,
+                args.after_ship,
+            )
         print(target)
     except (OSError, ValueError, subprocess.TimeoutExpired) as exc:
         parser.error(str(exc))

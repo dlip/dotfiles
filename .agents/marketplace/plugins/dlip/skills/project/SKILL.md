@@ -11,7 +11,7 @@ enclose other projects. Never fall back to its configuration for a nested
 project. If the target is unclear, resolve ownership before writing.
 
 - `$dlip:project` shows the [configuration](../../references/project.md),
-  commands, presence of the vision and roadmap, and any missing setup.
+  commands, team retro policy, vision, roadmap and any missing setup.
   Keep it read-only.
 - `$dlip:project check` validates the configuration, briefs, issue backend,
   local tools and [execution capabilities](../../references/execution/check.md).
@@ -39,7 +39,10 @@ project. If the target is unclear, resolve ownership before writing.
    In the same exchange ask **What should ship do in this project?** Offer
    [current branch, open PR, direct merge, custom or disabled](../../references/shipping/ship.md).
    Name detected destinations and confirm the actual choice, target, stopping
-   point, verification and cleanup. Never infer publication authority from
+   point, verification and cleanup. Preserve the project's
+   [post-ship retro policy](../../references/retro.md#after-shipping).
+   Offer automatic reports for all team tasks or substantial ones. Keep
+   reports manual by default. Never infer publication authority from
    discovery. Resolve conflicts with project rules before saving.
 3. Trace a change from input through output and tests. Group durable owners
    around shared contracts and writers. Preserve independent QA and technical
