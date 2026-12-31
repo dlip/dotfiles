@@ -1,0 +1,109 @@
+"""Exercise the Backlog.md commands used by the templates on disposable boards."""
+
+import json
+import re
+import shutil
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+
+class BacklogWorkflow(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name)
+        self.cli("init", "Example", "--defaults", "--no-git", "--no-agent-instructions",
+                 "--check-branches", "false", "--include-remote", "false")
+        config = self.root / "backlog/config.yml"
+        fields = {
+            "statuses": ["Approved", "In Progress", "Awaiting Ship", "Done"],
+            "default_status": "Approved",
+            "priorities": ["P0", "P1", "P2", "P3"],
+        }
+        lines = [line for line in config.read_text().splitlines()
+                 if line.partition(":")[0] not in fields]
+        lines.extend(f"{k}: {json.dumps(v)}" for k, v in fields.items())
+        config.write_text("\n".join(lines) + "\n")
+
+    def cli(self, *args, cwd=None):
+        return subprocess.check_output(
+            ["backlog", *args], cwd=cwd or self.root, stderr=subprocess.PIPE, text=True
+        )
+
+    def ready(self, cwd=None):
+        result = self.cli("task", "list", "--ready", "--unassigned",
+                          "--sort", "priority", "--json", cwd=cwd)
+        return [t["id"] for t in json.loads(result)["tasks"]]
+
+    def view(self, kind, record):
+        key = "document" if kind == "doc" else kind
+        return json.loads(self.cli(kind, "view", record, "--json"))[key]
+
+    def test_draft_promotion_and_document_drift(self):
+        self.cli("doc", "create", "Movement", "-p", "motion", "-c", "Walk")
+        self.cli("draft", "create", "Walk", "-l", "review")
+        self.cli("draft", "edit", "DRAFT-1", "--doc", "doc-1", "--priority", "P2",
+                 "--ac", "The actor moves", "--remove-label", "review")
+        self.assertEqual(self.ready(), [])
+        self.cli("draft", "promote", "DRAFT-1")
+        self.assertEqual(self.ready(), ["TASK-1"])
+        self.assertEqual(self.view("task", "TASK-1")["documentation"], ["doc-1"])
+        rev = self.view("doc", "doc-1")["revision"]
+        self.cli("doc", "edit", "doc-1", "--revision", rev, "--content", "Run")
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.cli("doc", "edit", "doc-1", "--revision", rev, "--content", "Walk")
+
+    def test_stale_claim_and_duplicate_dispatch(self):
+        self.cli("task", "create", "Paint", "--priority", "P0")
+        rev = self.view("task", "TASK-1")["revision"]
+        self.cli("task", "edit", "TASK-1", "--revision", rev,
+                 "--assignee", "@one", "--status", "In Progress")
+        self.assertEqual(self.ready(), [])
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.cli("task", "edit", "TASK-1", "--revision", rev,
+                     "--assignee", "@two", "--status", "In Progress")
+        self.assertEqual(self.view("task", "TASK-1")["assignees"], ["@one"])
+
+    def test_release_known_failed_start(self):
+        self.cli("task", "create", "Sample")
+        original = self.view("task", "TASK-1")["revision"]
+        self.cli("task", "edit", "TASK-1", "--revision", original,
+                 "--assignee", "@one", "--status", "In Progress")
+        claim = self.view("task", "TASK-1")
+        release = ("task", "edit", "TASK-1", "--revision", claim["revision"],
+                   "--status", "Approved", "--clear-assignees")
+        with self.assertRaises(subprocess.CalledProcessError) as error:
+            self.cli(*release)
+        token = re.search(r"--take-over (\w+)", error.exception.stderr).group(1)
+        self.assertEqual(self.view("task", "TASK-1")["assignees"], ["@one"])
+        self.cli(*release, "--take-over", token)
+        self.assertEqual(self.ready(), ["TASK-1"])
+        self.assertEqual(self.view("task", "TASK-1")["revision"], original)
+
+    def test_priority_join_and_checkout_isolation(self):
+        self.cli("task", "create", "First", "--priority", "P2", "--ac", "Check first")
+        self.cli("task", "create", "Second", "--priority", "P0")
+        self.cli("task", "create", "Both", "--dep", "TASK-1", "--dep", "TASK-2")
+        self.cli("doctor")
+        self.assertEqual(self.ready(), ["TASK-2", "TASK-1"])
+        self.cli("task", "edit", "TASK-2", "--status", "Done", "--final-summary", "Verified")
+        self.cli("task", "edit", "TASK-1", "--status", "In Progress", "--plan", "Verify")
+        self.cli("task", "edit", "TASK-1", "--status", "Awaiting Ship")
+        self.assertEqual(self.ready(), [])
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.cli("task", "edit", "TASK-1", "--status", "Done")
+        other = self.root / "isolated"
+        shutil.copytree(self.root / "backlog", other / "backlog")
+        finish = ("task", "edit", "TASK-1", "--check-ac", "1", "--status", "Done",
+                  "--final-summary", "Verified")
+        self.cli(*finish, cwd=other)
+        self.assertEqual(self.ready(other), ["TASK-3"])
+        self.assertEqual(self.ready(), [])
+        self.cli(*finish)
+        self.assertEqual(self.ready(), ["TASK-3"])
+
+
+if __name__ == "__main__":
+    unittest.main()

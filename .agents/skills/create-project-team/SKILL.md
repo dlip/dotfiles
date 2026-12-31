@@ -1,6 +1,6 @@
 ---
 name: create-project-team
-description: "Create or improve the project-local $team skill with technical owners, scheduling, shipping and an optional document-driven workflow with $design and $overseer. Use for team setup. Use $team to coordinate work."
+description: "Create or improve the project-local $team skill with technical owners, scheduling, shipping and an optional Backlog.md workflow with $design and $overseer. Use for team setup. Use $team to coordinate work."
 ---
 
 # Create project team
@@ -31,12 +31,12 @@ Preserve existing hook behaviour when updating references during a rename.
 
 ## Choose the workflow
 
-At first setup offer the ordinary team or a document-driven team with
-`$design` and an Orca `$overseer`. Bundle the choice with the shipping
-question. Explain that publishing a design on `p0/*` through `p3/*`
-authorizes implementation. Confirm who may publish there and whether
-the project permits Orca worktrees. Respect a request that already
-makes the choice. Never enable this for a checkout that bans worktrees.
+At first setup offer the ordinary team or Backlog.md with `$design` and
+an Orca `$overseer`. Bundle the choice with the shipping question.
+Explain that design approval creates Git-tracked documents and dependent
+tasks. The overseer uses eligible task IDs on the trusted target.
+Confirm who approves work and whether the project allows implementation
+worktrees. Respect an existing choice and any ban on worktrees.
 
 Record the choice in the local team entrypoint. Keep it on updates and
 treat existing teams with no setting as ordinary unless asked to upgrade.
@@ -74,26 +74,19 @@ captures the agreement. Keep one source of truth. Reuse the saved choice
 on later updates and ordinary team launches unless the user wants to
 change it or the project has changed in a way that invalidates it.
 
-For document-driven projects also record the trusted remote, target branch
-and whether publishing a ready design authorizes automatic shipping through
-verified merge. Offer this only with a compatible merge policy. Prefer
-history-preserving merges so stacked designs and cleanup can use Git ancestry.
-Without that explicit setup choice keep the normal ship trigger. Never infer
-automatic integration from permission to publish a design. For enabled
-projects specify how to serialize merges (use the project's merge queue
-or a shared local lock around final integration on a single host).
-Check whether remote URLs resolve consistently from child worktrees.
-With relative paths use the trusted primary checkout for remote operations.
+For Backlog projects record the trusted remote, target, board location
+and who can authorize delivery. Keep any agreed automatic delivery policy
+only when compatible with the selected procedure. Otherwise retain the
+explicit ship trigger. Approval records scope and never implies shipping.
+Specify how board changes reach the target, how to serialize integration
+and how to record completion after delivery. Check remote URLs from child
+worktrees. Resolve relative remotes through the trusted primary checkout.
 
-For new document-driven teams, include automatic branch cleanup in the
-shipping policy presented during setup. After verified integration the
-overseer retires the exact ready branch locally and remotely, along with
-the managed feature worktree and its temporary branch. The baseline
-shipping coordinator retires `wip/baseline` after verified integration.
-Explain the option to keep branches. Honor explicit retention policies
-and preserve existing choices on updates unless the user changes them.
-An unmerged push, an open PR or a successful worker report alone never
-triggers cleanup. Keep ordinary teams' shipping choices unchanged.
+Explain cleanup of dedicated implementation worktrees and their temporary
+topics. Keep existing retention preferences. Only the overseer may clean
+up a confirmed delivery. Preserve user work, shared branches, task history
+and evidence. A push, an open PR or worker completion alone is insufficient.
+Keep ordinary teams' shipping choices unchanged.
 
 Setup configures future behaviour only. Never ship during setup.
 
@@ -150,31 +143,40 @@ into the project's `.agents/skills/` and adapt the Markdown in place.
 | [Authoring](assets/document-driven/design.md) | `design/SKILL.md` |
 | [Supervision](assets/document-driven/overseer.md) | `overseer/SKILL.md` |
 | [Feature delivery](assets/document-driven/feature.md) | `team/feature.md` |
-| [Git inspection](assets/document-driven/features.py) | `team/scripts/features.py` |
 
-- Give both sibling skills project-specific descriptions. Link them to the
-  team's single project policy, including the local Orca agent selection,
-  setup, concurrency, branch protections, integration and cleanup rules.
-  Check Git, Python 3.8+ and Orca availability. Keep generated links local.
-  Preserve the two-team limit and use the project’s regular worker limit
-  inside each team. Make the project's merge and cleanup authority explicit.
-- In the team entrypoint route `$team implement <branch>` to `feature.md`
-  before the ordinary worker rule. Only an explicitly assigned feature
-  coordinator may run the team from a dispatch. Specialists stay scoped.
-  Apply the feature shipping exception in the ship section only when selected.
-- Connect verified shipping to [branch cleanup](assets/document-driven/overseer.md#retire-shipped-branches)
-  as a separate step in the generated policy. Link to the generated local
-  instructions and assign a cleanup owner even when the target is updated
-  directly. Record the expected tip of each branch separately. If a ready
-  ref stays at the design commit, use that ID for its lease and verify
-  implementation ancestry separately. If the feature ref advances through
-  delivery, use its verified delivered ID. Adapt the feature handoff and
-  inspection example to the actual publication route.
-- Tailor baseline investigation to real entry points, test commands and
-  specialist briefs. Use existing documentation where possible. Report
-  `$design baseline` as the separate onboarding step. The skills and reviewed
-  baseline must reach the target branch before feature teams can use them.
-  Setup itself never creates a worktree, publishes docs or starts workers.
+- Check Git, the system `backlog` CLI and Orca. Inspect the existing board,
+  including status order, task prefix, priorities, acceptance checks and
+  project paths. Preserve existing settings and use the CLI for records.
+  If board initialization is requested and none exists, use
+  `backlog init "Project name" --defaults --check-branches false --include-remote false --no-agent-instructions`
+  with the real name at the project root. Use the first status for approved
+  work, the final one for verified delivery and drafts for review.
+  For a new board configure Approved, In Progress, Awaiting Ship and Done,
+  default Approved and priorities P0 through P3 in the project config.
+  Keep auto-commit and cross-branch aggregation off for target-based
+  dispatch. If an existing board aggregates branches, use an isolated
+  target-only view or resolve that setting with the user before dispatch.
+- Adapt the three assets to the actual CLI, statuses, target, approval,
+  shipping and cleanup policies. Add the Backlog workflow to the local team
+  entrypoint. Route `$team implement <task-id>` to `feature.md` before the
+  ordinary worker rule. Only the assigned coordinator can delegate.
+  Preserve project routing and a maximum of two simultaneous teams,
+  subject to lower limits. Specialize the child launch and recovery
+  commands to the installed Orca guide.
+- Keep the established product guide distinct from proposed changes.
+  Design approval creates or updates Backlog docs and tasks in the
+  primary checkout. Use the native ready list and direct dependencies for
+  scheduling. Keep task status in one place. Include task ID, target,
+  approved task revision and linked document revisions in every assignment.
+  Give the team a single route for status handoff, delivery and recovery.
+- On migration retire obsolete design-ref discovery, promotion, scripts
+  and examples only for the workflow being replaced. Reconcile existing
+  tasks, approvals and active owners first. Preserve unrelated skills,
+  Git refs and user changes. Never infer authorization from Git names.
+- Tailor baseline investigation to actual entry points, test commands
+  and specialist briefs. Keep `$design baseline` separate from feature
+  approval. Require the reviewed baseline, board and local skills on the
+  target before dispatch. Setup never launches workers or publishes data.
 
 ## Verify without dispatch
 
@@ -190,11 +192,9 @@ an interruption, ordinary completion and an explicit `ship` request.
 Dry-run the selected procedure in reasoning only. Check its stopping
 point, an unchanged retry, and the retrospective with and without a
 high-value finding. For PR workflows cover existing, absent and unknown
-PR status. For document-driven projects also walk through baseline review,
-a pushed draft, promotion, stacked designs, duplicate starts, an interrupted
-run and cleanup after a verified merge. Cover a local-only baseline,
-ready refs at design and implementation tips, an already removed ref,
-a retention request, a dirty checkout, a moved remote tip and a failed
-worker. Verify a second setup preserves the workflow and local policy.
-Report the generated invocation, ownership, chosen shipping policy and
-anything unverified.
+PR status. For Backlog projects test draft promotion, repeat approval,
+priority order, blocked dependencies, stale claims, changed documents,
+an interrupted start and verified completion. Use a disposable board for
+mutations. Confirm a local Done cannot unlock work on the shared target.
+Check ambiguous ownership, retained worktrees and cleanup retries. Report
+the invocation, ownership, shipping policy and remaining gaps.

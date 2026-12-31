@@ -1,14 +1,13 @@
 ---
 name: design
-description: "Use $design baseline to document an existing product, $design to draft a feature, or $design ready to publish the reviewed design for implementation."
+description: "Use $design to draft a product change and turn user approval into dependent Backlog.md tasks. Use $design baseline for onboarding."
 ---
 
 # Design the product
 
-Read the local team policy in `../team/SKILL.md`. Use its trusted remote
-and target branch for REMOTE and BASE below. Run Git from the project root.
-Protect unrelated work. Reuse the right draft checkout or start from a
-clean checkout. Never reset, stash or overwrite someone else's work.
+Read the project rules, design guide and team policy in `../team/SKILL.md`.
+Use the system `backlog` CLI at the root of the primary checkout.
+Preserve unrelated changes. Follow the project's normal shipping policy for board files.
 
 ## Writing a specification
 
@@ -28,7 +27,7 @@ where silence could mean either deletion or omission.
 
 ## $design baseline
 
-1. Start or resume `wip/baseline` from the project's target. Record the
+1. Use the latest trusted target as the reference. Record the
    source revision and inventory every entry point, module and existing
    specification. Include background work, configuration and migrations.
 2. Divide investigation among the team's relevant owners. Use the project's
@@ -50,81 +49,69 @@ where silence could mean either deletion or omission.
    Report coverage, gaps and any unavailable isolation or review. A sample
    only demonstrates the tested slice.
 6. Present the baseline for human review. Route the approved documentation
-   through the ordinary shipping policy. After verified integration the
-   shipping coordinator retires `wip/baseline` by default under the
-   cleanup rules in `../overseer/SKILL.md`. Never promote the baseline to a
-   feature branch. Begin feature work once the complete reviewed baseline
-   and local skills are present on the target.
+   through the ordinary shipping policy. Record the approved revision.
+   Baseline review is separate from feature approval and creates no tasks.
 
 ## $design <feature>
 
-- Choose a stable, unique lowercase slug such as `profile-avatars`. Reserve
-  `baseline` for onboarding. Check existing local and remote branches before
-  creating `wip/<slug>`. Resume a matching draft without losing edits.
-- Start at the latest target commit. For a stacked design, start at the
-  parent's exact published **design commit** from the inspection command
-  below. Record its full ID as the design base. For multiple dependencies,
-  stack on one parent and record all direct prerequisites. Inspect the
-  others for context. Keep their changes out of the child's diff.
-- Identify dependencies by stable slug. Reject missing prerequisites,
-  self-dependencies and cycles. A merged prerequisite can be identified
-  from its integration history even after its branch disappears.
-- Clarify behaviour with the user, edit the canonical documents directly
-  and review additions, changes and removals against the recorded base.
-  Include staged, unstaged and new files. Check for ignored documents.
-  Keep the draft under `wip/` even when the user asks to save or push it.
-- Put these Git trailers on the last design commit, replacing the example
-  values. Repeat `Depends-On` for each direct prerequisite or omit it.
-  Preserve the original design base across draft revisions.
+1. Read the current behaviour and tests. Search existing Backlog documents,
+   milestones and tasks before drafting. Use `backlog agent-instructions records`
+   for local conventions. Keep the current product guide accurate.
+2. Draft the proposed behaviour in chat or a clearly marked proposal under
+   `backlog/docs/<feature>/` using `backlog doc create` or `backlog doc edit`.
+   Reuse a stable folder and document IDs. Use the CLI for all records. Keep unapproved revisions separate
+   from approved documents in active use. Show the scope, behaviour changes,
+   compatibility, verification and unresolved decisions for review.
+3. When the user approves the design, including in a plain-language reply,
+   [create the Backlog tasks](#backlog-after-design-approval) in the same
+   turn. Approval of a single choice or a question about the design is
+   insufficient. If asked for an early breakdown, show it in chat or keep
+   it in Backlog drafts labelled `review`.
 
-```text
-Feature-Id: profile-avatars
-Depends-On: user-profiles
-Design-Base: <full starting commit ID>
-```
+## Backlog after design approval
 
-## $design ready <feature> [p0-p3]
+1. **Match the approved scope.** Run `backlog doctor` and
+   `backlog agent-instructions task-creation`. Search active, drafted,
+   completed and archived work. Stop writes on unreadable or ambiguous
+   records. Preserve existing IDs, history, owners, evidence and status.
+   Save the reviewed specification as a Backlog document with the approval
+   decision and scope. Use its ID and record the revision returned by
+   `backlog doc view <id> --json` in the handoff.
+2. **Choose deliverables.** Keep a small change as one task. Group larger
+   designs under one milestone. Give each task one independently testable
+   outcome. Prove uncertain behaviour with a representative slice before
+   expanding. Separate shared contracts where needed. Keep independent
+   work parallel and record shared writers or resources separately.
+3. **Create or reconcile tasks.** Use `backlog task create` in **Approved**
+   or promote matching drafts with `backlog draft promote <id>` after removing
+   the review label. Use `backlog task edit` for existing work. Pass the
+   current `--revision` when replacing fields. Link the shared design with
+   `--doc`, cite the relevant section and add source paths with `--ref`.
+   Include motivation, scope, preserved behaviour and observable criteria
+   with repeated `--ac`. Give the smallest decisive checks, limits and
+   required human decisions. Leave implementation planning to the owner.
+4. **Record dependencies.** Use the requested priority, otherwise preserve
+   existing values and default new tasks to P2. Set `--milestone` where
+   grouped. Create prerequisites first and use their returned task IDs.
+   Add direct prerequisites with `--dep` on creation or `--add-dep` on
+   edit. Recheck IDs after promotion. Link already delivered work as
+   evidence. Keep readiness derived from dependency completion.
+5. **Check the board.** Run `backlog doctor`, `backlog task flow --json`
+   and `backlog task list --ready --json`. Check missing IDs, cycles,
+   duplicate outcomes, parallel paths and expected unlocks. Report task
+   and document IDs, revisions, priorities, dependencies and first ready
+   work. Repeated approval of unchanged scope must leave the board intact.
 
-The user requests publication here. Use p0 for urgent, p1 for high, p2
-for normal (default) and p3 for low. Reprioritization changes the prefix
-and preserves the slug, commit and dependencies.
+Approval alone ends with the board update. Keep the reviewed documents,
+tasks and milestone together on the trusted target through the normal
+shipping procedure. Leave dispatch to `$overseer run` and implementation to the assigned coordinator.
 
-1. Confirm the intended draft and reviewed diff. Commit only authorized
-   design files with the trailers above. Check `git diff <design-base> HEAD`
-   for unrelated files and a real design change. Never rewrite a published
-   draft to add metadata.
-2. Fetch REMOTE. Inspect the local draft or a published parent from the
-   project root with
-   `python3 .agents/skills/team/scripts/features.py REMOTE BASE BRANCH`.
-   Check the reported base, design revision and dependencies. Require
-   the draft tip to equal the reviewed design commit. Resolve drift
-   before promotion.
-3. Publish exactly that tip as `pN/<slug>` on REMOTE. Require a new
-   destination. For a published draft, verify its tip is included in the
-   reviewed result. Atomically create the new ref and retire the old ref
-   using expected-tip leases. For example, with a published draft, set
-   `old` and `new` to full refs such as `refs/heads/wip/exports` and
-   `refs/heads/p2/exports`, `prior` to the fetched draft ID and `design`
-   to the reviewed tip. Use the configured remote in `remote`.
+## Changes after approval
 
-   ```sh
-   git push --atomic --no-follow-tags \
-     "--force-with-lease=${new}:" "--force-with-lease=${old}:${prior}" \
-     "$remote" "${design}:${new}" ":${old}"
-   ```
-
-   For a local-only draft omit the old ref's lease and deletion. Never
-   overwrite the destination. Stop on collisions, unsupported atomic pushes
-   or active writers. Do not disturb an open review or assigned team.
-4. Verify remote refs before renaming the matching local branch and setting
-   its upstream. Return the clean authoring checkout to its previous branch
-   so it does not hold the feature open during cleanup. On uncertain results
-   inspect before retrying. Report the branch and design commit. Publication
-   is approval. Leave team launch to `$overseer run`.
-
-For a design correction requested by an active team, pause that assignment.
-Draft from its published design, retaining the same slug and original base.
-After human review, allow an update to that same ready ref only if it still
-points at the expected design and the update fast-forwards it. If code has
-already been published, reconcile with the team before changing the ref.
-Resume the original assignment on the new design.
+Pause affected assignments and preserve their work. Review the proposed
+delta and identify all consumers of shared documents. Apply approved edits
+with revision checks. Reconcile dependencies and acceptance criteria,
+retain evidence for unchanged outcomes and give the overseer the revised
+inputs. Resume the original assignment only after the target reflects
+the new approval. Archive cancelled work unfinished. Reconsider affected
+dependencies explicitly.
