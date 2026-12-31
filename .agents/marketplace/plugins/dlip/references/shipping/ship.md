@@ -72,7 +72,8 @@ smallest useful change and a way to measure the benefit. Label estimates.
 Include worthwhile suggestions in the ship result without delaying the
 agreed procedure. If nothing clears that bar, omit the retrospective entirely.
 
-This is a Lead step. It needs no separate prompt, extra worker,
-scheduled job or saved report. Suggestions do not authorize extra work.
+This is a Lead step. It needs no separate prompt, extra worker or
+scheduled job. Only an explicit [retro command](../retro.md) saves a report.
+Suggestions do not authorize extra work.
 Leave process changes, new tickets and edits to shared instructions for
 the user to request.

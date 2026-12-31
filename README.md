@@ -71,6 +71,8 @@ use `claude --plugin-dir "$HOME/.agents/marketplace/plugins/dlip"`.
 | `$dlip:pm status` | Report local progress, blockers and decisions by outcome |
 | `$dlip:pm run` | Dispatch eligible, approved work in roadmap order when a tracker is configured |
 | `$dlip:team` | Check the Lead, give a task or explicitly request `ship` |
+| `$dlip:team retro [issue-id]` | Save a feature or session retrospective |
+| `$dlip:pm retro [milestone]` | Review recurring problems and earlier experiments across teams |
 
 At the Git root, [VISION.md](.agents/marketplace/plugins/dlip/references/vision.md)
 describes the intended experience and [ROADMAP.md](.agents/marketplace/plugins/dlip/references/roadmap.md)
@@ -78,6 +80,13 @@ orders milestones. Both files are optional and work independently with or
 without a tracker. You can edit them directly. The PM consults them before
 design review and needs your approval to change direction, scope or priority. Task status stays with the issue tracker.
 The old `$dlip:design` entry delegates to PM design and baseline commands.
+
+Explicit [retrospectives](.agents/marketplace/plugins/dlip/references/retro.md)
+save Markdown under `retros/` in the project's primary checkout. A team
+report covers one feature or session. A PM report compares related work
+and follows up on previous recommendations. Both work without a tracker.
+New evidence goes in a dated follow-up in the same file. Reports remain
+local until shipped. The automatic review during `ship` stays in chat.
 
 The [home config](.agents/project.yaml) and [team guidance](.agents/team/guidance.md)
 apply to dotfiles. This project uses ordinary teams without a tracker or

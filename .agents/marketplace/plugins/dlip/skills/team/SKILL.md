@@ -1,6 +1,6 @@
 ---
 name: team
-description: "Use $dlip:team to lead ordinary project work, implement a PM assignment, review changes or ship explicitly authorized work."
+description: "Use $dlip:team to lead ordinary project work, implement a PM assignment, review changes, save a feature retro or ship explicitly authorized work."
 ---
 
 # Lead a team
@@ -11,6 +11,9 @@ separately dispatched Lead may delegate within the assigned checkout.
 
 - `$dlip:team implement <id>` requires a PM assignment. Follow
   [delivery](../../references/delivery.md) first.
+- `$dlip:team retro [issue-id]` follows the [retrospective](../../references/retro.md)
+  procedure for a feature or session. Save the report and stop. Skip
+  implementation scheduling and shipping.
 - `status` summarizes known ownership, evidence, checks and blockers only.
 - No arguments means check [execution](../../references/execution/check.md)
   and Lead readiness, then stop. Report routing and missing capabilities.

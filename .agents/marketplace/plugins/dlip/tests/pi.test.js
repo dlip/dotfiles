@@ -22,8 +22,11 @@ test("Pi routes namespaced commands to their own skill and preserves arguments",
     ["pm", "roadmap update"],
     ["pm", "design new map $1"],
     ["pm", "baseline"],
+    ["pm", "retro m-0"],
     ["pm", "status"],
     ["pm", "run"],
+    ["team", "retro"],
+    ["team", "retro KOF-002"],
     ["team", ""],
   ]) {
     const command = commands.get(`dlip:${name}`);

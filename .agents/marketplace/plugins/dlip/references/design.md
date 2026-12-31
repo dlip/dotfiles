@@ -10,7 +10,9 @@
    Check the configured backend for proposals,
    milestones, delivered work, active owners and dependencies. Identify
    overlaps, conflicts and what this feature would displace. Without a
-   tracker use project notes and existing plans.
+   tracker use project notes and existing plans. Check relevant earlier
+   [retrospectives](retro.md) for lessons the Lead can use. Distinguish
+   experiments the user accepted from suggestions still awaiting review.
 2. Work out the intended outcome, constraints, alternatives and unresolved
    decisions with the user. Draft in chat or as a clearly marked proposal.
    Preserve the current specification and active assignments.

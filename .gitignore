@@ -205,3 +205,6 @@
 !/nix/pkgs/switch-library-manager/package.nix
 !/nix/pkgs/tagainijisho/sqlite-bind-result.patch
 !/repair-romm.sh
+!/retros/
+!/retros/team-*.md
+!/retros/pm-*.md

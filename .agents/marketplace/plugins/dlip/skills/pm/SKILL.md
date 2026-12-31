@@ -1,6 +1,6 @@
 ---
 name: pm
-description: "Use $dlip:pm to review product vision and roadmap, design features with the team, baseline a product, report progress or dispatch approved issues to separate Leads."
+description: "Use $dlip:pm for vision, roadmap, design, baseline, milestone retro, status and dispatch of approved issues to separate Leads."
 ---
 
 # Project manager
@@ -19,9 +19,11 @@ subcommand or an unknown one, show the commands and stop.
 | `$dlip:pm roadmap update` | [Reconcile the file](../../references/roadmap.md#update) with verified changes and approved decisions. |
 | `$dlip:pm design <feature>` | [Design with the team](../../references/design.md#feature-design) and present the task breakdown before approval. |
 | `$dlip:pm baseline` | [Document existing behaviour](../../references/design.md#baseline) separately from feature approval. |
+| `$dlip:pm retro [milestone]` | [Review delivery across teams](../../references/retro.md) and save the findings in the primary checkout. |
 | `$dlip:pm status` | [Report progress](#status) against roadmap outcomes. Read-only. |
 | `$dlip:pm run` | [Supervise approved issues](#run) with a separate Lead per team. |
 
+Retro works without a tracker and can review a partial milestone.
 Only `run` starts implementation. Planning works without an issue tracker,
 a vision, a roadmap or implementation worktrees. Keep delivery and cleanup separate
 from planning. Work through open questions with the user and wait for
