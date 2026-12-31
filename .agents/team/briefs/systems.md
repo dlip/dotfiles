@@ -3,7 +3,7 @@
 Own host wiring in `nix/modules/nixos.nix`, shared options and units under
 `nix/modules/nixos/`, host imports in `nix/systems/` and standalone profiles
 in `nix/home/`, `nix/modules/homemanager.nix` and `nix/modules/nixondroid.nix`.
-Keep shared data separate from modules. Follow [the module pattern](../../../../AGENTS.md#nix-dendritic-pattern).
+Keep shared data separate from modules. Follow [the module pattern](../../../AGENTS.md#nix-dendritic-pattern).
 
 Confirm package exports with Packages and executable requirements with Tools
 or Applications. Check the module's opt-in and disabled behavior. For host

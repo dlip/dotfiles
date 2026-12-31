@@ -1,0 +1,74 @@
+# Orca coordination
+
+Use Orca for supervised work in this checkout. Keep setup and status
+free of worker launches. Before the first dispatch, load
+`orca skills get orchestration` once per session. Follow the
+installed guide for placement, messaging, wake-ups and recovery. If the
+guide is unavailable, report that limitation before dispatch.
+
+- Respect project routing and the active Lead. Check selected
+  providers with `orca agent installed --environment local` and their
+  model IDs with `orca agent models --agent <agent> --environment local`.
+  Confirm supported efforts before assigning them. Listings do not prove
+  login or quota. Keep existing fallback rules and avoid silent substitutions.
+- Start ready workers with their actual assignments. For concurrent
+  starts use `orca skills get orchestration --reference parallel-start`.
+  Use a separate temporary spec file, receipt and error log per worker.
+  Treat the request as data. Use the Lead's workspace for specialists on
+  independent paths and for read-only reviews. Specify permitted operations in every brief.
+- Record Run, Task and Dispatch IDs, workspace, target and ownership.
+  Follow each receipt's `next`. End the turn for a wake-up when directed.
+  Never poll. Resume the same owner with `orchestration send` for a related
+  fix within the same scope. Use fresh workers for independent reviews.
+- On failure or uncertain status use
+  `orca skills get orchestration --reference recovery-and-cleanup`.
+  Preserve partial work and verify ownership and termination before a
+  retry or reassignment. Never infer exit from silence or elapsed time.
+
+## Start a Lead
+
+If team.lead specifies a route, verify the active Orca Lead against the
+configured provider, model and effort. Check the actual chat settings. Never claim a
+switch in place. On unknown or mismatch ask the user to confirm or select
+the intended chat. Ask before substituting any unsupported settings or
+retrying with another provider after a quota error. Never use a stale
+project-specific Git setting to choose the Lead.
+
+The PM stays in its own session. Verify the Lead route and nested delegation before claiming.
+Use a separate spec, logs and receipt for each issue. Choose agent, model
+and effort from team.lead and remote and base from the trusted target.
+Omit optional routing flags when unset. For a new assignment use
+
+```sh
+orca orchestration worker-start --environment local \
+  --task-title "Implement $id" --spec-file "$spec" \
+  --agent "$agent" --model "$model" --effort "$effort" \
+  --worktree new-child --name "$id" --setup skip \
+  --base-branch "refs/remotes/$remote/$base" --json
+```
+
+Record the actual branch and worktree from the receipt. Check initial
+HEAD against the pinned commit before any edits. Respect the configured
+worktree policy. Specialists normally use `--worktree current` with
+their selected routes. Use a distinct workspace only with permission
+and a defined integration path. Read-only reviews must explicitly
+forbid edits. Reconcile a failed start before issuing a retry with
+`--task` and `--retry-of` according to the guide. Replies and fixes use
+the original dispatch. Follow receipt instructions and never poll.
+
+## Release after PM checks
+
+Orca can keep a worker open by default in a new worktree. The launch
+receipt can say `keptOpen: true`, and `orca orchestration worker-show
+--dispatch <id> --full --json` can later report
+`terminalResource.retainedReason: "user_requested"` for that session.
+Check the original launch arguments, receipt and any later Keep Open
+request before attributing retention to the user. If the worker was kept
+open by default and the cleanup checks pass, use
+`orca orchestration worker-release --environment local --dispatch <id> --json`.
+Follow the release receipt. Preserve a session explicitly kept by the user
+or one whose identity or use is still uncertain.
+
+From outside the confirmed dedicated child, follow the configured archive
+policy and use `orca worktree rm --environment local --worktree <exact-selector> --json`.
+Check the receipt and verify removal. Never force cleanup.

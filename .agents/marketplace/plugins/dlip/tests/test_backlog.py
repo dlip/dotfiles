@@ -1,4 +1,4 @@
-"""Exercise the Backlog.md commands used by the templates on disposable boards."""
+"""Exercise the Backlog.md commands used by the shared skills on disposable boards."""
 
 import json
 import re

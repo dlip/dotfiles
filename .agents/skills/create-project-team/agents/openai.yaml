@@ -1,4 +1,0 @@
-interface:
-  display_name: "Create Project Team"
-  short_description: "Set up project teams and optional Backlog.md workflows"
-  default_prompt: "Use $create-project-team to set up the local team, choose a workflow and agree on shipping."

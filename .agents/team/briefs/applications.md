@@ -2,7 +2,7 @@
 
 Own directly tracked user settings, bindings and plugins under `.config/`,
 macOS layouts in `Library/`, and agent configuration in `.orca/` and
-`.agents/skills/`. Preserve local overrides and existing setup markers.
+`.agents/`, including the shared dlip plugin and project policy. Preserve local overrides and existing setup markers.
 
 Trace a binding through its actual caller. For example,
 `.config/niri/config.kdl` starts `bin/niri-startup`. Agree on command

@@ -1,0 +1,11 @@
+{
+  "name": "dlip",
+  "version": "1.0.0",
+  "description": "Manage project configuration, design, issue delivery and specialist teams.",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "dlip",
+    "shortDescription": "Configure projects and coordinate teams",
+    "category": "Productivity"
+  }
+}

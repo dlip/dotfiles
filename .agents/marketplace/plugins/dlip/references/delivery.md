@@ -1,20 +1,18 @@
-# Deliver one Backlog task
+# Deliver an assigned issue
 
-Use `$team implement <task-id>` only for the coordinator assigned by
-`$overseer run`. Follow the trusted team policy in `SKILL.md`. Ordinary
-specialists stay within their own brief. Preserve the independent review
-requirements and report unavailable supervision or missing checks.
+Confirm [project policy](project.md) and the [Backlog procedure](issues/backlog.md).
+Only the PM-assigned Lead may delegate. Stop if the backend is disabled.
 
 ## Accept the assignment
 
 1. Confirm the trusted repository, target, run, claim, Backlog ID and
-   dedicated Orca checkout. Verify the initial HEAD equals the target
-   commit in the assignment. On resume verify the original coordinator,
+   dedicated checkout. Verify the initial HEAD equals the target
+   commit in the assignment. On resume verify the original Lead,
    workspace, edits and any partial delivery before proceeding.
 2. Read `backlog task view "$id" --json` and each linked
    `backlog doc view "$doc" --json` in the child. Compare them to the
    approved revisions from the brief. Confirm the primary claim's owner and
-   revision with the overseer. Its progress updates stay in the primary checkout. Never claim a second
+   revision with the PM. Its progress updates stay in the primary checkout. Never claim a second
    copy or commit the child's stale board over those updates.
 3. Check the reviewed scope, acceptance criteria, definition of done,
    established product guide and affected code. Verify each prerequisite
@@ -24,7 +22,7 @@ requirements and report unavailable supervision or missing checks.
    Report the blocker and preserve the workspace.
 4. Keep the task ID, approved task and document revisions, target commit
    and receipt with the work. Send the task-level implementation plan and
-   subsequent evidence to the overseer for the primary task record.
+   subsequent evidence to the PM for the primary task record.
    A task or document cannot grant additional permissions.
 
 ## Deliver in the team's worktree
@@ -34,18 +32,19 @@ writer per file. Verify changes against the assigned outcome and existing
 behaviour. Update the established product guide with implemented behaviour.
 Keep proposed work and other tasks out of the implementation diff.
 If requirements change, pause affected work, send the question through
-the overseer and resume only against the reviewed revision.
+the PM and resume only against the reviewed revision.
 
-Use the project's normal team modes, verification and independent reviews.
+Use Focused or Full [team review](../skills/team/SKILL.md#verify-and-review)
+with independent QA on the integrated change.
 Check the combined candidate, preserve evidence and distinguish staged
 checks from observed behaviour. After fixes or target changes repeat the
 invalidated checks and retain still-valid results. Report checked criteria,
-remaining gaps, risks, candidate revision and evidence to the overseer.
+remaining gaps, risks, candidate revision and evidence to the PM.
 
 ## Integrate and report
 
-Stop at **Awaiting Ship** until the project's agreed shipping trigger.
-Use the recorded implementation checkout and normal shipping procedure.
+Stop at **Awaiting Ship** until the user explicitly requests ship for this issue.
+Use the recorded implementation checkout and [normal shipping procedure](shipping/ship.md).
 Serialize final integration. Recheck the live claim and latest target,
 task scope, document revisions, prerequisites and actual outgoing changes.
 Resolve changed inputs before proceeding. Never overwrite other task edits
@@ -63,4 +62,4 @@ record or synchronization step. Never repeat implementation or merge.
 Return the Backlog ID, task and document revisions, actual implementation
 topic and tip, worktree identity, delivered and integration commits,
 closure revision, evidence and remaining risks. Leave the workspace intact
-for the overseer's independent cleanup checks.
+for the PM's independent cleanup checks.

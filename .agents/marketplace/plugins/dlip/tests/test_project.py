@@ -1,0 +1,186 @@
+"""Read-only project checks with disposable Git roots and simulated execution tools."""
+
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import project
+
+
+class ProjectTest(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.root = Path(directory.name).resolve()
+        self.git("init", "-q", "-b", "main")
+        self.path = self.root / ".agents/project.yaml"
+        self.brief = self.root / ".agents/team/briefs/qa.md"
+        self.brief.parent.mkdir(parents=True)
+        self.brief.write_text("# Quality assurance\n")
+        self.path.write_text(
+            "version: 1\nname: Test\nteam:\n"
+            "  defaults: {agent: codex, effort: high}\n"
+            "  specialists:\n    qa: {effort: medium}\n"
+        )
+
+    def git(self, *args):
+        return subprocess.check_output(["git", *args], cwd=self.root, text=True).strip()
+
+    def test_inheritance_and_repeat_load(self):
+        before = self.git("status", "--porcelain", "-uall")
+        data = project.load(self.brief.parent)
+        self.assertEqual(data, project.load(self.root))
+        self.assertEqual(self.git("status", "--porcelain", "-uall"), before)
+        cfg = data["config"]
+        self.assertEqual(cfg["team"]["lead"], {})
+        self.assertEqual(
+            cfg["team"]["specialists"]["qa"],
+            {
+                "agent": "codex",
+                "effort": "medium",
+                "name": "Quality assurance",
+                "brief": ".agents/team/briefs/qa.md",
+            },
+        )
+        self.assertEqual(cfg["execution"], {"max_teams": 2, "max_workers": 3})
+        self.assertEqual(cfg["shipping"]["strategy"], "disabled")
+        self.brief.write_text("# QA\n")
+        self.assertNotEqual(data["policy"], project.load(self.root)["policy"])
+
+    def test_nested_repo_does_not_inherit_outer_config(self):
+        self.git("init", "-q", "nested")
+        with self.assertRaisesRegex(ValueError, "project.yaml"):
+            project.load(self.root / "nested")
+
+    def test_invalid_configuration(self):
+        for extra in (
+            "execution: {max_workers: 0}",
+            "shipping: {strategy: branch}",
+            "issues: {backend: mystery}",
+            "worktrees: {allowed: 'false'}",
+            "design: {create_tasks_on_approval: true}",
+            "team: {lead: {effrot: high}}",
+        ):
+            self.path.write_text(f"version: 1\nname: Test\n{extra}\n")
+            with self.subTest(extra=extra), self.assertRaises(ValueError):
+                project.load(self.root)
+        self.path.write_text("version: 2\nname: Test\n")
+        with self.assertRaisesRegex(ValueError, "version"):
+            project.load(self.root)
+
+    def test_missing_and_redirected_brief(self):
+        self.brief.unlink()
+        with self.assertRaisesRegex(ValueError, "qa.md"):
+            project.load(self.root)
+        self.brief.symlink_to(self.path)
+        with self.assertRaisesRegex(ValueError, "unsafe"):
+            project.load(self.root)
+
+    def test_orca_requires_guide_and_matching_workspace(self):
+        def current(path):
+            return json.dumps({"result": {"worktree": {"path": str(path)}}})
+
+        with patch.object(
+            project,
+            "command",
+            side_effect=[
+                FileNotFoundError(),
+                "guide",
+                current("/"),
+                "guide",
+                current(self.root),
+            ],
+        ) as calls:
+            self.assertFalse(project.orca_available(self.root))
+            self.assertFalse(project.orca_available(self.root))
+            self.assertTrue(project.orca_available(self.root))
+            for call in calls.call_args_list:
+                self.assertIn(
+                    call.args[1:3], [("skills", "get"), ("worktree", "current")]
+                )
+
+    @patch.object(project, "orca_available", return_value=False)
+    def test_ordinary_team_needs_no_tracker_or_worktree(self, _):
+        with patch.object(project.shutil, "which") as which:
+            check = project.check(project.load(self.root), True, True)
+        which.assert_not_called()
+        self.assertEqual(check["execution"], "native")
+        self.assertIn("no issue tracker", check["pm_blockers"])
+        self.assertIn("project prohibits worktrees", check["pm_blockers"])
+
+    def tracked_project(self):
+        self.git("remote", "add", "upstream", "https://example.org/repo")
+        self.git(
+            "-c",
+            "user.name=Test",
+            "-c",
+            "user.email=test@example.org",
+            "-c",
+            "commit.gpgsign=false",
+            "commit",
+            "--allow-empty",
+            "-qm",
+            "Baseline",
+        )
+        baseline = self.git("rev-parse", "HEAD")
+        self.path.write_text(
+            self.path.read_text()
+            + f"""
+worktrees: {{allowed: true}}
+issues: {{backend: backlog}}
+shipping:
+  strategy: direct-merge
+  remote: upstream
+  base: main
+  trusted_url: https://example.org/repo
+design:
+  baseline: "{baseline}"
+"""
+        )
+        board = self.root / "backlog/config.yml"
+        board.parent.mkdir()
+        board.write_text(
+            "auto_commit: false\ncheck_active_branches: false\nremote_operations: false\n"
+        )
+        self.git("add", ".agents", "backlog")
+        self.git(
+            "-c",
+            "user.name=Test",
+            "-c",
+            "user.email=test@example.org",
+            "-c",
+            "commit.gpgsign=false",
+            "commit",
+            "-qm",
+            "Policy",
+        )
+        self.git("update-ref", "refs/remotes/upstream/main", "HEAD")
+        return project.load(self.root)
+
+    @patch.object(project.shutil, "which", return_value="backlog")
+    def test_dispatch_requires_isolation_and_nested_delegation_on_both_routes(self, _):
+        data = self.tracked_project()
+        for orca in (True, False):
+            with patch.object(project, "orca_available", return_value=orca):
+                self.assertEqual(
+                    project.check(data)["execution"], "orca" if orca else "native"
+                )
+                self.assertTrue(project.check(data, isolated=True)["pm_blockers"])
+                self.assertTrue(project.check(data, nested=True)["pm_blockers"])
+                self.assertEqual(project.check(data, True, True)["pm_blockers"], [])
+        self.assertEqual(self.git("status", "--porcelain"), "")
+
+    def test_unpublished_policy_and_changed_push_url_block_dispatch(self):
+        data = self.tracked_project()
+        self.assertIsNone(project.target_problem(data))
+        self.brief.write_text("# Edited QA\n")
+        self.assertIsNotNone(project.target_problem(data))
+        self.git("add", ".agents")
+        self.assertIsNotNone(project.target_problem(data))
+        self.git("remote", "set-url", "--push", "upstream", "https://example.org/other")
+        self.assertIn("destination", project.target_problem(data))

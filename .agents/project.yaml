@@ -1,0 +1,23 @@
+version: 1
+name: Dotfiles
+
+team:
+  specialists:
+    packages: {}
+    systems: {}
+    tools: {}
+    applications: {}
+    qa: {}
+    review: {}
+
+issues:
+  backend: none
+
+shipping:
+  strategy: branch
+  remote: origin
+  trusted_url: https://github.com/dlip/dotfiles.git
+  authorization: explicit
+
+worktrees:
+  allowed: false

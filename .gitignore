@@ -3,8 +3,12 @@
 !/.agents/skills/
 !/.agents/skills/coding/
 !/.agents/skills/coding/**
-!/.agents/skills/create-project-team/
-!/.agents/skills/create-project-team/**
+!/.agents/project.yaml
+!/.agents/marketplace/
+!/.agents/marketplace/**
+/.agents/marketplace/**/__pycache__/
+!/.agents/team/
+!/.agents/team/**
 !/.agents/skills/i-have-adhd/
 !/.agents/skills/i-have-adhd/**
 !/.agents/skills/humanizer
@@ -15,8 +19,6 @@
 !/.agents/skills/anki-connect/**
 !/.agents/skills/anki-vocab-mnemonics/
 !/.agents/skills/anki-vocab-mnemonics/**
-!/.agents/skills/team/
-!/.agents/skills/team/**
 !/.antidote
 !/.claude/
 !/.claude/skills/
