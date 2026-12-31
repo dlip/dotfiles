@@ -82,9 +82,8 @@ target with `git merge-base --is-ancestor` for both links. An open PR,
 branch push or successful worker alone is insufficient.
 
 Before releasing the Lead or deleting its scratch space, confirm the
-Lead's [post-ship retro](../../references/retro.md#after-shipping) is saved
-in the primary checkout or inapplicable. For a pending report preserve the
-workspace and resume only that step with the original Lead. Keep delivery
+Lead's [team retro](../../references/retro.md#after-shipping) was shipped
+with the feature on the fetched target or is inapplicable. Keep delivery
 and Done intact. Never start a duplicate or automatic milestone retro.
 
 Hold the [integration lock](../../references/shipping/ship.md) through final

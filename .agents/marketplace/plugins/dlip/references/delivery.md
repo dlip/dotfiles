@@ -50,19 +50,24 @@ task scope, document revisions, prerequisites and actual outgoing changes.
 Resolve changed inputs before proceeding. Never overwrite other task edits
 or include unrelated changes. A branch push or an open PR is incomplete.
 
-After confirmed integration, verify the delivered change on the trusted
-target. With exclusive ownership of the primary task record, use its
-latest revision to record the integration ID, evidence, checked criteria
-and final summary. Set **Done** only when all checks and delivery are
-verified. Never force completion. Include the task-only closure in the
-authorized delivery according to the project policy and verify the target
-contains it. If interrupted after integration, retry only the missing
+After Dane's explicit `ship` authorization and rechecking the reviewed
+implementation commit, run the Lead's [retro step](retro.md#after-shipping)
+once on the implementation worktree so `retros/team-<key>.md` is committed on
+the feature branch and ships with the feature into the target. Keep it out of
+task-only closure.
+
+After confirmed integration, verify the delivered change (and its retro when
+applicable) on the trusted target. With exclusive ownership of the primary
+task record, use its latest revision to record the integration ID, evidence,
+checked criteria and final summary. Set **Done** only when all checks and
+delivery are verified. Never force completion. Include the task-only closure
+in the authorized delivery according to the project policy and verify the
+target contains it. If interrupted after integration, retry only the missing
 record or synchronization step. Never repeat implementation or merge.
 
 Once integration, closure and synchronization are verified, release the
-integration lock and run the Lead's [post-ship step](retro.md#after-shipping)
-once, before relinquishing the workspace. Tell the PM the report path or
-why it was skipped or remains pending. Keep it out of task-only closure.
+integration lock and report the retro path (or why it was skipped) to the PM
+before relinquishing the workspace.
 
 Return the Backlog ID, task and document revisions, actual implementation
 topic and tip, worktree identity, delivered and integration commits,

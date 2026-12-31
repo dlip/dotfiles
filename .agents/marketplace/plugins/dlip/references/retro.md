@@ -1,6 +1,9 @@
 # Persistent retrospectives
 
-Save, commit and push Markdown reports in `retros/` in the primary Git checkout. Explicit
+Save and commit Markdown reports in `retros/` in the current Git checkout.
+Team retros are committed on the feature's worktree and branch so they ship
+with the feature; PM milestone retros are committed and pushed in the primary
+checkout when shipping is configured. Explicit
 team and milestone commands work with any policy, with or without a tracker.
 Only a task already led through `$dlip:team` qualifies for automatic review.
 This is a Lead workflow step, never a Git hook or background watcher.
@@ -26,19 +29,18 @@ deliveries on a settings change.
    private notes and relevant scratch evidence available. Record feedback
    from the user, what changed and which checks had to be repeated. Do not
    finalize at handoff or Awaiting Ship.
-2. **Wait for verified delivery.** Follow [Ship](shipping/ship.md). A failed,
-   ambiguous or cancelled attempt produces no automatic report. For direct
-   team tasks verify the project's agreed stopping point, including any PR or custom
-   receipt. Assigned issues require integrated delivery, verified task closure
-   and synchronization. A topic push or open PR alone is insufficient for them.
-3. **Use the same Lead session before cleanup.** Set `plugin` to the parent
-   of this reference's directory. Run the [helper](../scripts/retro.py) with
-   the stable task key and full delivered implementation commit ID. Use the
-   same ID on retries, never a later board-only closure or unrelated tip.
-   Evaluate each team task in a batch independently. For substantial tasks
-   include `--substantial` on both calls. For branch and direct-merge ships
-   the helper also checks ancestry on the local remote-tracking ref. If it
-   is stale, reconcile the verified destination before retrying.
+2. **Wait for explicit ship authorization.** Follow [Ship](shipping/ship.md).
+   Do not write or commit the automatic retro before the user authorizes
+   `ship`. Once authorized and the reviewed implementation commit is verified
+   on the feature branch, record the retro on that same worktree so it ships
+   with the feature.
+3. **Use the same Lead session and feature worktree before pushing/merging.**
+   Set `plugin` to the parent of this reference's directory. Run the
+   [helper](../scripts/retro.py) in the feature worktree with the stable task
+   key and full reviewed implementation commit ID. Use the same ID on retries,
+   never a later board-only closure or unrelated tip. Evaluate each team task
+   in a batch independently. For substantial tasks include `--substantial` on
+   both calls.
 
    ```sh
    python3 -B "$plugin/scripts/retro.py" team "$key" --after-ship "$commit"
@@ -51,13 +53,13 @@ deliveries on a settings change.
    Keep small reports brief, even when no improvement is warranted. Use
    `--follow-up "$delta"` instead of `--save "$draft"` for an existing report.
    Preserve the commit marker the helper adds to prevent duplicate reports.
-4. **Close out.** Verify the saved report and return its path. The helper
-   commits only the report file in the primary checkout and pushes it when
-   shipping is configured, holding the project's integration lock and refusing
-   unrelated unpushed commits.
-   If saving fails, preserve the draft, context and evidence, report successful
-   delivery separately and retry only the pending retro. Tell the PM the
-   task key, delivered commit and result before cleanup. Use the explicit retro command for feedback received later.
+4. **Ship with the feature.** The helper commits only `retros/team-$key.md`
+   on the current feature branch in the worktree. Adding a `retros/` report
+   does not invalidate passing implementation verification. Push or integrate
+   the feature branch (carrying the retro commit) via the configured shipping
+   strategy, verify the target contains both the implementation and the
+   retro, and report the path to the PM before cleanup. Use the explicit
+   retro command for feedback received later.
 
 ## Select the scope
 
@@ -145,6 +147,7 @@ An unchanged retry needs no edit. For new evidence append only a section
 headed `## Follow-up YYYY-MM-DD` with `--follow-up "$delta"` instead of
 `--save`. Retain earlier findings and human notes. Reopen the file, check links and Git visibility, then return its path, the
 most important lesson and any limits. The helper commits only the report file
-in the primary checkout and pushes it when shipping is configured.
+on the current worktree and branch (team retros ship with the feature; PM
+retros push automatically when shipping is configured).
 The retro grants no authority to implement recommendations, edit policy,
 install tools, change tickets or schedule follow-ups.

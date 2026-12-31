@@ -155,21 +155,17 @@ class RetroTest(unittest.TestCase):
         self.retro(*args, "--substantial")
         self.assertIn(tip, self.report.read_text())
 
-    def test_all_mode_requires_published_team_work_and_skips_retries(self):
+    def test_all_mode_requires_branch_commit_and_skips_retries(self):
         tip = self.shipped_task("all")
         args = ("team", "KOF-002", "--after-ship", tip)
         self.retro("pm", "m-0", "--after-ship", tip, "--save", self.draft, fail=True)
-        self.git("update-ref", "-d", "refs/remotes/origin/main")
-        self.retro(*args, "--save", self.draft, fail=True)
-        self.assertFalse(self.report.parent.exists())
-        self.git("update-ref", "refs/remotes/origin/main", tip)
         self.assertEqual(self.retro(*args), str(self.report))
         self.assertFalse(self.report.exists())
         self.retro(*args, "--save", self.draft)
         original = self.report.read_text()
         self.assertIn(tip, original)
         retro_commit = self.git("rev-parse", "HEAD").strip()
-        self.assertEqual(self.remote_tip("main"), retro_commit)
+        self.assertEqual(self.remote_tip("main"), tip)
         self.assertEqual(
             self.git("show", "--name-only", "--format=", "HEAD").strip(),
             "retros/team-KOF-002.md",
@@ -178,27 +174,23 @@ class RetroTest(unittest.TestCase):
         self.retro(*args, "--follow-up", self.draft)
         self.assertEqual(self.report.read_text(), original)
         self.assertEqual(self.git("rev-parse", "HEAD").strip(), retro_commit)
-        self.assertEqual(self.remote_tip("main"), retro_commit)
         self.assertEqual(self.git("diff", "--cached", "--name-only"), "")
 
-    def test_branch_policy_checks_the_actual_topic(self):
+    def test_rejects_commit_not_on_current_branch(self):
         self.shipped_task("all")
-        self.git("switch", "-q", "-c", "topic")
-        config = self.root / ".agents/project.yaml"
-        config.write_text(config.read_text().replace("direct-merge", "branch"))
-        tip = self.publish(".agents", push=False)
-        args = ("team", "small-fix", "--after-ship", tip, "--save", self.draft)
-        self.retro(*args, fail=True)
-        self.git("push", "-q", "origin", "HEAD:refs/heads/topic")
-        self.retro(*args)
-        self.assertIn(tip, (self.report.parent / "team-small-fix.md").read_text())
-        self.assertEqual(self.remote_tip("topic"), self.git("rev-parse", "HEAD").strip())
+        self.git("switch", "-q", "-c", "other")
+        (self.root / "other.txt").write_text("other branch\n")
+        other_tip = self.publish("other.txt", push=False)
+        self.git("switch", "-q", "main")
+        self.retro(
+            "team", "small-fix", "--after-ship", other_tip, "--save", self.draft, fail=True
+        )
+        self.assertFalse((self.report.parent / "team-small-fix.md").exists())
 
-    def test_report_only_publication_never_starts_another_retro(self):
+    def test_report_only_commit_never_starts_another_retro(self):
         self.shipped_task("all")
         self.retro("team", "KOF-002", "--save", self.draft)
         tip = self.git("rev-parse", "HEAD").strip()
-        self.assertEqual(self.remote_tip("main"), tip)
         result = self.retro(
             "team", "reports", "--after-ship", tip, "--save", self.draft
         )
@@ -211,7 +203,7 @@ class RetroTest(unittest.TestCase):
         self.retro(*args, first, "--save", self.draft)
         original = self.report.read_text()
         (self.root / "fix").write_text("Response to review")
-        second = self.publish("fix")
+        second = self.publish("fix", push=False)
         self.draft.write_text("## Follow-up 2027-01-02\n\nUser feedback addressed.\n")
         self.retro(*args, second, "--save", self.draft, fail=True)
         self.retro(*args, second, "--follow-up", self.draft)
@@ -220,21 +212,35 @@ class RetroTest(unittest.TestCase):
         self.assertIn("User feedback addressed", updated)
         self.assertIn(second, updated)
 
-    def test_report_survives_removing_linked_checkout(self):
-        tip = self.shipped_task("all")
+    def test_team_retro_commits_on_feature_worktree_to_ship_with_feature(self):
+        self.shipped_task("all")
         child = self.root.parent / "child"
-        self.git("worktree", "add", "-q", "--detach", str(child))
-        self.retro(
-            "team", "KOF-002", "--after-ship", tip, "--save", self.draft, cwd=child
+        self.git("worktree", "add", "-q", "-b", "KOF-005", str(child))
+        (child / "feature.txt").write_text("feature work\n")
+        subprocess.check_call(["git", "add", "feature.txt"], cwd=child)
+        subprocess.check_call(["git", "commit", "-qm", "Feature"], cwd=child)
+        feature_tip = subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=child, text=True
+        ).strip()
+        out = self.retro(
+            "team", "KOF-005", "--after-ship", feature_tip, "--save", self.draft, cwd=child
         )
-        self.assertFalse((child / "retros").exists())
-        self.git("worktree", "remove", str(child))
-        self.assertIn(self.draft.read_text(), self.report.read_text())
-        self.assertIn(tip, self.report.read_text())
+        child_report = child / "retros/team-KOF-005.md"
+        self.assertEqual(out, str(child_report))
+        self.assertTrue(child_report.is_file())
+        self.assertFalse((self.root / "retros").exists())
         self.assertEqual(
-            self.git("show", "--name-only", "--format=", "HEAD").strip(),
-            "retros/team-KOF-002.md",
+            subprocess.check_output(
+                ["git", "show", "--name-only", "--format=", "HEAD"],
+                cwd=child,
+                text=True,
+            ).strip(),
+            "retros/team-KOF-005.md",
         )
+        self.git("merge", "--ff-only", "KOF-005")
+        self.git("worktree", "remove", str(child))
+        self.assertTrue((self.root / "retros/team-KOF-005.md").is_file())
+        self.assertIn(feature_tip, (self.root / "retros/team-KOF-005.md").read_text())
 
     def test_detached_head_refuses_commit_and_recovers_on_retry(self):
         tip = self.shipped_task("all")
@@ -249,23 +255,25 @@ class RetroTest(unittest.TestCase):
             self.git("show", "--name-only", "--format=", "HEAD").strip(),
             "retros/team-KOF-002.md",
         )
-        self.assertEqual(self.remote_tip("main"), self.git("rev-parse", "HEAD").strip())
 
-    def test_refuses_pushing_unrelated_unpushed_commits(self):
+    def test_pm_retro_pushes_and_refuses_unrelated_unpushed_commits(self):
         tip = self.shipped_task("all")
+        self.retro("pm", "m-0", "--save", self.draft)
+        pm_tip = self.git("rev-parse", "HEAD").strip()
+        self.assertEqual(self.remote_tip("main"), pm_tip)
         (self.root / "local.txt").write_text("unpushed\n")
         self.publish("local.txt", push=False)
-        self.retro("team", "KOF-002", "--save", self.draft, fail=True)
-        self.assertEqual(self.remote_tip("main"), tip)
+        self.retro("pm", "m-1", "--save", self.draft, fail=True)
+        self.assertEqual(self.remote_tip("main"), pm_tip)
         self.assertEqual(
             self.git("show", "--name-only", "--format=", "HEAD").strip(),
-            "retros/team-KOF-002.md",
+            "retros/pm-m-1.md",
         )
 
-    def test_untrusted_remote_refuses_push_and_recovers_on_retry(self):
+    def test_pm_retro_untrusted_remote_refuses_push_and_recovers_on_retry(self):
         tip = self.shipped_task("all")
         self.git("remote", "set-url", "origin", "https://example.org/untrusted.git")
-        args = ("team", "KOF-002", "--after-ship", tip, "--save", self.draft)
+        args = ("pm", "m-0", "--save", self.draft)
         self.retro(*args, fail=True)
         self.assertEqual(self.remote_tip("main"), tip)
         self.git("remote", "set-url", "origin", str(self.origin))

@@ -16,11 +16,13 @@ the assigned Lead may ship. Follow [delivery](../delivery.md) as well.
    the actual outgoing diff. Resolve defects and recheck any changes
    from user feedback. Follow only the selected procedure. Preserve unrelated
    staged and unstaged changes. Commit only authorized work. Never force-push.
-3. Reconcile remote results before any retry, resume only missing steps
-   and report commit, branch or PR, working tree, checks and gaps.
-4. After verifying the agreed stopping point, release any integration lock
-   and follow [after shipping](#after-shipping). A retro problem cannot
-   invalidate a successful delivery.
+3. For `$dlip:team` work that qualifies under `retros.after_ship`, run the
+   [team retro step](../retro.md#after-shipping) on the feature's worktree
+   before pushing or integrating so `retros/team-<key>.md` is committed on
+   the feature branch and ships with the feature. Adding `retros/` does not
+   invalidate verified implementation checks.
+4. Reconcile remote results before any retry, resume only missing steps
+   and report commit, branch or PR, working tree, checks, retro path and gaps.
 
 ## Strategies
 
@@ -54,11 +56,11 @@ reverify all inputs. Stop if serialization cannot be guaranteed.
 
 ## After shipping
 
-For work led through `$dlip:team`, follow the [team retro policy](../retro.md#after-shipping)
-in the original session. For PM assignments, wait for verified integration,
-Done on the target and synchronization. Coordinate this single step with
-[delivery](../delivery.md#integrate-and-report). Report the result before
-cleanup. Never write a retro for ordinary chats or PM-only work.
+For work led through `$dlip:team`, the [team retro policy](../retro.md#after-shipping)
+runs in the original session and worktree so the report is committed on the
+feature branch and ships with the feature. Report the saved retro path (or
+why it was skipped) alongside the delivery receipt before cleanup. Never
+write a retro for ordinary chats or PM-only work.
 
 Summarize the saved report once. Do not repeat the analysis on retry.
 In manual mode keep the brief conversational review for substantial team

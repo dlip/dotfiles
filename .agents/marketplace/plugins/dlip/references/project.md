@@ -44,9 +44,9 @@ worktrees:
   three specialists per team including reviewers. Respect lower limits.
 - [`retros.after_ship`](retro.md#after-shipping) controls automatic reports
   for tasks led through `$dlip:team`. Choose `manual` (default), `substantial`
-  or `all`. This setting never authorizes shipping implementation work (only the
-  retrospective report itself is committed and pushed when shipping is
-  configured). Explicit team and PM
+  or `all`. This setting never authorizes shipping; when enabled, the Lead
+  commits the retrospective on the feature worktree after explicit ship
+  authorization so it ships with the feature. Explicit team and PM
   retrospectives remain available in every mode.
 - `issues.backend` defaults to `none`. For `backlog` use the board's own
   configuration. Set `design.guide` to a root-relative guide, `approver` to

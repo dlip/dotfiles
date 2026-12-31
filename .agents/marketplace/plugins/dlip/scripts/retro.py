@@ -1,4 +1,4 @@
-"""Print or persist, commit and push a Markdown retrospective in the primary Git checkout."""
+"""Print or persist and commit a Markdown retrospective in the current Git checkout."""
 
 import argparse
 import fcntl
@@ -16,22 +16,10 @@ def destination(kind, key):
         re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,119}", key),
         "Use an issue ID, milestone ID or short stable slug",
     )
-    # Git lists the primary worktree first. Never save in a disposable child.
-    listing = command("git", "worktree", "list", "--porcelain", "-z")
-    first = listing.split("\0\0", 1)[0].split("\0")
-    require(
-        first[0].startswith("worktree ") and "bare" not in first,
-        "A primary checkout is required",
-    )
-    root = Path(first[0].removeprefix("worktree "))
+    root = Path(command("git", "rev-parse", "--show-toplevel")).resolve()
     require(
         (root / ".agents/project.yaml").is_file(),
-        "Missing primary project configuration",
-    )
-    common = ("git", "rev-parse", "--path-format=absolute", "--git-common-dir")
-    require(
-        Path(command(*common)).samefile(command(*common, cwd=root)),
-        "Primary checkout belongs to a different repository",
+        "Missing project configuration in current checkout",
     )
     path = root / "retros" / f"{kind}-{key}.md"
     require(
@@ -43,8 +31,9 @@ def destination(kind, key):
 
 
 def automatic_skip(path, commit, substantial):
-    """Check policy and local delivery evidence after the Lead verifies shipping."""
-    cfg = load()["config"]
+    """Check policy and local feature commit before shipping the branch."""
+    root = path.parent.parent
+    cfg = load(root)["config"]
     mode = cfg["retros"]["after_ship"]
     if mode == "manual" or (mode == "substantial" and not substantial):
         return "outside project policy"
@@ -53,36 +42,27 @@ def automatic_skip(path, commit, substantial):
         re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", commit),
         "Use the full shipped commit ID",
     )
-    require(command("git", "cat-file", "-t", commit) == "commit", "Expected a commit")
-    root = path.parent.parent
+    require(
+        command("git", "cat-file", "-t", commit, cwd=root) == "commit",
+        "Expected a commit",
+    )
+    on_branch = subprocess.run(
+        ["git", "merge-base", "--is-ancestor", commit, "HEAD"],
+        check=False,
+        cwd=root,
+        capture_output=True,
+    )
+    require(on_branch.returncode == 0, "Commit is not on the current branch")
     rel = path.relative_to(root).as_posix()
-    ship = cfg["shipping"]
     if (
         path.exists()
         and ship_marker(commit) in path.read_text(encoding="utf-8")
         and not command("git", "status", "--porcelain", "--", rel, cwd=root)
-        and is_published(root, ship)
     ):
         return "already recorded"
 
     ship = cfg["shipping"]
-    strategy = ship["strategy"]
-    require(strategy != "disabled", "Shipping is disabled")
-    if strategy in ("branch", "direct-merge"):
-        branch = (
-            ship["base"]
-            if strategy == "direct-merge"
-            else command("git", "branch", "--show-current")
-        )
-        require(branch, "Cannot verify a detached branch")
-        target = f"refs/remotes/{ship['remote']}/{branch}"
-        published = subprocess.run(
-            ["git", "merge-base", "--is-ancestor", commit, target],
-            check=False,
-            capture_output=True,
-        )
-        require(published.returncode == 0, f"Delivery unverified on {target}")
-    # PR and custom stopping points require the Lead's provider-specific receipt.
+    require(ship["strategy"] != "disabled", "Shipping is disabled")
     changes = command(
         "git",
         "diff-tree",
@@ -94,6 +74,7 @@ def automatic_skip(path, commit, substantial):
         "--no-renames",
         "-z",
         commit,
+        cwd=root,
     )
     if not any(name and not name.startswith("retros/") for name in changes.split("\0")):
         return "no changes outside retros/"
@@ -145,22 +126,6 @@ def save(path, draft, follow_up, commit=None):
             report.write(("\n" if previous.endswith("\n") else "\n\n") + body + "\n")
 
 
-def is_published(root, ship):
-    if ship["strategy"] == "disabled" or "remote" not in ship:
-        return True
-    branch = command("git", "branch", "--show-current", cwd=root)
-    if not branch:
-        return False
-    remote_ref = f"refs/remotes/{ship['remote']}/{branch}"
-    check = subprocess.run(
-        ["git", "merge-base", "--is-ancestor", "HEAD", remote_ref],
-        check=False,
-        cwd=root,
-        capture_output=True,
-    )
-    return check.returncode == 0
-
-
 def git_network(*args, cwd):
     result = subprocess.run(
         ("git", *args), check=False, cwd=cwd, text=True, capture_output=True, timeout=60
@@ -178,7 +143,7 @@ def verify_remote(root, ship):
         require(urls == ship["trusted_url"], "Remote differs from trusted destination")
 
 
-def publish_report(path, kind, key, follow_up):
+def publish_report(path, kind, key, follow_up, push=False):
     root = path.parent.parent
     rel = path.relative_to(root).as_posix()
     cfg = load(root)["config"]
@@ -191,7 +156,7 @@ def publish_report(path, kind, key, follow_up):
         fcntl.flock(lock_file.fileno(), fcntl.LOCK_EX)
         branch = command("git", "branch", "--show-current", cwd=root)
         require(branch, "Refusing to commit a retrospective on a detached HEAD")
-        should_push = ship["strategy"] != "disabled" and "remote" in ship
+        should_push = push and ship["strategy"] != "disabled" and "remote" in ship
         if should_push:
             verify_remote(root, ship)
             remote = ship["remote"]
@@ -326,7 +291,13 @@ if __name__ == "__main__":
                 args.follow_up is not None,
                 args.after_ship,
             )
-            publish_report(target, args.kind, args.key, args.follow_up is not None)
+            publish_report(
+                target,
+                args.kind,
+                args.key,
+                args.follow_up is not None,
+                push=(args.kind == "pm"),
+            )
         print(target)
     except (OSError, ValueError, subprocess.TimeoutExpired) as exc:
         parser.error(str(exc))

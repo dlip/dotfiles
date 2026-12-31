@@ -82,13 +82,12 @@ design review and needs your approval to change direction, scope or priority. Ta
 The old `$dlip:design` entry delegates to PM design and baseline commands.
 
 [Retrospectives](.agents/marketplace/plugins/dlip/references/retro.md)
-save Markdown under `retros/` in the primary checkout. Explicit team and PM
-reports work with or without a tracker. Set `retros.after_ship` in
-`.agents/project.yaml` to `manual` (default), `substantial` or `all`.
-Automatic reports cover only work led through `$dlip:team`. The original
-Lead includes feedback and fixes after verified shipping and before cleanup.
-Reports are committed and pushed automatically in the primary checkout when
-shipping is configured. PM milestone retros remain manual.
+save and commit Markdown under `retros/` in the current checkout. Team retros
+are committed on the feature worktree after explicit ship authorization so
+they ship with the feature; PM milestone retros remain manual and push
+automatically in the primary checkout when shipping is configured. Set
+`retros.after_ship` in `.agents/project.yaml` to `manual` (default),
+`substantial` or `all`.
 
 The [home config](.agents/project.yaml) and [team guidance](.agents/team/guidance.md)
 apply to dotfiles. This project uses ordinary teams without a tracker or
