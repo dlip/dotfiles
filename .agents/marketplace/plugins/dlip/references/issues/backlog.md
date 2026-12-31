@@ -29,11 +29,10 @@ chat or drafts labelled `review` until approval.
    Save the reviewed specification as a Backlog document with the approval
    decision and scope. Use its ID and record the revision returned by
    `backlog doc view <id> --json` in the handoff.
-2. **Choose deliverables.** Keep a small change as one task. Group larger
-   designs under one milestone. Give each task one independently testable
-   outcome. Prove uncertain behaviour with a representative slice before
-   expanding. Separate shared contracts where needed. Keep independent
-   work parallel and record shared writers or resources separately.
+2. **Match the reviewed breakdown.** Use the deliverables, checks and direct
+   dependencies the Lead proposed and the user approved. Reuse matching
+   milestones and tasks. If a new conflict changes the split or scope,
+   return to [PM design](../design.md#feature-design) before writing.
 3. **Create or reconcile tasks.** Use `backlog task create` in **Approved**
    or promote matching drafts with `backlog draft promote <id>` after removing
    the review label. Use `backlog task edit` for existing work. Pass the
@@ -54,7 +53,7 @@ chat or drafts labelled `review` until approval.
    and document IDs, revisions, priorities, dependencies and first ready
    work. Repeated approval of unchanged scope must leave the board intact.
 
-Approval alone ends with the board update. Keep the reviewed documents,
+Stop after recording the agreed changes. Keep the reviewed documents,
 tasks and milestone together on the trusted target through the normal
 shipping procedure. Leave dispatch to `$dlip:pm run` and implementation to the assigned Lead.
 
@@ -93,8 +92,9 @@ dependencies explicitly.
    backlog doc view "$doc" --json
    ```
 
-   Consider only approved, unassigned, ready tasks in priority order,
-   keeping board order for ties. Check every direct prerequisite is Done
+   Consider only approved, unassigned, ready tasks. Preserve this backend
+   order within each [roadmap group](../roadmap.md#scheduling).
+   Check every direct prerequisite is Done
    on the target with verified delivery evidence. Skip missing or ambiguous
    IDs, cycles, unanswered questions, unresolved reviews,
    cancelled or unfinished prerequisites. A completed record retained
@@ -138,5 +138,5 @@ Record the team's plan, evidence, checked criteria and blockers with
 `backlog task edit` on the primary board. Keep **In Progress** until verified,
 then use **Awaiting Ship**. Both block dependents. Never infer success from
 worker completion alone. Pause on changed scope or dependencies and route
-design corrections through `$dlip:design`. Preserve local work and review only
+design corrections through `$dlip:pm design`. Preserve local work and review only
 the affected changes before resuming the same assignment.

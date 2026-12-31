@@ -25,7 +25,7 @@ This clones the repo's `.git` into `~`, backs up any conflicting files to `~/.do
 
 ## Project skills
 
-The [dlip plugin](.agents/marketplace/plugins/dlip) shares four skills across
+The [dlip plugin](.agents/marketplace/plugins/dlip) shares project, PM and team workflows across
 Codex, Claude Code, Antigravity CLI and Pi. The project reader uses Python
 3.10+, kislyuk's `yq` and `jq`. Run the commands for your client once from
 the dotfiles checkout.
@@ -60,11 +60,21 @@ use `claude --plugin-dir "$HOME/.agents/marketplace/plugins/dlip"`.
 | Command | Purpose |
 | --- | --- |
 | `$dlip:project` | Show the current Git project's configuration |
-| `$dlip:project setup` | Create or migrate project configuration and briefs |
+| `$dlip:project setup` | Configure the project and offer a root roadmap if missing |
 | `$dlip:project check` | Check routing, dependencies and PM prerequisites without dispatch |
-| `$dlip:design` | Review a proposal or document a baseline |
-| `$dlip:pm run` / `status` | Supervise issues or report local state for projects with a tracker |
+| `$dlip:pm roadmap` | Review priorities and highlight gaps without editing |
+| `$dlip:pm roadmap update` | Reconcile verified progress and approved changes |
+| `$dlip:pm design <feature>` | Review a proposal and the team's breakdown together before approval |
+| `$dlip:pm baseline` | Document existing behaviour without creating issues |
+| `$dlip:pm status` | Report local progress, blockers and decisions by outcome |
+| `$dlip:pm run` | Dispatch eligible, approved work in roadmap order when a tracker is configured |
 | `$dlip:team` | Check the Lead, give a task or explicitly request `ship` |
+
+Each project can keep a single [ROADMAP.md](.agents/marketplace/plugins/dlip/references/roadmap.md)
+at its Git root. The file is optional and works with or without a tracker.
+Edit it directly or ask the PM to update it. Priority and release scope
+changes require your approval. Task status stays with the issue tracker.
+The old `$dlip:design` entry delegates to PM design and baseline commands.
 
 The [home config](.agents/project.yaml) and [team guidance](.agents/team/guidance.md)
 apply to dotfiles. This project uses ordinary teams without a tracker or

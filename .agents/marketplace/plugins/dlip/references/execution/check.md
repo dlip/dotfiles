@@ -8,7 +8,12 @@ access to the selected tools and the necessary permissions. Prefer
 selected procedure. A CLI on PATH alone proves nothing. Never launch a worker
 to test a capability.
 
-For PM work check **before any claim** that the current session can start
+For design the PM consults a separate Lead who involves specialists read-only
+in the current checkout. Use the selected provider's current-workspace
+tools, without an issue claim or implementation worktree. Do not run
+implementation preflight for roadmap review or status.
+
+For PM implementation check **before any claim** that the current session can start
 a distinct Lead, that the Lead can delegate to its own specialists, and that
 fresh reviewers can run. Verify depth, free capacity, worktree permission,
 a dedicated checkout at the recorded target and the ability to bind the Lead

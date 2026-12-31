@@ -11,7 +11,7 @@ For each role use the configured route when selectable and permitted.
 Otherwise use the available native agent and its defaults. Report actual
 routing and unobservable settings. Keep one owner for related follow-ups.
 
-For PM dispatch, verify that isolated workspaces can start at the recorded
+For PM implementation dispatch, verify that isolated workspaces can start at the recorded
 target. Prefer harness worktrees. When permitted, a fallback is
 `git worktree add -b "$topic" "$path" "$target"` with a fresh dedicated
 topic and unused absolute path outside the primary checkout. Confirm

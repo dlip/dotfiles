@@ -52,6 +52,46 @@ class ProjectTest(unittest.TestCase):
         self.brief.write_text("# QA\n")
         self.assertNotEqual(data["policy"], project.load(self.root)["policy"])
 
+    def test_roadmap_is_optional_local_planning_context(self):
+        before = project.load(self.root)
+        roadmap = self.root / "ROADMAP.md"
+        self.assertIsNone(before["roadmap"])
+        self.assertFalse(roadmap.exists())
+        roadmap.write_text("# Goal\n\n## Now\n")
+        local = project.load(self.brief.parent)
+        self.assertEqual(local["roadmap"], "ROADMAP.md")
+        self.assertEqual(local["config"]["issues"]["backend"], "none")
+        self.assertNotIn("ROADMAP.md", local["inputs"])
+        self.assertEqual(local["policy"], before["policy"])
+        self.assertEqual(roadmap.read_text(), "# Goal\n\n## Now\n")
+        self.git("init", "-q", "nested")
+        nested = self.root / "nested"
+        (nested / ".agents").mkdir()
+        (nested / ".agents/project.yaml").write_text("version: 1\nname: Inner\n")
+        self.assertIsNone(project.load(nested)["roadmap"])
+
+    def test_roadmap_does_not_redirect_to_another_file(self):
+        roadmap = self.root / "ROADMAP.md"
+        roadmap.symlink_to(self.brief)
+        self.assertIsNone(project.load(self.root)["roadmap"])
+        roadmap.unlink()
+        roadmap.mkdir()
+        self.assertIsNone(project.load(self.root)["roadmap"])
+
+    def test_roadmap_does_not_change_backlog_eligibility_or_policy(self):
+        original = self.tracked_project()
+        docs = self.root / "backlog/docs"
+        docs.mkdir()
+        (docs / "ROADMAP.md").write_text("# Legacy document\n")
+        self.assertIsNone(project.load(self.root)["roadmap"])
+        roadmap = self.root / "ROADMAP.md"
+        for heading in ("Now", "Later"):
+            roadmap.write_text(f"## {heading}\n")
+            current = project.load(self.root)
+            self.assertEqual(current["roadmap"], "ROADMAP.md")
+            self.assertEqual(current["policy"], original["policy"])
+            self.assertIsNone(project.target_problem(current))
+
     def test_nested_repo_does_not_inherit_outer_config(self):
         self.git("init", "-q", "nested")
         with self.assertRaisesRegex(ValueError, "project.yaml"):

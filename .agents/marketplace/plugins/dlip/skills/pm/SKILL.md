@@ -1,17 +1,42 @@
 ---
 name: pm
-description: "Use $dlip:pm run to manage ready issues across separate Leads and isolated teams. Use $dlip:pm status for a read-only summary."
+description: "Use $dlip:pm to review a roadmap, design features with the team, baseline a product, report progress or dispatch approved issues to separate Leads."
 ---
 
 # Project manager
 
-With no subcommand show `$dlip:pm run` and `$dlip:pm status`. Read [project policy](../../references/project.md)
-and select [Backlog.md](../../references/issues/backlog.md) or
-[no tracker](../../references/issues/none.md). `status` reports owners,
-ready work, blockers, evidence and cleanup from known local information.
-Label stale information. Never fetch, poll, launch, claim or clean up for status.
+Read [project policy](../../references/project.md). Use the current Git root.
+Select [Backlog.md](../../references/issues/backlog.md) or
+[no tracker](../../references/issues/none.md) from `issues.backend`.
+Load only the procedure needed for the requested subcommand. With no
+subcommand or an unknown one, show the commands and stop.
+
+| Command | Action |
+| --- | --- |
+| `$dlip:pm roadmap` | [Review priorities](../../references/roadmap.md#review) against existing work. Read-only. |
+| `$dlip:pm roadmap update` | [Reconcile the file](../../references/roadmap.md#update) with verified changes and approved decisions. |
+| `$dlip:pm design <feature>` | [Design with the team](../../references/design.md#feature-design) and present the task breakdown before approval. |
+| `$dlip:pm baseline` | [Document existing behaviour](../../references/design.md#baseline) separately from feature approval. |
+| `$dlip:pm status` | [Report progress](#status) against roadmap outcomes. Read-only. |
+| `$dlip:pm run` | [Supervise approved issues](#run) with a separate Lead per team. |
+
+Only `run` starts implementation. Planning works without an issue tracker,
+a roadmap or implementation worktrees. Keep delivery and cleanup separate
+from planning. Work through open questions with the user and wait for
+explicit answers before continuing anything that depends on them.
+
+## Status
+
+Use the [roadmap review](../../references/roadmap.md#review) to group
+verified results, current work, blockers and pending decisions by outcome.
+Include known owners, ready work, dependencies, evidence and pending cleanup.
+Flag stale or unverified information and work with no clear mapping.
+Without a roadmap report the available project and issue state directly.
+For both read-only commands never fetch, poll, launch, claim, edit or clean up.
 
 ## Run
+
+With no tracker, stop before dispatch.
 
 1. Use one PM in the primary checkout. Reconcile outstanding receipts,
    issues, worktrees, handoffs and partial deliveries. Reserve active, blocked,
@@ -23,7 +48,8 @@ Label stale information. Never fetch, poll, launch, claim or clean up for status
 3. Resolve all PM blockers before claiming. Confirm the Lead has the same
    workflow, approved project inputs and a usable return channel. If an
    input changes, pause that assignment and reconcile before proceeding.
-   Use the backend's ready list and ordering. Observe `execution.max_teams`
+   Apply [roadmap priorities](../../references/roadmap.md#scheduling) to
+   the backend's eligible issues. Observe `execution.max_teams`
    and lower provider limits. Reserve exclusive writers and scarce resources
    across teams. Recheck eligibility immediately before each claim.
 4. Claim one issue per Lead using the backend procedure. Pass
@@ -35,10 +61,11 @@ Label stale information. Never fetch, poll, launch, claim or clean up for status
 5. On wake or explicit request reconcile the owner and latest target. The PM
    alone writes live progress in the primary board until handing exclusive
    ownership to the Lead for closure. Route questions to the user, changed
-   scope to [design](../design/SKILL.md), and replies through the original
-   assignment. Relay only explicit user delivery instructions. Never issue
+   scope to [PM design](../../references/design.md#feature-design), and replies
+   through the original assignment. Relay only explicit user delivery instructions. Never issue
    ship on the user's behalf. Check the result even after a worker exits.
-6. Recompute readiness after verified closure. Resume pending synchronization
+6. After verified closure, [update the roadmap](../../references/roadmap.md#update)
+   if an outcome changed. Recompute readiness. Resume pending synchronization
    or cleanup without a new assignment. Use `$dlip:pm run` to resume when
    idle. There is no background watcher.
 

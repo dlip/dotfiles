@@ -37,7 +37,7 @@ project-specific Git setting to choose the Lead.
 The PM stays in its own session. Verify the Lead route and nested delegation before claiming.
 Use a separate spec, logs and receipt for each issue. Choose agent, model
 and effort from team.lead and remote and base from the trusted target.
-Omit optional routing flags when unset. For a new assignment use
+Omit optional routing flags when unset. For a new implementation assignment use
 
 ```sh
 orca orchestration worker-start --environment local \

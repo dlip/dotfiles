@@ -12,9 +12,18 @@ test("Pi routes namespaced commands to their own skill and preserves arguments",
     sendUserMessage: (text, options) => messages.push({ text, options }),
   });
 
-  const args = { project: "check", design: "new map $1", pm: "status", team: "" };
-  assert.equal(commands.size, Object.keys(args).length);
-  for (const [name, input] of Object.entries(args)) {
+  assert.equal(commands.size, 4);
+  for (const [name, input] of [
+    ["project", "setup"],
+    ["design", "new map $1"],
+    ["pm", "roadmap"],
+    ["pm", "roadmap update"],
+    ["pm", "design new map $1"],
+    ["pm", "baseline"],
+    ["pm", "status"],
+    ["pm", "run"],
+    ["team", ""],
+  ]) {
     const command = commands.get(`dlip:${name}`);
     await command.handler(input);
     const { text, options } = messages.shift();

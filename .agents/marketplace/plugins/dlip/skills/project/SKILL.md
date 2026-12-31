@@ -11,7 +11,7 @@ enclose other projects. Never fall back to its configuration for a nested
 project. If the target is unclear, resolve ownership before writing.
 
 - `$dlip:project` shows the [configuration](../../references/project.md),
-  commands and any missing setup. Keep it read-only.
+  commands, presence of the root roadmap and any missing setup. Keep it read-only.
 - `$dlip:project check` validates the configuration, briefs, issue backend,
   local tools and [execution capabilities](../../references/execution/check.md).
   Report actual limits and missing prerequisites separately for ordinary
@@ -31,7 +31,9 @@ project. If the target is unclear, resolve ownership before writing.
 2. Reuse saved decisions. On first setup offer ordinary work (`none`) or
    [Backlog.md](../../references/issues/backlog.md). Explain that approval
    can create Git-tracked specifications and dependent issues. Agree on the
-   approver, automatic breakdown and permission for isolated worktrees.
+   approver, issue creation after approval and permission for isolated
+   worktrees. For any backend, [offer a root ROADMAP.md](../../references/roadmap.md#setup)
+   if missing. Keep this optional and preserve an existing roadmap.
    In the same exchange ask **What should ship do in this project?** Offer
    [current branch, open PR, direct merge, custom or disabled](../../references/shipping/ship.md).
    Name detected destinations and confirm the actual choice, target, stopping
@@ -44,7 +46,7 @@ project. If the target is unclear, resolve ownership before writing.
    Add a real scheduling example, escalation boundaries and project checks
    to guidance. Leave per-assignment write permissions with the Lead.
 4. For Backlog projects follow backend setup, retain the approved baseline
-   or schedule `$dlip:design baseline` separately. Keep the existing board,
+   or schedule `$dlip:pm baseline` separately. Keep the existing board,
    status order, IDs and history. Configure new boards only on request.
 5. Migrate old rosters, policies and hand-written briefs. Update discovery,
    instructions, tests, links, tracking rules and hook references together.

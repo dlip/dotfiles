@@ -1,6 +1,10 @@
-# Ordinary projects
+# Projects without an issue tracker
 
-Use the team directly. Keep designs in chat or approved project documentation.
-Do not require a tracker, create board files, dispatch issues or synthesize
-issue state. Report that PM scheduling and assigned implementation are
-unavailable. Keep ordinary reviews and the selected shipping policy.
+PM roadmap, status, design and baseline workflows use the repository's
+own guidance, evidence and optional root ROADMAP.md. Keep the proposed
+breakdown in chat or agreed project documentation. No tracker CLI, board
+files, claims or synthetic issue states are needed.
+
+For PM run or assigned implementation explain that issue scheduling is
+unavailable. Use the team directly for ordinary work and reviews. Preserve
+the project's approval and shipping rules.

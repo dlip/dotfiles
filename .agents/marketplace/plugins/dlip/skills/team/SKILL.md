@@ -23,6 +23,21 @@ separately dispatched Lead may delegate within the assigned checkout.
   for novel simulation or shared contract work when configured. Give
   reviewers read-only scope and allow only assigned test outputs.
 
+## Planning review
+
+When the PM requests design input, work read-only as a separate Lead.
+Use the [execution route](../../references/execution/check.md) for review
+in the current checkout. Consult relevant specialists on feasibility,
+shared interfaces, risks and verification. Ask QA what would disprove
+the outcome. Identify who reviewed each concern and flag gaps.
+
+Return the smallest independently testable deliverables. For each, include
+an observable acceptance check, direct prerequisites, shared writers or
+resources, parallel opportunities and links to work already covering it.
+Start with one representative slice when the approach is uncertain.
+Report disputed scope and trade-offs to the PM. Leave approval, record
+updates and scheduling with the PM. Never claim or implement during review.
+
 ## Choose the mode
 
 Choose the lightest mode that covers the consequences. Reassess when scope
