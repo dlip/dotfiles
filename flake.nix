@@ -68,6 +68,14 @@
       url = "github:anomalyco/transcribe.cpp/7e3eca579c05792b37a693c322866ef3a4f097a3";
       flake = false;
     };
+    blood-sound = {
+      url = "github:anomalyco/blood-sound/v0.1.1";
+      flake = false;
+    };
+    blood-sound-compiler = {
+      url = "file+https://github.com/anomalyco/blood/releases/download/v0.0.29/blood-0.0.29-linux-x86_64.tar.gz";
+      flake = false;
+    };
     hex = {
       url = "github:anomalyco/hex";
       inputs.home-manager.follows = "home-manager";

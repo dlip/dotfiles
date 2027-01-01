@@ -51,6 +51,35 @@
         "type": "github"
       }
     },
+    "blood-sound": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798773984,
+        "narHash": "sha256-IhL2wP5uvehvJFHgPQwCx8VkPpzC6pXWdgerFj4W7S4=",
+        "owner": "anomalyco",
+        "repo": "blood-sound",
+        "rev": "2993f167034e32c7a5d48a8c47873e92d911e1bf",
+        "type": "github"
+      },
+      "original": {
+        "owner": "anomalyco",
+        "ref": "v0.1.1",
+        "repo": "blood-sound",
+        "type": "github"
+      }
+    },
+    "blood-sound-compiler": {
+      "flake": false,
+      "locked": {
+        "narHash": "sha256-tIEF3cLOFiKcjRVDrNQACNOhj+qr1LFrMzwPsE/Nlwk=",
+        "type": "file",
+        "url": "https://github.com/anomalyco/blood/releases/download/v0.0.29/blood-0.0.29-linux-x86_64.tar.gz"
+      },
+      "original": {
+        "type": "file",
+        "url": "https://github.com/anomalyco/blood/releases/download/v0.0.29/blood-0.0.29-linux-x86_64.tar.gz"
+      }
+    },
     "bun2nix": {
       "inputs": {
         "flake-parts": [
@@ -1195,6 +1224,8 @@
         "blood": "blood",
         "blood-hex-src": "blood-hex-src",
         "blood-hex-transcribe": "blood-hex-transcribe",
+        "blood-sound": "blood-sound",
+        "blood-sound-compiler": "blood-sound-compiler",
         "chimahon-desktop": "chimahon-desktop",
         "disko": "disko",
         "ebook2audiobook": "ebook2audiobook",

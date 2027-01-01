@@ -23,6 +23,7 @@
         serena = pkgs.serena;
         switch-library-manager = pkgs.switch-library-manager;
       } // lib.optionalAttrs (system == "x86_64-linux") {
+        blood-sound = pkgs.blood-sound;
         bloodshot = pkgs.bloodshot;
         chimahon-desktop = pkgs.chimahon-desktop;
       };
@@ -107,6 +108,10 @@
                 src = inputs.blood-hex-src;
                 bloodSrc = inputs.blood;
                 transcribeSrc = inputs.blood-hex-transcribe;
+              };
+              blood-sound = final.callPackage ../pkgs/blood-sound/package.nix {
+                src = inputs.blood-sound;
+                compilerSrc = inputs.blood-sound-compiler;
               };
               bloodshot = final.callPackage ../pkgs/bloodshot/package.nix { };
               chimahon-desktop = final.callPackage ../pkgs/chimahon-desktop/package.nix {

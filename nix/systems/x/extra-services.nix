@@ -5,10 +5,36 @@
   pkgs,
   ...
 }:
+let
+  backlog = pkgs.llmAgents.backlog-md.overrideAttrs (old: {
+    # bun2nix drops patchedDependencies. Apply Backlog's own js-yaml 4
+    # compatibility patch if it is missing from the dependency cache.
+    preBuild =
+      (old.preBuild or "")
+      + lib.optionalString (old.version == "2.1.1") ''
+        if grep -q 'yaml.safeLoad' node_modules/gray-matter/lib/engines.js; then
+          patch -d node_modules/gray-matter -p1 < patches/gray-matter@4.0.3.patch
+        fi
+      '';
+
+    doInstallCheck = true;
+    installCheckPhase = ''
+      runHook preInstallCheck
+      mkdir -p "$TMPDIR/board"
+      cd "$TMPDIR/board"
+      "$out/bin/backlog" init Test --defaults --no-git --no-agent-instructions > /dev/null
+      "$out/bin/backlog" task create "Read YAML" --ac "Reload the task"
+      test "$("$out/bin/backlog" task list --ready --count)" = 1
+      runHook postInstallCheck
+    '';
+  });
+in
 {
   imports = [
     inputs.eden.nixosModules.default
     # inputs.hex.nixosModules.hex
+    self.modules.nixos.private-proxy
+    ./private-proxy.nix
     self.modules.nixos.pi-roam
     self.modules.nixos.whisrs
   ];
@@ -18,6 +44,37 @@
   config = lib.mkIf config.x.extraServices.enable {
     # programs.eden.enable = true;
     # programs.hex.enable = true;
+
+    systemd.user.services.backlog = lib.mkIf config.services.private-proxy.enable {
+      description = "Backlog.md workspace";
+      wantedBy = [ "default.target" ];
+      unitConfig.ConditionUser = "dane";
+      path = [
+        backlog
+        pkgs.git
+      ];
+      serviceConfig = {
+        WorkingDirectory = "%h/code";
+        Restart = "on-failure";
+        RestartSec = "5s";
+      };
+      script = ''
+        projects=()
+        for dir in ./*; do
+          [[ -d "$dir" && ! -L "$dir" ]] || continue
+          if [[ -f "$dir/backlog/config.yml" || -f "$dir/.backlog/config.yml" || -f "$dir/backlog.config.yml" ]]; then
+            projects+=("$dir")
+          fi
+        done
+        if (( ''${#projects[@]} )); then
+          backlog workspace add "''${projects[@]}"
+        else
+          echo "No Backlog projects found in $PWD"
+          exit 0
+        fi
+        exec backlog browser --no-open --host 127.0.0.1 --port ${toString config.services.private-proxy.services.backlog.port}
+      '';
+    };
 
     services.pi-roam = {
       enable = false;
@@ -49,27 +106,9 @@
       ++ [
         llmAgents.antigravity-cli
         antigravity-acp
-        (llmAgents.backlog-md.overrideAttrs (old: {
-          # bun2nix drops patchedDependencies. Apply Backlog's own js-yaml 4
-          # compatibility patch if it is missing from the dependency cache.
-          preBuild = (old.preBuild or "") + lib.optionalString (old.version == "2.1.1") ''
-            if grep -q 'yaml.safeLoad' node_modules/gray-matter/lib/engines.js; then
-              patch -d node_modules/gray-matter -p1 < patches/gray-matter@4.0.3.patch
-            fi
-          '';
-
-          doInstallCheck = true;
-          installCheckPhase = ''
-            runHook preInstallCheck
-            mkdir -p "$TMPDIR/board"
-            cd "$TMPDIR/board"
-            "$out/bin/backlog" init Test --defaults --no-git --no-agent-instructions > /dev/null
-            "$out/bin/backlog" task create "Read YAML" --ac "Reload the task"
-            test "$("$out/bin/backlog" task list --ready --count)" = 1
-            runHook postInstallCheck
-          '';
-        }))
+        backlog
         blood-hex
+        blood-sound
         bloodshot
         chimahon-desktop
         llmAgents.codex

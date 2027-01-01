@@ -1,0 +1,128 @@
+#!/usr/bin/env python3
+"""Add proxy credentials to x's encrypted host secrets, preserving existing keys."""
+
+import argparse
+import json
+import os
+import secrets
+import subprocess
+import sys
+import tempfile
+from getpass import getpass
+from pathlib import Path
+
+HOST = Path("systems/x/secrets.yaml")
+LEGACY = HOST.with_name("private-proxy.yaml")
+KEYS = {
+    "proxy-duckdns-token",
+    "proxy-users",
+    "proxy-session",
+    "proxy-storage",
+    "proxy-jwt",
+}
+
+
+def output(*args, stdin=None):
+    return subprocess.run(
+        args, check=True, input=stdin, stdout=subprocess.PIPE, text=True
+    ).stdout
+
+
+def decrypt(path):
+    return json.loads(output("sops", "decrypt", "--output-type", "json", path))
+
+
+def new_credentials():
+    package = output(
+        "nix",
+        "build",
+        "--no-link",
+        "--print-out-paths",
+        "--no-update-lock-file",
+        "../#nixosConfigurations.x.pkgs.libargon2",
+    ).strip()
+    token = getpass("DuckDNS token: ").strip()
+    password = getpass("New Authelia password for dane: ")
+    if not token or not password or password != getpass("Confirm password: "):
+        sys.exit("Provide a DuckDNS token and matching nonempty passwords.")
+    digest = output(
+        f"{package}/bin/argon2",
+        secrets.token_hex(16),
+        "-id",
+        "-t",
+        "3",
+        "-m",
+        "16",
+        "-p",
+        "4",
+        "-e",
+        stdin=password,
+    ).strip()
+    return {
+        "proxy-duckdns-token": token,
+        "proxy-users": f'users:\n  dane:\n    displayname: Dane\n    password: "{digest}"\n',
+        "proxy-session": secrets.token_hex(32),
+        "proxy-storage": secrets.token_hex(32),
+        "proxy-jwt": secrets.token_hex(32),
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--migrate",
+        action="store_true",
+        help="move the existing private-proxy.yaml credentials",
+    )
+    args = parser.parse_args()
+    os.chdir(Path(__file__).resolve().parents[1] / "nix")
+    if args.migrate != LEGACY.exists():
+        sys.exit("Run with --migrate if and only if private-proxy.yaml exists.")
+    if HOST.is_symlink() or LEGACY.is_symlink():
+        sys.exit("Refusing to replace a symlink.")
+    original = HOST.read_bytes()
+    source = LEGACY.read_bytes() if args.migrate else None
+    existing = decrypt(HOST)
+    if KEYS.intersection(existing):
+        sys.exit(
+            f"Proxy secrets already present in {HOST}. Refusing to overwrite them."
+        )
+    proxy = decrypt(LEGACY) if args.migrate else new_credentials()
+    if proxy.keys() != KEYS or not all(
+        isinstance(v, str) and v for v in proxy.values()
+    ):
+        sys.exit("Expected exactly five nonempty proxy credentials.")
+
+    # SOPS updates the encrypted copy using the host's existing recipients.
+    with tempfile.TemporaryDirectory(dir=HOST.parent) as temp:
+        draft = Path(temp) / HOST.name
+        draft.write_bytes(original)
+        for key, value in proxy.items():
+            output(
+                "sops",
+                "set",
+                "--value-stdin",
+                draft,
+                f'["{key}"]',
+                stdin=json.dumps(value),
+            )
+        if decrypt(draft) != existing | proxy:
+            sys.exit("Verification failed. No files changed.")
+        if HOST.read_bytes() != original or (
+            args.migrate and LEGACY.read_bytes() != source
+        ):
+            sys.exit("Secrets changed during migration. No files replaced.")
+        draft.replace(HOST)
+
+    if args.migrate:
+        LEGACY.unlink()
+        if output("git", "ls-files", "--", LEGACY):
+            subprocess.run(["git", "add", "-u", "--", LEGACY], check=True)
+    print(f"Verified all {len(existing) + len(proxy)} secrets in {HOST}.")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, subprocess.CalledProcessError) as error:
+        sys.exit(str(error))
