@@ -33,6 +33,8 @@ in
   imports = [
     inputs.eden.nixosModules.default
     # inputs.hex.nixosModules.hex
+    self.modules.nixos.agent-container
+    ./agent-container.nix
     self.modules.nixos.private-proxy
     ./private-proxy.nix
     self.modules.nixos.pi-roam
@@ -136,7 +138,6 @@ in
     services.flatpak.enable = true;
     networking.firewall.allowedTCPPorts = [
       3773 # t3code
-      6768 # orca
     ];
 
     services.triggerhappy =
