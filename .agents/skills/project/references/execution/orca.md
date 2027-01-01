@@ -28,7 +28,7 @@ guide is unavailable, report that limitation before dispatch.
 ## Update the PM during implementation
 
 The PM supplies the issue ID and the ID of the Run that dispatched the Lead.
-When the plan is ready and whenever a criterion is verified or invalidated,
+When the plan is ready, a criterion changes or [review starts, fails or passes](../issues/backlog.md#reconcile-progress),
 the Lead hands off the **board update only** to the PM. Default status
 messages and progress notes do not wake the PM. Use the original assignment's
 Run ID even when the Lead coordinates a nested Run.
@@ -39,7 +39,7 @@ orca orchestration send --environment local --type handoff \
   --body-file "$update" --json
 ```
 
-Include the assignment ID and plan or criterion index, result, candidate
+Include the assignment ID and plan, review phase or criterion index, result, candidate
 revision and evidence path. Keep implementation with the Lead. Check the
 receipt for the intended recipient and delivery, then continue without
 waiting for a reply. If delivery is uncertain, retain the update, follow

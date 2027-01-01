@@ -21,7 +21,7 @@ Only the PM-assigned Lead may delegate. Stop if the backend is disabled.
    Stop on a stale task, changed specification or missing prerequisite.
    Report the blocker and preserve the workspace.
 4. Keep the task ID, approved task and document revisions, target commit
-   and receipt with the work. Send the task-level implementation plan and
+   and receipt with the work. Send the [task owner's plan](../../team/SKILL.md#implementation) and
    subsequent milestone evidence to the PM for the primary task record via
    the return channel without pausing implementation: send a short update
    when the plan is ready and whenever an acceptance criterion is verified
@@ -35,17 +35,22 @@ Only the PM-assigned Lead may delegate. Stop if the backend is disabled.
 
 Bring in the latest target without rewriting history. Coordinate one
 writer per file. Verify changes against the assigned outcome and existing
-behaviour. Update the established product guide with implemented behaviour.
+behaviour. Update the [product guide](spec.md#product-guide) with implemented behaviour.
 Keep proposed work and other tasks out of the implementation diff.
 If requirements change, pause affected work, send the question through
 the PM and resume only against the reviewed revision.
 
-Use Focused or Full [team review](../../team/SKILL.md#verify-and-review)
-with independent QA on the integrated change.
+When owner checks pass, send the PM the integrated candidate revision and
+evidence for [In Review](issues/backlog.md#reconcile-progress). Run Focused
+or Full [team review](../../team/SKILL.md#verify-and-review) with independent
+QA on that candidate. Send blocking findings, invalidated checks and user
+rework requests to the PM for **In Progress**. Fix with the same owners
+and resubmit the revised candidate. Only the PM records review transitions.
 Check the combined candidate, preserve evidence and distinguish staged
 checks from observed behaviour. After fixes or target changes repeat the
 invalidated checks and retain still-valid results. Report checked criteria,
-remaining gaps, risks, candidate revision and evidence to the PM.
+remaining gaps, risks, candidate revision and evidence to the PM. Explicitly
+report when all required reviews pass for **Awaiting Ship**.
 
 ## Integrate and report
 

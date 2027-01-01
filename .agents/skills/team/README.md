@@ -1,15 +1,35 @@
-# Build, review and ship
+# Break down, build, review and ship
 
 [All project skills](../README.md) · [Skill instructions](SKILL.md)
 
-Give the Lead a task and an observable result. For example,
+## Break down a specification
+
+> $team breakdown backlog/docs/export.md
+
+Supply a proposal in chat, an existing file or a Backlog document ID.
+The Lead identifies the affected components, interfaces and risks, then
+returns testable tasks with dependencies, acceptance checks and opportunities
+to work in parallel. This is read-only. [`$pm spec`](../pm/README.md#specify-a-feature)
+requests the same breakdown automatically.
+
+## Implement a task
+
+Give the Lead a task and an observable result.
 
 > $team Fix CSV exports so the header appears exactly once, even when the
 > results span multiple pages. Add a regression test.
 
-For a read-only review, say what to inspect and which risks matter.
+You can also use `$team implement Add the agreed CSV header test`. The owner
+plans the files, tests, steps and verification. A tracked issue requires a
+PM assignment. Use `$pm run` to dispatch approved work.
 
-> $team Review the CSV export for data loss and incorrect quoting.
+## Review a change
+
+> $team review Check the CSV export diff for data loss and incorrect quoting.
+
+Supply a target or run `$team review` on uncommitted changes. The Lead
+reports findings with locations, impact and evidence, plus any missing checks.
+The review leaves files and issue status unchanged.
 
 ## How the Lead chooses a team
 
@@ -29,7 +49,9 @@ affected checks.
 | --- | --- |
 | `$team` | Check readiness and available roles without starting workers. |
 | `$team status` | Summarize owners, evidence, checks and blockers. |
-| `$team implement <id>` | Accept an existing [PM assignment](../pm/README.md). The PM supplies this command during dispatch. |
+| `$team breakdown <spec>` | Propose tasks and dependencies without creating issues. |
+| `$team implement <task>` | Build a direct request or accept an existing [PM assignment](../pm/README.md). |
+| `$team review [target]` | Assess changes without applying fixes. |
 | `$team ship` or `ship` | Authorize delivery of the reviewed work under the project's shipping policy. |
 | `$team retro [issue-id]` | Save and commit a retrospective for the feature or session. |
 

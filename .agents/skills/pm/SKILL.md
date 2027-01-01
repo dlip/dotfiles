@@ -1,6 +1,6 @@
 ---
 name: pm
-description: "Use $pm for vision, roadmap, design, baseline, milestone retro, status and dispatch of approved issues to separate Leads."
+description: "Use $pm for product vision, roadmap, feature specifications, baselines, milestone retrospectives, status and dispatch of approved work."
 ---
 
 # Project manager
@@ -17,11 +17,15 @@ subcommand or an unknown one, show the commands and stop.
 | `$pm vision update` | [Record agreed changes](../project/references/vision.md#update) to product direction. |
 | `$pm roadmap` | [Review priorities](../project/references/roadmap.md#review) against existing work. Read-only. |
 | `$pm roadmap update` | [Reconcile the file](../project/references/roadmap.md#update) with verified changes and approved decisions. |
-| `$pm design <feature>` | [Design with the team](../project/references/design.md#feature-design) and present the task breakdown before approval. |
-| `$pm baseline` | [Document existing behaviour](../project/references/design.md#baseline) separately from feature approval. |
+| `$pm spec <feature>` | [Write the feature specification](../project/references/spec.md#feature-specification), automatically request [`$team breakdown`](../team/SKILL.md#breakdown) and present both for approval. |
+| `$pm baseline` | [Document existing behaviour](../project/references/spec.md#baseline) separately from feature approval. |
 | `$pm retro [milestone]` | [Review delivery across teams](../project/references/retro.md) and [deliver the report](../project/references/retro.md#deliver-a-pm-report) under project policy. |
 | `$pm status` | [Report progress](#status) against roadmap outcomes. Read-only. |
 | `$pm run` | [Supervise approved issues](#run) with a separate Lead per team. |
+
+The PM owns the product specification and prioritization. A separate Lead
+owns the technical breakdown. The task owner plans implementation after
+assignment. If the feature is missing or ambiguous, clarify it before drafting.
 
 Retro works without a tracker and can review a partial milestone.
 Only `run` starts implementation. Planning works without an issue tracker,
@@ -33,7 +37,9 @@ explicit answers before continuing anything that depends on them.
 
 Use the [roadmap review](../project/references/roadmap.md#review) to group
 verified results, current work, blockers and pending decisions by outcome.
-Include known owners, ready work, dependencies, evidence and pending cleanup.
+Include known owners, review findings, dependencies, evidence and pending
+cleanup. Derive Ready and Blocked from approval, ownership, dependencies,
+unresolved decisions and available evidence. Explain each blocker.
 Flag stale or unverified information and work with no clear mapping.
 Without a roadmap report the available project and issue state directly.
 On any read-only command, never fetch, poll, launch, claim, edit or clean up.
@@ -44,7 +50,7 @@ With no tracker, stop before dispatch.
 
 1. Use one PM in the primary checkout. Reconcile outstanding receipts,
    issues, worktrees, handoffs and partial deliveries. Reserve active, blocked,
-   uncertain and awaiting-ship teams. Never take over a live Lead.
+   in-review, uncertain and awaiting-ship teams. Never take over a live Lead.
 2. Check [execution requirements](../project/references/execution/check.md).
    Stop before claiming if a separate delegating Lead or isolation is
    unavailable. The PM cannot act as Lead. Check the agreed target, baseline,
@@ -66,8 +72,9 @@ With no tracker, stop before dispatch.
    alone writes live progress in the primary board — updating the plan,
    notes and verified acceptance criteria (`--check-ac` / `--uncheck-ac`) as
    Lead progress updates arrive — until handing exclusive ownership to the
-   Lead for closure. Route questions to the user, changed
-   scope to [PM design](../project/references/design.md#feature-design), and replies
+   Lead for closure. Apply the [review and rework transitions](../project/references/issues/backlog.md#reconcile-progress)
+   to the current candidate. Route questions to the user, changed
+   scope to [`$pm spec`](../project/references/spec.md#feature-specification), and replies
    through the original assignment. Relay only explicit user delivery instructions. Never issue
    ship on the user's behalf. Check the result even after a worker exits.
 6. After verified closure, [update the roadmap](../project/references/roadmap.md#update)

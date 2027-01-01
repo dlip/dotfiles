@@ -14,11 +14,42 @@ PM reports the available project and issue state directly.
 | `$pm vision update` | Record agreed changes to product direction. |
 | `$pm roadmap` | Review priorities against existing work. |
 | `$pm roadmap update` | Record verified progress and agreed priority changes. |
-| `$pm design <feature>` | Prepare a [feature proposal](../design/README.md) and task breakdown for approval. |
+| `$pm spec <feature>` | Draft the requirements and request a technical breakdown for approval. |
 | `$pm baseline` | Document the existing product for separate review. |
 
 The vision, roadmap and status reviews are read-only. Planning works with
 or without a tracker. Only `$pm run` starts implementation through the PM.
+
+## Specify a feature
+
+> $pm spec Let users export filtered search results as CSV. Keep the current
+> sort order and include results from every page.
+
+The PM checks existing behaviour, overlapping work and release priorities.
+Expect questions about cases like an empty search. Should the export contain
+just the header, or should the download be unavailable?
+
+The PM automatically asks a separate Lead for [`$team breakdown`](../team/README.md#break-down-a-specification).
+You review two things together before implementation begins.
+
+| Owner | Output | Example |
+| --- | --- | --- |
+| PM | [Product specification](../project/references/spec.md#specification-format) | Export every matching row in the displayed order, even across pages. |
+| Lead | Technical breakdown | Share the filter and sort rules, then add export and test a result spanning two pages. |
+
+The [configured approver](../project/references/project.md#specification-approval)
+approves the whole proposal. The PM records the specification and, when
+configured, creates or updates dependent Backlog tasks. Approval can publish
+these planning files. The task owner writes the implementation plan when
+work starts. Without a tracker, hand the chosen task to `$team implement`.
+
+## Baseline an existing product
+
+`$pm baseline` documents current behaviour. The team traces real user
+journeys and checks the [product guide](../project/references/spec.md#product-guide)
+against the software. A fresh agent reconstructs a representative slice
+using the guide and declared inputs. You review the baseline separately.
+Production code stays unchanged and no feature tasks are created.
 
 ## Run approved work
 
@@ -33,6 +64,14 @@ or without a tracker. Only `$pm run` starts implementation through the PM.
 4. Review each issue at **Awaiting Ship**. Request changes or authorize
    shipping for that issue. Dependents stay blocked until the implementation
    and **Done** record are verified on the target.
+
+**Draft → Approved → In Progress → In Review → Awaiting Ship → Done**
+
+Review findings or requested fixes return the issue to **In Progress**
+with the same owner. The revised candidate goes through review again.
+Ready and Blocked are derived from dependencies, decisions and eligibility.
+The [Backlog procedure](../project/references/issues/backlog.md#reconcile-progress)
+also covers existing boards without a review column.
 
 Use `$pm status` for a local snapshot. Send `$pm run` again to resume an idle
 run or pick up newly eligible work. There is no background watcher.

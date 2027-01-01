@@ -3,9 +3,9 @@
 Only an explicit user request authorizes implementation shipment. Accept
 standalone `ship` case-insensitively in an active team chat. Setup,
 discussion, completion and worker reports trigger neither publication nor
-the retrospective. Explicit plan approval by the [verified approver](../project.md#design-approval) in
-`$pm design` authorizes shipping only the approved planning files
-(design docs, tasks, milestone and agreed roadmap updates) without a
+the retrospective. Explicit plan approval by the [verified approver](../project.md#specification-approval) in
+`$pm spec` authorizes shipping only the approved planning files
+(specifications, tasks, milestone and agreed roadmap updates) without a
 retrospective; it never authorizes implementation edits or code shipment.
 An explicit [PM retrospective](../retro.md#deliver-a-pm-report) authorizes
 only its own report under the selected strategy.

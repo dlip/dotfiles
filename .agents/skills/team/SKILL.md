@@ -1,6 +1,6 @@
 ---
 name: team
-description: "Use $team to lead ordinary project work, implement a PM assignment, review changes, save a feature retro or ship explicitly authorized work."
+description: "Use $team to break down a specification, implement a task, review changes, report status, save a retrospective or ship explicitly authorized work."
 ---
 
 # Lead a team
@@ -9,12 +9,16 @@ Read [project policy](../project/references/project.md) and the current project'
 guidance. A specialist performs only its brief and returns evidence. A
 separately dispatched Lead may delegate within the assigned checkout.
 
-- `$team implement <id>` requires a PM assignment. Follow
-  [delivery](../project/references/delivery.md) first.
+- `$team breakdown <spec>` returns a [technical breakdown](#breakdown) and stops.
+- `$team review [target]` returns [review findings](#review) and stops.
+- `$team implement <task>` starts [implementation](#implementation).
+  For a tracked issue, require the original PM assignment and follow
+  [delivery](../project/references/delivery.md) first. Never claim an issue
+  directly or treat its ID as a freeform request.
 - `$team retro [issue-id]` follows the [retrospective](../project/references/retro.md)
   procedure for a feature or session. Save the report and stop. Skip
   implementation scheduling and shipping.
-- `status` summarizes known ownership, evidence, checks and blockers only.
+- `$team status` summarizes known ownership, evidence, checks and blockers only.
 - No arguments means check [execution](../project/references/execution/check.md)
   and Lead readiness, then stop. Report routing and missing capabilities.
   Start no workers. A setup prompt cannot authorize work or publication.
@@ -26,26 +30,60 @@ separately dispatched Lead may delegate within the assigned checkout.
   Calling only `ship` in an ordinary chat never creates a team assignment.
   Keep the session and scratch evidence through user feedback, delivery
   and any required retro. Do not generate a report at verification time.
-- For other requests use the workflow below. For delegated work, select
+- Keep freeform requests such as `$team Fix the export header` available.
+  Route by intent. Keep questions and review requests read-only. Resolve
+  missing or ambiguous command inputs before starting work.
+- For delegated work, select
   [execution tools](../project/references/execution/check.md), read the selected
   briefs and name the mode, reason and ready owners. Use `complex_effort`
   for novel simulation or shared contract work when configured. Give
   reviewers read-only scope and allow only assigned test outputs.
 
-## Planning review
+## Breakdown
 
-When the PM requests design input, work read-only as a separate Lead.
-Use the [execution route](../project/references/execution/check.md) for review
-in the current checkout. Consult relevant specialists on feasibility,
-shared interfaces, risks and verification. Ask QA what would disprove
-the outcome. Identify who reviewed each concern and flag gaps.
+Accept a supplied specification, current proposal, repository path or Backlog
+document ID. Resolve its revision and scope. If the PM invokes this from
+`$pm spec`, act as a separate Lead and return the result to the PM.
+For a direct request, return it to the user without restarting requirements
+gathering. Reuse an existing breakdown for unchanged inputs.
 
-Return the smallest independently testable deliverables. For each, include
-an observable acceptance check, direct prerequisites, shared writers or
-resources, parallel opportunities and links to work already covering it.
-Start with one representative slice when the approach is uncertain.
-Report disputed scope and trade-offs to the PM. Leave approval, record
-updates and scheduling with the PM. Never claim or implement during review.
+Work read-only in the current checkout. Consult relevant specialists on
+feasibility, architecture, affected components, interface contracts,
+compatibility and risks. Ask QA what would disprove the outcome. Identify
+who reviewed each concern and flag gaps. Mark unreviewed work provisional.
+
+Return the smallest independently testable tasks in dependency order. Give
+each a stable label, scope, affected components, direct prerequisites,
+shared writers or resources, verification method and links to existing work.
+Map every product acceptance criterion to an observable task check. Identify
+parallel tasks, sequencing constraints, unresolved trade-offs and the first
+representative slice when the approach is uncertain. Do not edit records,
+assign workers to implementation, claim issues, create worktrees or ship.
+
+## Review
+
+For a standalone review, resolve the requested revision, diff, task or files
+and the comparison baseline. Default to the current uncommitted changes
+including new files if unambiguous. Ask if the target is unclear. Compare
+the candidate to the request, applicable specification and project checks.
+Use the [verification procedure](#verify-and-review) with read-only reviewers.
+Keep test output isolated. Disclose any unavailable checks or independence.
+
+Report findings in order of impact with file and line references, triggering
+conditions, consequences and reproduction or test evidence. Include the
+candidate, coverage and remaining risks even when no issues are found.
+Do not fix, update the board, authorize delivery or ship. During implementation
+the Lead uses the same review procedure and handles fixes separately.
+
+## Implementation
+
+Use the agreed task and its acceptance checks. For ordinary work, derive
+these from the request. The task owner identifies the files to change,
+tests to add, implementation steps, validation commands and evidence to
+collect. Keep the plan with the assignment. For a small fix a brief plan
+in chat is enough. Apply the modes, scheduling and verification below.
+Update the product guide when documented behaviour changes. Return the
+verified result for feedback and wait for explicit shipping authorization.
 
 ## Choose the mode
 

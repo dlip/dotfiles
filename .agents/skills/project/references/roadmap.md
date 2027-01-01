@@ -40,7 +40,7 @@ the available sources show. Never create a file on a review or status request.
 ## Update
 
 The PM maintains the roadmap on an explicit update request, an approved
-design affecting a milestone, or verified delivery that changes an outcome.
+specification affecting a milestone, or verified delivery that changes an outcome.
 Edit only relevant passages. Re-read before writing, preserve concurrent
 changes, check links and show the diff. Leave an unchanged file alone.
 If absent, keep it optional. Create it only on explicit agreement.
@@ -50,7 +50,7 @@ proposed change and what would move or be displaced, then wait for the
 user's explicit approval before reordering priorities, advancing deferred
 work, changing release scope or settling a human decision. Approving a
 feature only approves roadmap changes included in that review, which ship
-together with the approved design, tasks and milestone when shipping is
+together with the approved specification, tasks and milestone when shipping is
 configured. For standalone roadmap edits, keep edits local for the normal
 shipping procedure. Never include unrelated roadmap edits in an issue-only
 closure.

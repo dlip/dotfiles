@@ -15,7 +15,7 @@ replace a directory or overwrite concurrent edits.
 Start with the user's stated intent and the project's established design.
 Write a short, concrete example of the intended experience. Name the
 principles that guide difficult choices, any agreed boundaries, and how
-someone could tell whether the product delivers. Link to detailed designs.
+someone could tell whether the product delivers. Link to feature specifications.
 Keep open questions distinct from decisions. Leave milestones, priorities,
 live issues and implementation details to their own documents.
 
@@ -32,7 +32,7 @@ without creating a file. Keep review read-only and launch no workers.
 
 On an explicit request to create or revise the vision, apply the user's
 agreed changes only. If the direction is unsettled, show the proposed
-change and its consequences for the roadmap and designs. Wait for explicit
+change and its consequences for the roadmap and specifications. Wait for explicit
 approval before changing the direction. Preserve other edits, check links
 and show the diff. Leave an unchanged file alone.
 

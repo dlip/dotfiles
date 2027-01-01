@@ -187,7 +187,7 @@ def load(start=".", *, require_approver=False):
             )
         }
 
-    files = [SKILLS / name / "SKILL.md" for name in ("design", "pm", "project", "team")]
+    files = [SKILLS / name / "SKILL.md" for name in ("pm", "project", "team")]
     files.extend((SKILLS / "project/references").rglob("*.md"))
     files.extend((SKILLS / "project/scripts").glob("*.py"))
 
@@ -317,7 +317,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--require-approver",
         action="store_true",
-        help="validate design approval policy",
+        help="validate specification approval policy",
     )
     parser.add_argument(
         "--check", action="store_true", help="inspect local PM prerequisites"

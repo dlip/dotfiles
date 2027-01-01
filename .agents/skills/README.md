@@ -6,9 +6,8 @@ Codex syntax. Send each command as a separate message.
 | What you want to do | Skill | Try it |
 | --- | --- | --- |
 | Inspect or configure a repository | [`$project`](project/README.md) | `$project check` |
-| Plan releases, check progress or assign approved issues | [`$pm`](pm/README.md) | `$pm status` |
-| Work out what a feature should do | [`$design`](design/README.md) | `$design Export filtered results as CSV` |
-| Build, review or ship a change | [`$team`](team/README.md) | `$team Fix the missing header in CSV exports` |
+| Specify features, prioritize releases and assign work | [`$pm`](pm/README.md) | `$pm spec Export filtered results as CSV` |
+| Break down, build, review or ship a change | [`$team`](team/README.md) | `$team Fix the missing header in CSV exports` |
 
 ## First time in a repository
 
@@ -22,19 +21,27 @@ Use `$project check` to see which workflows are available.
 you expect. Review the changes and test results, then request fixes or send
 `ship` in the same team chat. This works without an issue tracker.
 
-**For a feature that needs planning**, start with `$design`. The PM and a
-Team Lead review the proposal and break it into testable pieces. You decide
-whether to approve the scope, dependencies and acceptance checks.
+**For a feature that needs planning**, start with [`$pm spec`](pm/README.md#specify-a-feature).
+The PM drafts the requirements and automatically requests a technical
+breakdown from a Team Lead. You review the specification, tasks, dependencies
+and acceptance checks together. Already have a specification? Use
+[`$team breakdown <spec>`](team/README.md#break-down-a-specification) directly.
 
-- **Without a tracker**, give `$team` the agreed work when you're ready.
+- **Without a tracker**, send `$team implement <task>` for the agreed work.
 - **With Backlog.md**, use `$pm status` to check readiness and `$pm run` to
   assign eligible issues. Each Lead verifies their change and waits at
   **Awaiting Ship** for your decision.
 
-**Plan approval and shipping code are separate decisions.** If shipping is
-configured, approving the plan can publish the agreed planning files.
+**For a release**, use `$pm roadmap` to review priorities and `$pm spec` for
+each feature. Run approved work in dependency order, then use `$pm retro`
+to review the milestone. Use `$team retro` for one task.
+
+## Approval and delivery
+
+If shipping is configured, approving the plan can publish the agreed planning files.
 Implementation starts with a team request or PM dispatch. Shipping the
 implementation requires your explicit request.
 
-After delivery, use `$team retro` to review one task or `$pm retro` to look
-for patterns across a milestone.
+Use `$team review` for a read-only assessment at any point. On tracked
+work, [independent review](pm/README.md#run-approved-work) happens automatically
+before the Lead asks you to ship.

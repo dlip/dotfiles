@@ -16,7 +16,8 @@ project. If the target is unclear, resolve ownership before writing.
 - `$project check` validates the configuration, briefs, issue backend,
   local tools and [execution capabilities](references/execution/check.md).
   Report actual limits and missing prerequisites separately for ordinary
-  team work and PM dispatch. Check policy visibility and target drift against
+  team work and PM dispatch. For Backlog projects report how [review](references/issues/backlog.md#setup)
+  is represented on this board. Check policy visibility and target drift against
   existing local refs, marking stale or unknown facts. Never fetch, install,
   claim, probe by launching, change hooks or write records.
 - `$project setup` follows the procedure below. For unknown subcommands
@@ -24,7 +25,7 @@ project. If the target is unclear, resolve ownership before writing.
 
 ## Setup
 
-1. Inspect existing team, design and PM instructions, setup hooks, tracking
+1. Inspect existing team, specification and PM instructions, setup hooks, tracking
    rules, remotes, base, delivery tools, CI, map and real entry points.
    Check for active owners, claims and incomplete deliveries. Preserve their
    inputs and reconcile before retiring any workflow. Protect hand edits.
@@ -50,11 +51,17 @@ project. If the target is unclear, resolve ownership before writing.
    [project.yaml and briefs](references/project.md) for project data.
    Add a real scheduling example, escalation boundaries and project checks
    to guidance. Leave per-assignment write permissions with the Lead.
-4. For Backlog projects follow backend setup, retain the approved baseline
+4. Preserve the established product guide. For a new baseline, propose
+   `docs/product/README.md` as the index of implemented behaviour. Record
+   `design.guide` only once the file exists. Keep proposed features separate.
+   For Backlog projects follow backend setup, retain the approved baseline
    or schedule `$pm baseline` separately. Keep the existing board,
    status order, IDs and history. Configure new boards only on request.
 5. Migrate old rosters, policies and hand-written briefs. Update discovery,
    instructions, tests, links, tracking rules and hook references together.
+   Route feature planning to `$pm spec`, baseline work to `$pm baseline`
+   and standalone technical planning to `$team breakdown`. Preserve the
+   existing `design.*` configuration keys and approved revisions.
    Keep setup markers and skip conditions. Retire only superseded copies
    owned by this workflow after verifying parity. Preserve unrelated skills.
    Keep shared procedures in the project skill.

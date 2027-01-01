@@ -18,7 +18,7 @@ class BacklogWorkflow(unittest.TestCase):
                  "--check-branches", "false", "--include-remote", "false")
         config = self.root / "backlog/config.yml"
         fields = {
-            "statuses": ["Approved", "In Progress", "Awaiting Ship", "Done"],
+            "statuses": ["Approved", "In Progress", "In Review", "Awaiting Ship", "Done"],
             "default_status": "Approved",
             "priorities": ["P0", "P1", "P2", "P3"],
         }
@@ -49,6 +49,7 @@ class BacklogWorkflow(unittest.TestCase):
         self.assertEqual(self.ready(), [])
         self.cli("draft", "promote", "DRAFT-1")
         self.assertEqual(self.ready(), ["TASK-1"])
+        self.assertEqual(self.view("task", "TASK-1")["status"], "Approved")
         self.assertEqual(self.view("task", "TASK-1")["documentation"], ["doc-1"])
         rev = self.view("doc", "doc-1")["revision"]
         self.cli("doc", "edit", "doc-1", "--revision", rev, "--content", "Run")
@@ -82,6 +83,33 @@ class BacklogWorkflow(unittest.TestCase):
         self.assertEqual(self.ready(), ["TASK-1"])
         self.assertEqual(self.view("task", "TASK-1")["revision"], original)
 
+    def test_review_and_rework_keep_the_claim_and_block_dependents(self):
+        self.cli("task", "create", "CSV export", "--ac", "One header")
+        self.cli("task", "create", "Download", "--dep", "TASK-1")
+        self.assertEqual(self.ready(), ["TASK-1"])
+
+        def transition(status, *edits):
+            revision = self.view("task", "TASK-1")["revision"]
+            self.cli("task", "edit", "TASK-1", "--revision", revision,
+                     "--status", status, *edits)
+            task = self.view("task", "TASK-1")
+            self.assertEqual(task["status"], status)
+            self.assertEqual(task["assignees"], ["@lead"])
+            self.assertEqual(self.ready(), ["TASK-2"] if status == "Done" else [])
+            return task
+
+        transition("In Progress", "--assignee", "@lead", "--plan", "Test pagination")
+        transition("In Review", "--check-ac", "1")
+        task = transition("In Progress", "--uncheck-ac", "1", "--notes", "QA found a duplicate")
+        self.assertEqual(task["acceptanceCriteriaCompleted"], 0)
+        transition("In Review", "--check-ac", "1")
+        transition("Awaiting Ship")
+        task = transition("In Progress", "--uncheck-ac", "1", "--notes", "User requested a fix")
+        self.assertEqual(task["acceptanceCriteriaCompleted"], 0)
+        transition("In Review", "--check-ac", "1")
+        transition("Awaiting Ship")
+        transition("Done", "--final-summary", "Verified delivery")
+
     def test_priority_join_and_checkout_isolation(self):
         self.cli("task", "create", "First", "--priority", "P2", "--ac", "Check first")
         self.cli("task", "create", "Second", "--priority", "P0")
@@ -90,6 +118,8 @@ class BacklogWorkflow(unittest.TestCase):
         self.assertEqual(self.ready(), ["TASK-2", "TASK-1"])
         self.cli("task", "edit", "TASK-2", "--status", "Done", "--final-summary", "Verified")
         self.cli("task", "edit", "TASK-1", "--status", "In Progress", "--plan", "Verify")
+        self.cli("task", "edit", "TASK-1", "--status", "In Review")
+        self.assertEqual(self.ready(), [])
         self.cli("task", "edit", "TASK-1", "--status", "Awaiting Ship")
         self.assertEqual(self.ready(), [])
         with self.assertRaises(subprocess.CalledProcessError):

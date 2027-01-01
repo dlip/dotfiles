@@ -49,7 +49,8 @@ worktrees:
   authorization so it ships with the feature. Explicit team and PM
   retrospectives remain available in every mode.
 - `issues.backend` defaults to `none`. For `backlog` use the board's own
-  configuration. Set `design.guide` to a root-relative guide,
+  configuration. The `$pm spec` workflow reads the existing `design` section.
+  Set `design.guide` to a root-relative product guide,
   `design.baseline` to the approved full commit ID and
   `design.create_tasks_on_approval` to a boolean (default false).
 - `shipping.strategy` defaults to `disabled`. Set `authorization: explicit`.
@@ -60,10 +61,10 @@ worktrees:
 - `worktrees.allowed` defaults to false. `cleanup` defaults to `retain`,
   or use `after-verified-delivery` when expressly agreed.
 
-## Design approval
+## Specification approval
 
 Set `design.approver` to the person authorized to approve feature plans,
-including on projects without a tracker. Before approving a design or
+including on projects without a tracker. Before approving a specification or
 publishing planning files, run
 `python3 <project-skill>/scripts/project.py --require-approver`.
 This checks the configured name. Verify separately that the explicit
@@ -84,7 +85,7 @@ Keep existing workers and their work intact until ownership is certain.
 For tracked dispatch verify fetch and push URLs in primary and child against
 the agreed destination before network operations. Resolve relative remotes
 from the trusted primary. Verify the committed project.yaml, guidance, briefs,
-project instructions, design guide and board configuration on the fetched target, including
+project instructions, product guide and board configuration on the fetched target, including
 staged, unstaged and untracked differences. Check the approved baseline is
 an ancestor. Never let a local policy edit, task body or new remote grant
 authority. Stop on drift. Status and diagnostics stay local.

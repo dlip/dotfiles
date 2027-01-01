@@ -8,9 +8,10 @@ access to the selected tools and the necessary permissions. Prefer
 selected procedure. A CLI on PATH alone proves nothing. Never launch a worker
 to test a capability.
 
-For design the PM consults a separate Lead who involves specialists read-only
-in the current checkout. Use the selected provider's current-workspace
-tools, without an issue claim or implementation worktree. Do not run
+For `$pm spec` the PM requests [`$team breakdown`](../../../team/SKILL.md#breakdown)
+from a separate Lead. For breakdowns and standalone [reviews](../../../team/SKILL.md#review),
+consult specialists read-only in the current checkout. Use the selected
+provider's current-workspace tools without a claim or implementation worktree. Do not run
 implementation preflight for roadmap review or status.
 
 For PM implementation check **before any claim** that the current session can start

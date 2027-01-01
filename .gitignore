@@ -6,8 +6,6 @@
 !/.agents/skills/anki-connect/**
 !/.agents/skills/anki-vocab-mnemonics/
 !/.agents/skills/anki-vocab-mnemonics/**
-!/.agents/skills/design/
-!/.agents/skills/design/**
 !/.agents/skills/herdr/
 !/.agents/skills/herdr/**
 !/.agents/skills/humanizer/
