@@ -85,15 +85,11 @@ The old `$dlip:design` entry delegates to PM design and baseline commands.
 save and commit Markdown under `retros/` in the current checkout. Team retros
 are committed on the feature worktree after explicit ship authorization so
 they ship with the feature; PM milestone retros remain manual and push
-automatically in the primary checkout when shipping is configured. Set
-`retros.after_ship` in `.agents/project.yaml` to `manual` (default),
-`substantial` or `all`.
-
-The [home config](.agents/project.yaml) and [team guidance](.agents/team/guidance.md)
-apply to dotfiles. This project uses ordinary teams without a tracker or
-worktrees. Shipping pushes only the current branch. See the
+automatically in the primary checkout when shipping is configured. See the
 [configuration reference](.agents/marketplace/plugins/dlip/references/project.md)
-for other projects. Run `python3 -B -m unittest discover -s "$HOME/.agents/marketplace/plugins/dlip/tests"`
+for the `retros.after_ship` options.
+
+Run `python3 -B -m unittest discover -s "$HOME/.agents/marketplace/plugins/dlip/tests"`
 to exercise the reader and disposable boards with Backlog.md installed.
 Run `node --test "$HOME/.agents/marketplace/plugins/dlip/tests/pi.test.js"`
 to check Pi command routing.
