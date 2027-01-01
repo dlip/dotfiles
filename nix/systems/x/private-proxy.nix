@@ -38,7 +38,7 @@ in
     user = "dane";
     services.backlog = {
       port = 6420;
-      backendOrigin = "http://127.0.0.1:6420";
+      rewriteOrigin = true;
     };
   };
 

@@ -13,6 +13,7 @@
       hosts = map (name: "${name}.${domain}") names;
       authHost = "auth.${domain}";
       authBackend = "127.0.0.1:9091";
+      sessionCookie = "private_proxy_session";
       state = "/var/lib/authelia-proxy";
       secrets = config.sops.secrets;
       authSecret = {
@@ -29,7 +30,7 @@
         let
           host = "${name}.${domain}";
           backend = "127.0.0.1:${toString service.port}";
-          rewriteOrigin = service.backendOrigin != null;
+          inherit (service) rewriteOrigin;
         in
         lib.nameValuePair host (vhost ''
           route {
@@ -44,17 +45,21 @@
             ''}
             request_header -Remote-*
             request_header -X-Forwarded-User
+            request_header -X-Forwarded-Email
+            request_header -X-Forwarded-Groups
             request_header -X-Auth-Request-*
             forward_auth ${authBackend} {
               uri /api/authz/forward-auth
             }
             ${lib.optionalString rewriteOrigin ''
               @browser header Origin https://${host}
-              request_header @browser Origin ${service.backendOrigin}
+              request_header @browser Origin http://${backend}
             ''}
             reverse_proxy ${backend} {
               ${lib.optionalString rewriteOrigin "header_up Host ${backend}"}
-              header_up Cookie "private_proxy_session=[^;]*" "private_proxy_session="
+              # Remove the session pair, then any separator left at the start.
+              header_up Cookie "(^|;)[[:blank:]]*${sessionCookie}=[^;]*" ""
+              header_up Cookie "^;[[:blank:]]*" ""
             }
           }
         '');
@@ -70,11 +75,7 @@
             lib.types.submodule {
               options = {
                 port = lib.mkOption { type = lib.types.port; };
-                backendOrigin = lib.mkOption {
-                  type = lib.types.nullOr lib.types.str;
-                  default = null;
-                  description = "Translate a validated same-origin browser request to the loopback HTTP origin.";
-                };
+                rewriteOrigin = lib.mkEnableOption "rewriting the Host and validated Origin headers to the loopback backend";
               };
             }
           );
@@ -90,12 +91,6 @@
                 name: name != "auth" && builtins.match "[a-z0-9]([a-z0-9-]*[a-z0-9])?" name != null
               ) names;
             message = "Private proxy services must use DNS labels. The auth label is reserved.";
-          }
-          {
-            assertion = lib.all (
-              s: s.backendOrigin == null || s.backendOrigin == "http://127.0.0.1:${toString s.port}"
-            ) (lib.attrValues cfg.services);
-            message = "backendOrigin must match the service's loopback URL.";
           }
         ];
 
@@ -172,7 +167,7 @@
               ban_time = "10m";
             };
             session = {
-              name = "private_proxy_session";
+              name = sessionCookie;
               same_site = "lax";
               cookies = [
                 {
