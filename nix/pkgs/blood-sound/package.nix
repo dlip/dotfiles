@@ -2,18 +2,12 @@
   lib,
   stdenv,
   src,
-  compilerSrc,
-  blood,
+  compiler,
   lld,
   coreutils,
   writeShellApplication,
 }:
 let
-  # Blood Hex still uses the system compiler. This workspace pins its own.
-  compiler = blood.overrideAttrs {
-    version = "0.0.29";
-    src = compilerSrc;
-  };
   launcher = writeShellApplication {
     name = "sounds";
     runtimeInputs = [
@@ -40,7 +34,7 @@ let
 in
 stdenv.mkDerivation {
   pname = "blood-sound";
-  version = "0.1.1";
+  version = "0.2.0";
   inherit src;
   nativeBuildInputs = [
     compiler
@@ -69,7 +63,7 @@ stdenv.mkDerivation {
     runHook preInstall
     root="$out/share/blood-sound"
     mkdir -p "$out/bin" "$root/target"
-    cp -R workspace.blood blood-lint.json cli examples labs live pkg studio tools LICENSE THIRD-PARTY-NOTICES.md "$root/"
+    cp -R workspace.blood blood-lint.json cli examples labs live pkg plugins studio tools LICENSE THIRD-PARTY-NOTICES.md "$root/"
     cp target/{sounds-studio,lab,lab.opt3} "$root/target/"
     install -Dm755 target/sounds-ctl "$out/libexec/sounds-ctl"
     substitute ${launcher}/bin/sounds "$out/bin/sounds" \

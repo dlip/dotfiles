@@ -24,6 +24,7 @@
         switch-library-manager = pkgs.switch-library-manager;
       } // lib.optionalAttrs (system == "x86_64-linux") {
         blood-sound = pkgs.blood-sound;
+        blood-sound-plugins = pkgs.blood-sound-plugins;
         bloodshot = pkgs.bloodshot;
         chimahon-desktop = pkgs.chimahon-desktop;
       };
@@ -43,6 +44,7 @@
           ];
         };
         overlays = [
+          inputs.blood-nix.overlays.default
           inputs.eden.overlays.default
           inputs.storyteller.overlays.default
           inputs.nix-on-droid.overlays.default
@@ -103,15 +105,17 @@
               llmAgents = inputs.llm-agents.packages.${system};
               mokuro-reader = inputs.mokuro-reader.packages.${final.stdenv.hostPlatform.system}.default;
               luciole = inputs.luciole.packages.${final.stdenv.hostPlatform.system}.default;
-              blood = final.callPackage ../pkgs/blood/package.nix { };
               blood-hex = final.callPackage ../pkgs/blood-hex/package.nix {
                 src = inputs.blood-hex-src;
-                bloodSrc = inputs.blood;
+                blood = final.bloodReleases."0.0.30";
                 transcribeSrc = inputs.blood-hex-transcribe;
               };
               blood-sound = final.callPackage ../pkgs/blood-sound/package.nix {
                 src = inputs.blood-sound;
-                compilerSrc = inputs.blood-sound-compiler;
+                compiler = final.bloodReleases."0.0.29";
+              };
+              blood-sound-plugins = final.callPackage ../pkgs/blood-sound/plugins.nix {
+                src = inputs.blood-sound-plugins;
               };
               bloodshot = final.callPackage ../pkgs/bloodshot/package.nix { };
               chimahon-desktop = final.callPackage ../pkgs/chimahon-desktop/package.nix {

@@ -3,7 +3,6 @@
   stdenv,
   src,
   blood,
-  bloodSrc,
   transcribeSrc,
   fetchurl,
   bash,
@@ -69,7 +68,7 @@ let
     '';
     installPhase = ''
       runHook preInstall
-      cp -r libs/hex_host/vendor/transcribe "$out"
+      cp -r libs/hex/host/vendor/transcribe "$out"
       runHook postInstall
     '';
     # The Hex build verifies the original archive against the generated stamp.
@@ -78,7 +77,7 @@ let
 in
 stdenv.mkDerivation {
   pname = "blood-hex";
-  version = "4.0.0-beta.6-unstable-${src.shortRev}";
+  version = "4.0.0-beta.43-unstable-${src.shortRev}";
   inherit src;
 
   nativeBuildInputs = [
@@ -125,12 +124,12 @@ stdenv.mkDerivation {
     mkdir -p "$HOME" "$BLOOD_CACHE_DIR" .toolchain
     unzip -q ${wgpu} -d .toolchain/wgpu-native-${wgpuVersion}
 
-    export BLOOD_HEX_COMPILER="${blood}/lib/blood/blood"
-    export BLOOD_HEX_BLOOD="$BLOOD_HEX_COMPILER"
-    export BLOOD_PKG_SRC="${bloodSrc}/pkg"
-    export BLOOD_PKG_REF="${bloodSrc.rev}"
-    mkdir -p libs/hex_host/vendor
-    cp -r ${transcribe} libs/hex_host/vendor/transcribe
+    export BLOOD_HEX_COMPILER="${blood}/libexec/blood/blood"
+    export BLOOD_HEX_BLOOD="${lib.getExe blood}"
+    export BLOOD_PKG_SRC="${blood.source}/pkg"
+    export BLOOD_PKG_REF="${blood.commit}"
+    mkdir -p libs/hex/host/vendor
+    cp -r ${transcribe} libs/hex/host/vendor/transcribe
     bash scripts/bootstrap.sh
     bash scripts/build.sh --release --fast
     runHook postBuild

@@ -1,30 +1,13 @@
 {
   "nodes": {
-    "blood": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1798335802,
-        "narHash": "sha256-2u4qny62ikTgKrgdQzO0ZXVj7nXwHL4GJCtEB6c1bFE=",
-        "owner": "anomalyco",
-        "repo": "blood",
-        "rev": "427981f4d5a53da52eaa1f70b75170bd23c2de46",
-        "type": "github"
-      },
-      "original": {
-        "owner": "anomalyco",
-        "repo": "blood",
-        "rev": "427981f4d5a53da52eaa1f70b75170bd23c2de46",
-        "type": "github"
-      }
-    },
     "blood-hex-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1798592662,
-        "narHash": "sha256-1I/1PCL5AfvxhmXcr7kdA9Rw0wD8ZOzw61Qs1D7TqxI=",
+        "lastModified": 1798801120,
+        "narHash": "sha256-iXJSZiPkcHL/7iys6BtHT3llksmol99SVUNknj1ERrE=",
         "owner": "anomalyco",
         "repo": "hex",
-        "rev": "a77bfd14938157b4c10dfdabdf02610e8fcbbd21",
+        "rev": "42d793dfe8b4504ccc82b85d4bc619aeb36cb83a",
         "type": "github"
       },
       "original": {
@@ -51,33 +34,53 @@
         "type": "github"
       }
     },
+    "blood-nix": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798774459,
+        "narHash": "sha256-/a60eHfu/ldh/bxpkOPs7jRMz795FfBKU24hJVZp5nI=",
+        "owner": "grisetio",
+        "repo": "blood-nix",
+        "rev": "099288efcd8903807f3d17ecc854bed8f050d4e5",
+        "type": "github"
+      },
+      "original": {
+        "owner": "grisetio",
+        "repo": "blood-nix",
+        "type": "github"
+      }
+    },
     "blood-sound": {
       "flake": false,
       "locked": {
-        "lastModified": 1798773984,
-        "narHash": "sha256-IhL2wP5uvehvJFHgPQwCx8VkPpzC6pXWdgerFj4W7S4=",
+        "lastModified": 1798796618,
+        "narHash": "sha256-ZMMQUmLQR9daZscydj0VTsYGMihiLHnnM4XHvzfeKGA=",
         "owner": "anomalyco",
         "repo": "blood-sound",
-        "rev": "2993f167034e32c7a5d48a8c47873e92d911e1bf",
+        "rev": "930dbf1542c5fe4393a8729065f6dc88f4e59bcc",
         "type": "github"
       },
       "original": {
         "owner": "anomalyco",
-        "ref": "v0.1.1",
+        "ref": "v0.2.0",
         "repo": "blood-sound",
         "type": "github"
       }
     },
-    "blood-sound-compiler": {
+    "blood-sound-plugins": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-tIEF3cLOFiKcjRVDrNQACNOhj+qr1LFrMzwPsE/Nlwk=",
+        "narHash": "sha256-htYyoVnbjpsStMzcJeEq0P89RJcraj8s/I3AkqB/ecM=",
         "type": "file",
-        "url": "https://github.com/anomalyco/blood/releases/download/v0.0.29/blood-0.0.29-linux-x86_64.tar.gz"
+        "url": "https://github.com/anomalyco/blood-sound/releases/download/v0.2.0/blood-sound-plugins-linux-x86_64.zip"
       },
       "original": {
         "type": "file",
-        "url": "https://github.com/anomalyco/blood/releases/download/v0.0.29/blood-0.0.29-linux-x86_64.tar.gz"
+        "url": "https://github.com/anomalyco/blood-sound/releases/download/v0.2.0/blood-sound-plugins-linux-x86_64.zip"
       }
     },
     "bun2nix": {
@@ -1221,11 +1224,11 @@
     },
     "root": {
       "inputs": {
-        "blood": "blood",
         "blood-hex-src": "blood-hex-src",
         "blood-hex-transcribe": "blood-hex-transcribe",
+        "blood-nix": "blood-nix",
         "blood-sound": "blood-sound",
-        "blood-sound-compiler": "blood-sound-compiler",
+        "blood-sound-plugins": "blood-sound-plugins",
         "chimahon-desktop": "chimahon-desktop",
         "disko": "disko",
         "ebook2audiobook": "ebook2audiobook",

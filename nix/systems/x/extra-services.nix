@@ -109,6 +109,7 @@ in
         backlog
         blood-hex
         blood-sound
+        blood-sound-plugins
         bloodshot
         chimahon-desktop
         llmAgents.codex

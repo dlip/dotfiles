@@ -60,20 +60,20 @@
       url = "github:anomalyco/hex/blood";
       flake = false;
     };
-    blood = {
-      url = "github:anomalyco/blood/427981f4d5a53da52eaa1f70b75170bd23c2de46";
-      flake = false;
+    blood-nix = {
+      url = "github:grisetio/blood-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
     blood-hex-transcribe = {
       url = "github:anomalyco/transcribe.cpp/7e3eca579c05792b37a693c322866ef3a4f097a3";
       flake = false;
     };
     blood-sound = {
-      url = "github:anomalyco/blood-sound/v0.1.1";
+      url = "github:anomalyco/blood-sound/v0.2.0";
       flake = false;
     };
-    blood-sound-compiler = {
-      url = "file+https://github.com/anomalyco/blood/releases/download/v0.0.29/blood-0.0.29-linux-x86_64.tar.gz";
+    blood-sound-plugins = {
+      url = "file+https://github.com/anomalyco/blood-sound/releases/download/v0.2.0/blood-sound-plugins-linux-x86_64.zip";
       flake = false;
     };
     hex = {
