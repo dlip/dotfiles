@@ -12,6 +12,8 @@
 !/.agents/skills/humanizer/**
 !/.agents/skills/i-have-adhd/
 !/.agents/skills/i-have-adhd/**
+!/.agents/skills/orca-cli/
+!/.agents/skills/orca-cli/**
 !/.agents/skills/pm/
 !/.agents/skills/pm/**
 !/.agents/skills/project/
