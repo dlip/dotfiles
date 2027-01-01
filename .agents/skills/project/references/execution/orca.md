@@ -20,15 +20,32 @@ guide is unavailable, report that limitation before dispatch.
   Follow each receipt's `next`. End the turn for a wake-up when directed.
   Never poll. Resume the same owner with `orchestration send` for a related
   fix within the same scope. Use fresh workers for independent reviews.
-  Because Orca `progress` notes do not wake the coordinator, a Lead sends a
-  brief `orchestration send` progress update to the PM (without stopping its
-  own work) when its implementation plan is ready and whenever an acceptance
-  criterion is verified with evidence or invalidated, so the PM wakes and
-  updates the primary board checklists live.
 - On failure or uncertain status use
   `orca skills get orchestration --reference recovery-and-cleanup`.
   Preserve partial work and verify ownership and termination before a
   retry or reassignment. Never infer exit from silence or elapsed time.
+
+## Update the PM during implementation
+
+The PM supplies the issue ID and the ID of the Run that dispatched the Lead.
+When the plan is ready and whenever a criterion is verified or invalidated,
+the Lead hands off the **board update only** to the PM. Default status
+messages and progress notes do not wake the PM. Use the original assignment's
+Run ID even when the Lead coordinates a nested Run.
+
+```sh
+orca orchestration send --environment local --type handoff \
+  --to "run:$pm_run_id" --subject "Update $id on the primary board" \
+  --body-file "$update" --json
+```
+
+Include the assignment ID and plan or criterion index, result, candidate
+revision and evidence path. Keep implementation with the Lead. Check the
+receipt for the intended recipient and delivery, then continue without
+waiting for a reply. If delivery is uncertain, retain the update, follow
+the receipt's recovery instructions and flag it for reconciliation. Never
+poll or use `worker_done` for progress. The PM checks the active owner and
+revision before [updating the board](../issues/backlog.md#reconcile-progress).
 
 ## Start a Lead
 

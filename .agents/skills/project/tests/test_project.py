@@ -146,6 +146,22 @@ class ProjectTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unsafe"):
             project.load(self.root)
 
+    def test_plan_approval_requires_an_approver_even_without_task_creation(self):
+        self.tracked_project()
+        reader = [sys.executable, "-B", project.__file__, "--require-approver"]
+        result = subprocess.run(
+            reader, check=False, cwd=self.root, capture_output=True, text=True
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("design.approver", result.stderr)
+        policy = self.path.read_text()
+        self.path.write_text(policy + '  approver: "  "\n')
+        with self.assertRaisesRegex(ValueError, "design.approver"):
+            project.load(self.root)
+        self.path.write_text(policy + "  approver: Taylor\n")
+        data = json.loads(subprocess.check_output(reader, cwd=self.root))
+        self.assertEqual(data["config"]["design"]["approver"], "Taylor")
+
     def test_orca_requires_guide_and_matching_workspace(self):
         def current(path):
             return json.dumps({"result": {"worktree": {"path": str(path)}}})
@@ -249,3 +265,34 @@ design:
         self.assertIsNotNone(project.target_problem(data))
         self.git("remote", "set-url", "--push", "upstream", "https://example.org/other")
         self.assertIn("destination", project.target_problem(data))
+
+    def test_design_guide_in_both_worktree_and_index_must_match_target(self):
+        self.tracked_project()
+        guide = self.root / "docs/guide.md"
+        guide.parent.mkdir()
+        guide.write_text("Reviewed")
+        self.path.write_text(self.path.read_text() + "  guide: docs/guide.md\n")
+        self.git("add", "docs", ".agents")
+        self.git(
+            "-c",
+            "user.name=Test",
+            "-c",
+            "user.email=test@example.org",
+            "-c",
+            "commit.gpgsign=false",
+            "commit",
+            "-qm",
+            "Guide",
+        )
+        self.git("update-ref", "refs/remotes/upstream/main", "HEAD")
+        self.assertIsNone(project.target_problem(project.load(self.root)))
+        guide.write_text("Draft")
+        self.assertIsNotNone(project.target_problem(project.load(self.root)))
+        self.git("add", "docs")
+        guide.write_text("Reviewed")
+        self.assertIsNotNone(project.target_problem(project.load(self.root)))
+
+    def test_untracked_brief_blocks_dispatch(self):
+        data = self.tracked_project()
+        self.brief.with_name("other.md").write_text("# Other")
+        self.assertIsNotNone(project.target_problem(data))

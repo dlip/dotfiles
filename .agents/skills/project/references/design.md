@@ -26,9 +26,12 @@
    scope, preserved behaviour, feasibility, compatibility, uncertainties,
    milestone and priority changes, direct dependencies and acceptance checks.
    Explain what to reuse, revise or defer. Resolve review findings and repeat
-   affected planning if the scope changes. Ask the configured approver to
+   affected planning if the scope changes. Before requesting approval, run
+   the [approver check](project.md#design-approval). Identify the approver and
+   tell them which files approval would publish and where. Ask them to
    approve the complete proposal. Wait for an explicit answer.
-5. On approval, record the reviewed scope and any agreed [roadmap changes](roadmap.md#update).
+5. Recheck the approver and policy against the reviewed proposal before
+   acting on approval. Record the reviewed scope and any agreed [roadmap changes](roadmap.md#update).
    If `design.create_tasks_on_approval` is enabled, follow the
    [Backlog approval procedure](issues/backlog.md#backlog-after-design-approval)
    in the same turn. Otherwise create issues only if explicitly requested

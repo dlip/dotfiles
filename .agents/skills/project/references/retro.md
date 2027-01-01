@@ -2,8 +2,8 @@
 
 Save and commit Markdown reports in `retros/` in the current Git checkout.
 Team retros are committed on the feature's worktree and branch so they ship
-with the feature; PM milestone retros are committed and pushed in the primary
-checkout when shipping is configured. Explicit
+with the feature. PM milestone retros use the primary checkout and follow
+the [configured delivery strategy](#deliver-a-pm-report). Explicit
 team and milestone commands work with any policy, with or without a tracker.
 Only a task already led through `$team` qualifies for automatic review.
 This is a Lead workflow step, never a Git hook or background watcher.
@@ -125,11 +125,12 @@ A useful report may have no recommendations.
 
 ## Save and verify
 
-For automatic reports keep the post-ship arguments above. For explicit
+For automatic reports keep the `--after-ship` arguments above. For explicit
 retros use the commands below. Run the [report helper](../scripts/retro.py) from the project. Set
 `project_skill` to the parent of this reference’s directory. Only the assigned Lead
 or PM writes the report. Check the path first and read any existing report.
 Use `team` or `pm` as the kind and the chosen ID or slug as the key.
+For PM reports, [prepare the destination](#deliver-a-pm-report) before saving.
 
 ```sh
 python3 -B "$project_skill/scripts/retro.py" team KOF-002
@@ -146,8 +147,30 @@ before writing. Preserve the draft and report the blocker if saving fails.
 An unchanged retry needs no edit. For new evidence append only a section
 headed `## Follow-up YYYY-MM-DD` with `--follow-up "$delta"` instead of
 `--save`. Retain earlier findings and human notes. Reopen the file, check links and Git visibility, then return its path, the
-most important lesson and any limits. The helper commits only the report file
-on the current worktree and branch (team retros ship with the feature; PM
-retros push automatically when shipping is configured).
+most important lesson and any limits. The helper commits only the report file.
 The retro grants no authority to implement recommendations, edit policy,
 install tools, change tickets or schedule follow-ups.
+
+## Deliver a PM report
+
+An explicit `$pm retro` request covers only the named report. Check the
+[shipping policy](shipping/ship.md), destination, branch and outgoing history
+before saving. Preserve unrelated work. Use the primary checkout and the same
+report key on retries. Never start another retro for a report commit.
+
+| Strategy | Before saving | How to finish |
+| --- | --- | --- |
+| `disabled` | Check the report path. | Keep the commit local. |
+| `branch` | Verify the current branch exists on the trusted remote and policy allows a push. | The helper pushes and verifies that branch. |
+| `direct-merge` | Use the configured base in the primary checkout. | The helper pushes a verified fast-forward under the integration lock. |
+| `pull-request` | Prepare or reuse a dedicated source branch from the verified base. Never commit the report on the base. | On `Pending pull-request`, follow the [PR procedure](shipping/ship.md#strategies) to push the report branch and open or reuse its PR. Leave it open. |
+| `custom` | Check the procedure in project guidance, including any prerequisites. | On `Pending custom`, follow that procedure through its agreed stopping point, including when there is no Git remote. |
+
+For any publication, verify every outgoing commit against the fetched target.
+Allow only changes to this exact report. Stop on unrelated history, merges,
+an unknown destination or changed policy. The helper takes the integration
+lock itself. Do not hold it around the helper call. If a later delivery
+step needs it, reacquire it and recheck the inputs.
+
+Report the verified branch, PR or custom result. A pending handoff or failed
+push is incomplete. Reconcile the remote before retrying the missing step.

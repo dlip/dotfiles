@@ -15,7 +15,7 @@ class RetroTest(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name).resolve() / "project"
         self.root.mkdir()
-        self.git("init", "-q")
+        self.git("init", "-q", "-b", "main")
         self.git("config", "user.name", "Test")
         self.git("config", "user.email", "test@example.org")
         self.git("config", "commit.gpgsign", "false")
@@ -52,7 +52,9 @@ class RetroTest(unittest.TestCase):
             self.git("show", "--name-only", "--format=", "HEAD").strip(),
             "retros/team-KOF-002.md",
         )
-        self.assertEqual(self.git("diff", "--cached", "--name-only").strip(), "other.txt")
+        self.assertEqual(
+            self.git("diff", "--cached", "--name-only").strip(), "other.txt"
+        )
         self.retro(*args, "--save", self.draft)
         self.assertEqual(self.report.stat().st_mtime_ns, original)
         self.assertEqual(self.git("rev-parse", "HEAD").strip(), first_commit)
@@ -63,7 +65,9 @@ class RetroTest(unittest.TestCase):
             self.git("show", "--name-only", "--format=", "HEAD").strip(),
             "retros/pm-KOF-002.md",
         )
-        self.assertEqual(self.git("diff", "--cached", "--name-only").strip(), "other.txt")
+        self.assertEqual(
+            self.git("diff", "--cached", "--name-only").strip(), "other.txt"
+        )
 
     def test_follow_up_keeps_manual_notes_and_deduplicates(self):
         args = ("team", "KOF-002")
@@ -101,7 +105,7 @@ class RetroTest(unittest.TestCase):
         self.retro("team", "KOF-002", "--follow-up", self.draft, fail=True)
         self.assertEqual(self.draft.read_text(), "# Task\n\nA finding.\n")
 
-    def shipped_task(self, mode):
+    def shipped_task(self, mode, strategy="direct-merge"):
         self.origin = self.root.parent / "origin.git"
         if not self.origin.exists():
             subprocess.check_call(
@@ -112,7 +116,7 @@ class RetroTest(unittest.TestCase):
             self.git("remote", "add", "origin", str(self.origin))
         (self.root / ".agents/project.yaml").write_text(
             f"version: 1\nname: Example\nretros: {{after_ship: {mode}}}\n"
-            f"shipping: {{strategy: direct-merge, remote: origin, base: main, "
+            f"shipping: {{strategy: {strategy}, remote: origin, base: main, "
             f"trusted_url: {self.origin}}}\n"
         )
         return self.publish(".agents")
@@ -183,7 +187,13 @@ class RetroTest(unittest.TestCase):
         other_tip = self.publish("other.txt", push=False)
         self.git("switch", "-q", "main")
         self.retro(
-            "team", "small-fix", "--after-ship", other_tip, "--save", self.draft, fail=True
+            "team",
+            "small-fix",
+            "--after-ship",
+            other_tip,
+            "--save",
+            self.draft,
+            fail=True,
         )
         self.assertFalse((self.report.parent / "team-small-fix.md").exists())
 
@@ -223,7 +233,13 @@ class RetroTest(unittest.TestCase):
             ["git", "rev-parse", "HEAD"], cwd=child, text=True
         ).strip()
         out = self.retro(
-            "team", "KOF-005", "--after-ship", feature_tip, "--save", self.draft, cwd=child
+            "team",
+            "KOF-005",
+            "--after-ship",
+            feature_tip,
+            "--save",
+            self.draft,
+            cwd=child,
         )
         child_report = child / "retros/team-KOF-005.md"
         self.assertEqual(out, str(child_report))
@@ -257,7 +273,7 @@ class RetroTest(unittest.TestCase):
         )
 
     def test_pm_retro_pushes_and_refuses_unrelated_unpushed_commits(self):
-        tip = self.shipped_task("all")
+        self.shipped_task("all")
         self.retro("pm", "m-0", "--save", self.draft)
         pm_tip = self.git("rev-parse", "HEAD").strip()
         self.assertEqual(self.remote_tip("main"), pm_tip)
@@ -279,3 +295,101 @@ class RetroTest(unittest.TestCase):
         self.git("remote", "set-url", "origin", str(self.origin))
         self.retro(*args)
         self.assertEqual(self.remote_tip("main"), self.git("rev-parse", "HEAD").strip())
+
+    def test_pm_retro_cannot_publish_a_new_branch_or_use_a_stale_tracking_ref(self):
+        tip = self.shipped_task("manual", "branch")
+        self.git("switch", "-qc", "draft")
+        self.retro("pm", "new-branch", "--save", self.draft, fail=True)
+        self.assertEqual(self.git("ls-remote", "origin", "refs/heads/draft"), "")
+        self.git("switch", "-q", "main")
+        self.git("--git-dir", str(self.origin), "update-ref", "-d", "refs/heads/main")
+        self.assertEqual(self.git("rev-parse", "origin/main").strip(), tip)
+        self.retro("pm", "deleted-branch", "--save", self.draft, fail=True)
+        self.assertEqual(self.git("ls-remote", "origin", "refs/heads/main"), "")
+
+    def test_pm_retro_rejects_reverted_changes_in_outgoing_history(self):
+        tip = self.shipped_task("manual")
+        (self.root / "feature").write_text("private draft")
+        self.publish("feature", push=False)
+        self.git("revert", "--no-edit", "HEAD")
+        self.retro("pm", "release", "--save", self.draft, fail=True)
+        self.assertEqual(self.remote_tip(), tip)
+
+    def test_pm_retro_local_policy_change_cannot_enable_direct_push(self):
+        tip = self.shipped_task("manual", "pull-request")
+        config = self.root / ".agents/project.yaml"
+        config.write_text(config.read_text().replace("pull-request", "direct-merge"))
+        self.retro("pm", "release", "--save", self.draft, fail=True)
+        self.assertEqual(self.remote_tip(), tip)
+        self.assertEqual(self.git("rev-parse", "HEAD").strip(), tip)
+
+    def test_pm_retro_direct_merge_refuses_another_branch(self):
+        tip = self.shipped_task("manual")
+        self.git("switch", "-qc", "feature")
+        self.git("push", "-q", "origin", "feature")
+        self.retro("pm", "release", "--save", self.draft, fail=True)
+        self.assertEqual(self.remote_tip(), tip)
+        self.assertEqual(self.remote_tip("feature"), tip)
+
+    def test_pm_retro_failed_push_can_retry_the_same_commit(self):
+        tip = self.shipped_task("manual")
+        hook = self.origin / "hooks/pre-receive"
+        hook.write_text("#!/bin/sh\nexit 1\n")
+        hook.chmod(0o755)
+        args = ("pm", "release", "--save", self.draft)
+        self.retro(*args, fail=True)
+        report = self.git("rev-parse", "HEAD").strip()
+        self.assertNotEqual(report, tip)
+        self.assertEqual(self.remote_tip(), tip)
+        hook.unlink()
+        self.retro(*args)
+        self.assertEqual(self.remote_tip(), report)
+
+    def test_pm_retro_cannot_push_another_report(self):
+        tip = self.shipped_task("manual")
+        self.retro("team", "other", "--save", self.draft)
+        self.retro("pm", "release", "--save", self.draft, fail=True)
+        self.assertEqual(self.remote_tip(), tip)
+
+    def test_pm_retro_branch_push_and_retry(self):
+        self.shipped_task("manual", "branch")
+        args = ("pm", "release", "--save", self.draft)
+        self.retro(*args)
+        tip = self.git("rev-parse", "HEAD").strip()
+        self.assertEqual(self.remote_tip(), tip)
+        self.retro(*args)
+        self.assertEqual(self.git("rev-parse", "HEAD").strip(), tip)
+
+    def test_pm_retro_pr_requires_source_branch_and_hands_off_for_review(self):
+        tip = self.shipped_task("manual", "pull-request")
+        args = ("pm", "release", "--save", self.draft)
+        self.retro(*args, fail=True)
+        self.assertEqual(self.git("rev-parse", "HEAD").strip(), tip)
+        self.git("switch", "-qc", "reports/release")
+        self.assertIn("Pending pull-request", self.retro(*args))
+        self.assertEqual(self.remote_tip(), tip)
+        self.assertEqual(
+            self.git("ls-remote", "origin", "refs/heads/reports/release"), ""
+        )
+        self.assertEqual(
+            self.git("show", "HEAD:retros/pm-release.md"), self.draft.read_text()
+        )
+
+    def test_pm_retro_custom_leaves_publication_to_guidance(self):
+        guidance = self.root / ".agents/team/guidance.md"
+        guidance.parent.mkdir()
+        guidance.write_text("Open a review in the internal system.")
+        tip = self.shipped_task("manual", "custom")
+        out = self.retro("pm", "release", "--save", self.draft)
+        self.assertIn("Pending custom", out)
+        self.assertEqual(self.remote_tip(), tip)
+        self.assertNotEqual(self.git("rev-parse", "HEAD").strip(), tip)
+
+    def test_pm_retro_custom_without_a_remote_still_requires_handoff(self):
+        guidance = self.root / ".agents/team/guidance.md"
+        guidance.parent.mkdir()
+        guidance.write_text("Archive the report locally.")
+        config = self.root / ".agents/project.yaml"
+        config.write_text(config.read_text() + "shipping: {strategy: custom}\n")
+        out = self.retro("pm", "release", "--save", self.draft)
+        self.assertIn("Pending custom", out)

@@ -19,7 +19,7 @@ subcommand or an unknown one, show the commands and stop.
 | `$pm roadmap update` | [Reconcile the file](../project/references/roadmap.md#update) with verified changes and approved decisions. |
 | `$pm design <feature>` | [Design with the team](../project/references/design.md#feature-design) and present the task breakdown before approval. |
 | `$pm baseline` | [Document existing behaviour](../project/references/design.md#baseline) separately from feature approval. |
-| `$pm retro [milestone]` | [Review delivery across teams](../project/references/retro.md) and save the findings in the primary checkout. |
+| `$pm retro [milestone]` | [Review delivery across teams](../project/references/retro.md) and [deliver the report](../project/references/retro.md#deliver-a-pm-report) under project policy. |
 | `$pm status` | [Report progress](#status) against roadmap outcomes. Read-only. |
 | `$pm run` | [Supervise approved issues](#run) with a separate Lead per team. |
 
@@ -59,6 +59,7 @@ With no tracker, stop before dispatch.
 4. Claim one issue per Lead using the backend procedure. Pass
    `$team implement <id>`, the [team skill](../team/SKILL.md), the approved inputs and claim, limits,
    target, review requirements and [delivery rules](../project/references/delivery.md).
+   For Orca, include the PM's Run ID for [board updates](../project/references/execution/orca.md#update-the-pm-during-implementation).
    Verify the receipt and actual initial child HEAD before edits. Keep the
    claim on uncertain launch. Release only a confirmed non-start.
 5. On wake or explicit request reconcile the owner and latest target. The PM

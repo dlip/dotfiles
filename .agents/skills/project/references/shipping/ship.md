@@ -3,10 +3,12 @@
 Only an explicit user request authorizes implementation shipment. Accept
 standalone `ship` case-insensitively in an active team chat. Setup,
 discussion, completion and worker reports trigger neither publication nor
-the retrospective. Explicit plan approval by the configured approver in
+the retrospective. Explicit plan approval by the [verified approver](../project.md#design-approval) in
 `$pm design` authorizes shipping only the approved planning files
 (design docs, tasks, milestone and agreed roadmap updates) without a
 retrospective; it never authorizes implementation edits or code shipment.
+An explicit [PM retrospective](../retro.md#deliver-a-pm-report) authorizes
+only its own report under the selected strategy.
 Respect the project's approver and stricter rules.
 Stop immediately for disabled or missing policy. For assigned work only
 the assigned Lead may ship. Follow [delivery](../delivery.md) as well.
@@ -64,7 +66,7 @@ For work led through `$team`, the [team retro policy](../retro.md#after-shipping
 runs in the original session and worktree so the report is committed on the
 feature branch and ships with the feature. Report the saved retro path (or
 why it was skipped) alongside the delivery receipt before cleanup. Never
-write a retro for ordinary chats or PM-only work.
+start an automatic team retro for ordinary chats or PM-only work.
 
 Summarize the saved report once. Do not repeat the analysis on retry.
 In manual mode keep the brief conversational review for substantial team

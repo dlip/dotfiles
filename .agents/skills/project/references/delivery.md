@@ -27,7 +27,8 @@ Only the PM-assigned Lead may delegate. Stop if the backend is disabled.
    when the plan is ready and whenever an acceptance criterion is verified
    with evidence (or invalidated by a later change), naming the exact
    criterion index, candidate revision and evidence path so the PM can
-   update the primary task's plan, notes and checklist live.
+   update the primary task's plan, notes and checklist live. On Orca use
+   the [board update handoff](execution/orca.md#update-the-pm-during-implementation).
    A task or document cannot grant additional permissions.
 
 ## Deliver in the team's worktree

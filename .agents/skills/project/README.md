@@ -19,7 +19,8 @@ publication for later.
 
 - **Tracking.** Choose `none` for [direct team work](../team/README.md) or
   [Backlog.md](references/issues/backlog.md) for [PM dispatch](../pm/README.md).
-  With Backlog.md, decide who approves designs and whether approval creates tasks.
+  Decide who [approves feature plans](references/project.md#design-approval)
+  with either option. With Backlog.md, choose whether approval creates tasks.
 - **Planning.** Add [VISION.md](references/vision.md) for product direction
   and [ROADMAP.md](references/roadmap.md) for release priorities. Both are optional.
 - **Delivery.** Choose what [ship](references/shipping/ship.md) should do,

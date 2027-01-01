@@ -41,5 +41,8 @@ run or pick up newly eligible work. There is no background watcher.
 
 `$pm retro [milestone]` reviews delivery across teams, including partial
 milestones. It commits a [report](../project/references/retro.md) under
-`retros/` in the primary checkout and pushes it when shipping is configured.
+`retros/` in the primary checkout. [Delivery](../project/references/retro.md#deliver-a-pm-report)
+follows project policy. Branch and direct-merge projects can push the report
+automatically. For PR or custom projects, the PM completes the configured
+procedure. Disabled shipping keeps the report local.
 For an individual feature, use `$team retro`.

@@ -16,12 +16,12 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def command(*args, cwd=None):
+def command(*args, cwd=None, timeout=10):
     result = subprocess.run(
-        args, check=False, cwd=cwd, text=True, capture_output=True, timeout=10
+        args, check=False, cwd=cwd, text=True, capture_output=True, timeout=timeout
     )
     require(result.returncode == 0, result.stderr.strip() or f"{args[0]} failed")
-    return result.stdout.strip()
+    return result.stdout if result.stdout.endswith("\0") else result.stdout.strip()
 
 
 def mapping(value, key):
@@ -56,7 +56,7 @@ def routing(settings, specialist=False):
     return settings
 
 
-def load(start="."):
+def load(start=".", *, require_approver=False):
     root = Path(command("git", "rev-parse", "--show-toplevel", cwd=start)).resolve()
     policy = set()
 
@@ -171,7 +171,7 @@ def load(start="."):
         type(auto) is bool and (not auto or backend == "backlog"),
         "Automatic issue creation requires Backlog.md",
     )
-    if auto:
+    if auto or require_approver or "approver" in design:
         text(design.get("approver"), "design.approver")
     if backend == "backlog":
         board = read_yaml(resource("backlog/config.yml"))
@@ -221,6 +221,42 @@ def orca_available(root):
         return False
 
 
+def remote_matches(root, ship):
+    return all(
+        command(
+            "git", "remote", "get-url", *flags, "--all", "--", ship["remote"], cwd=root
+        )
+        == ship["trusted_url"]
+        for flags in ((), ("--push",))
+    )
+
+
+def verify_policy(project, target):
+    root = project["root"]
+    # Include optional paths even when a file was removed or a role has no brief.
+    paths = sorted(set(project["inputs"]) | {"AGENTS.md", ".agents/team"})
+    git = ("git", "--literal-pathspecs")
+    command(*git, "ls-files", "--error-unmatch", "--", *project["inputs"], cwd=root)
+    untracked = command(
+        *git, "ls-files", "--others", "--exclude-standard", "--", *paths, cwd=root
+    )
+    require(not untracked, "Untracked project policy files")
+    for extra in ((), ("--cached",)):
+        changes = command(
+            *git,
+            "diff",
+            "--name-only",
+            "-z",
+            "--no-ext-diff",
+            *extra,
+            target,
+            "--",
+            *paths,
+            cwd=root,
+        )
+        require(not changes, f"Project policy differs from {target}")
+
+
 def target_problem(project):
     """Check locally known policy only. Dispatch still has to fetch and verify."""
     cfg = project["config"]
@@ -229,12 +265,8 @@ def target_problem(project):
     remote = ship["remote"]
     target = f"refs/remotes/{remote}/{ship['base']}"
     try:
-        for flags in ((), ("--push",)):
-            urls = command(
-                "git", "remote", "get-url", *flags, "--all", "--", remote, cwd=root
-            )
-            if urls != ship["trusted_url"]:
-                return "remote differs from trusted destination"
+        if not remote_matches(root, ship):
+            return "remote differs from trusted destination"
         command(
             "git",
             "merge-base",
@@ -243,27 +275,7 @@ def target_problem(project):
             target,
             cwd=root,
         )
-        paths = [
-            "AGENTS.md",
-            ".agents/project.yaml",
-            ".agents/team",
-            "backlog/config.yml",
-        ]
-        command(
-            "git", "ls-files", "--error-unmatch", "--", *project["inputs"], cwd=root
-        )
-        for extra in ((), ("--cached",)):
-            command(
-                "git",
-                "diff",
-                "--quiet",
-                "--no-ext-diff",
-                *extra,
-                target,
-                "--",
-                *paths,
-                cwd=root,
-            )
+        verify_policy(project, target)
     except (OSError, ValueError, subprocess.TimeoutExpired):
         return f"policy or approved baseline unverified on local {target}"
     return None
@@ -303,6 +315,11 @@ def check(project, nested=False, isolated=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
+        "--require-approver",
+        action="store_true",
+        help="validate design approval policy",
+    )
+    parser.add_argument(
         "--check", action="store_true", help="inspect local PM prerequisites"
     )
     parser.add_argument(
@@ -313,7 +330,7 @@ if __name__ == "__main__":
     )
     args = parser.parse_args()
     try:
-        project = load()
+        project = load(require_approver=args.require_approver)
         if args.check:
             project["check"] = check(project, args.nested, args.isolated)
         print(json.dumps(project, indent=2))

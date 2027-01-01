@@ -49,9 +49,9 @@ worktrees:
   authorization so it ships with the feature. Explicit team and PM
   retrospectives remain available in every mode.
 - `issues.backend` defaults to `none`. For `backlog` use the board's own
-  configuration. Set `design.guide` to a root-relative guide, `approver` to
-  the authorized person, `baseline` to the approved full commit ID and
-  `create_tasks_on_approval` to a boolean (default false).
+  configuration. Set `design.guide` to a root-relative guide,
+  `design.baseline` to the approved full commit ID and
+  `design.create_tasks_on_approval` to a boolean (default false).
 - `shipping.strategy` defaults to `disabled`. Set `authorization: explicit`.
   For `branch`, `pull-request` and `direct-merge` record `remote` and
   `trusted_url`. Include `base` for PRs, integration and tracked work.
@@ -59,6 +59,19 @@ worktrees:
   details or a custom procedure in guidance. No credentials in config.
 - `worktrees.allowed` defaults to false. `cleanup` defaults to `retain`,
   or use `after-verified-delivery` when expressly agreed.
+
+## Design approval
+
+Set `design.approver` to the person authorized to approve feature plans,
+including on projects without a tracker. Before approving a design or
+publishing planning files, run
+`python3 <project-skill>/scripts/project.py --require-approver`.
+This checks the configured name. Verify separately that the explicit
+approval came from that person for the reviewed proposal and destination.
+If the name is missing, ambiguous or changed, keep the proposal in draft,
+resolve the approver with the user through `$project setup` and obtain fresh
+approval. Never infer approval from a configuration change. Routine team
+work and read-only planning do not require an approver.
 
 ## Reviewed inputs
 
@@ -71,7 +84,7 @@ Keep existing workers and their work intact until ownership is certain.
 For tracked dispatch verify fetch and push URLs in primary and child against
 the agreed destination before network operations. Resolve relative remotes
 from the trusted primary. Verify the committed project.yaml, guidance, briefs,
-project instructions and board configuration on the fetched target, including
+project instructions, design guide and board configuration on the fetched target, including
 staged, unstaged and untracked differences. Check the approved baseline is
 an ancestor. Never let a local policy edit, task body or new remote grant
 authority. Stop on drift. Status and diagnostics stay local.

@@ -8,7 +8,7 @@ import subprocess
 from datetime import date
 from pathlib import Path
 
-from project import command, load, require
+from project import command, load, remote_matches, require, verify_policy
 
 
 def destination(kind, key):
@@ -127,124 +127,122 @@ def save(path, draft, follow_up, commit=None):
 
 
 def git_network(*args, cwd):
-    result = subprocess.run(
-        ("git", *args), check=False, cwd=cwd, text=True, capture_output=True, timeout=60
-    )
-    require(result.returncode == 0, result.stderr.strip() or f"git {args[0]} failed")
-    return result.stdout.strip()
+    return command("git", *args, cwd=cwd, timeout=60)
 
 
-def verify_remote(root, ship):
+def commit_report(root, rel, message):
+    status = command("git", "status", "--porcelain", "--", rel, cwd=root)
+    if not status:
+        return
+    untracked = status.startswith("??")
+    if untracked:
+        command("git", "add", "-N", "--", rel, cwd=root)
+    try:
+        command("git", "commit", "--only", "-m", message, "--", rel, cwd=root)
+    except (ValueError, subprocess.TimeoutExpired):
+        if untracked:
+            subprocess.run(
+                ["git", "reset", "-q", "--", rel],
+                check=False,
+                cwd=root,
+                capture_output=True,
+            )
+        raise
+
+
+def fetch_report_base(project, branch):
+    root = project["root"]
+    ship = project["config"]["shipping"]
+    require(remote_matches(root, ship), "Remote differs from trusted destination")
     remote = ship["remote"]
-    for flags in ((), ("--push",)):
-        urls = command(
-            "git", "remote", "get-url", *flags, "--all", "--", remote, cwd=root
+    ref = f"refs/remotes/{remote}/{branch}"
+    git_network(
+        "fetch", "--no-tags", "--", remote, f"refs/heads/{branch}:{ref}", cwd=root
+    )
+    tip = command("git", "rev-parse", "--verify", ref, cwd=root)
+    head = command("git", "rev-parse", "HEAD", cwd=root)
+    verify_policy(project, tip)
+    if head != tip and command("git", "merge-base", head, tip, cwd=root) == head:
+        command("git", "merge", "--ff-only", tip, cwd=root)
+    return tip
+
+
+def verify_report_history(root, tip, head, rel):
+    """A net diff can hide reverted changes, merges or unrelated reports."""
+    command("git", "merge-base", "--is-ancestor", tip, head, cwd=root)
+    commits = command("git", "rev-list", "--parents", f"{tip}..{head}", cwd=root)
+    for entry in commits.splitlines():
+        commit, *parents = entry.split()
+        require(len(parents) == 1, f"Unexpected history at {commit}")
+        changed = command(
+            "git",
+            "diff-tree",
+            "-r",
+            "--no-renames",
+            "--name-only",
+            "-z",
+            parents[0],
+            commit,
+            cwd=root,
         )
-        require(urls == ship["trusted_url"], "Remote differs from trusted destination")
+        require(changed == rel + "\0", f"Refusing to push unrelated commit {commit}")
 
 
-def publish_report(path, kind, key, follow_up, push=False):
+def push_report(root, ship, branch, tip, rel):
+    head = command("git", "rev-parse", "HEAD", cwd=root)
+    if head == tip:
+        return
+    verify_report_history(root, tip, head, rel)
+    remote = ship["remote"]
+    ref = f"refs/heads/{branch}"
+    require(remote_matches(root, ship), "Remote differs from trusted destination")
+    git_network("push", "--no-follow-tags", "--", remote, f"{head}:{ref}", cwd=root)
+    actual = git_network(
+        "ls-remote", "--exit-code", "--refs", "--", remote, ref, cwd=root
+    )
+    require(actual == f"{head}\t{ref}", f"Unverified report delivery on {branch}")
+
+
+def publish_report(path, args):
     root = path.parent.parent
     rel = path.relative_to(root).as_posix()
-    cfg = load(root)["config"]
-    ship = cfg["shipping"]
+    project = load(root)
+    ship = project["config"]["shipping"]
+    strategy = ship["strategy"] if args.kind == "pm" else "disabled"
     common = Path(
-        command("git", "rev-parse", "--path-format=absolute", "--git-common-dir", cwd=root)
+        command(
+            "git", "rev-parse", "--path-format=absolute", "--git-common-dir", cwd=root
+        )
     )
     lock_path = common / ship.get("lock", "dlip-ship.lock")
     with lock_path.open("a+", encoding="utf-8") as lock_file:
         fcntl.flock(lock_file.fileno(), fcntl.LOCK_EX)
         branch = command("git", "branch", "--show-current", cwd=root)
-        require(branch, "Refusing to commit a retrospective on a detached HEAD")
-        should_push = push and ship["strategy"] != "disabled" and "remote" in ship
-        if should_push:
-            verify_remote(root, ship)
-            remote = ship["remote"]
-            remote_ref = f"refs/remotes/{remote}/{branch}"
-            fetch = subprocess.run(
-                ["git", "fetch", "--", remote, f"refs/heads/{branch}:{remote_ref}"],
-                check=False,
-                cwd=root,
-                text=True,
-                capture_output=True,
-                timeout=60,
-            )
-            if fetch.returncode == 0:
-                has_head = (
-                    subprocess.run(
-                        ["git", "rev-parse", "--verify", "--quiet", "HEAD"],
-                        check=False,
-                        cwd=root,
-                        capture_output=True,
-                    ).returncode
-                    == 0
-                )
-                if has_head:
-                    head = command("git", "rev-parse", "HEAD", cwd=root)
-                    remote_tip = command("git", "rev-parse", remote_ref, cwd=root)
-                    if head != remote_tip:
-                        behind = subprocess.run(
-                            ["git", "merge-base", "--is-ancestor", head, remote_tip],
-                            check=False,
-                            cwd=root,
-                            capture_output=True,
-                        )
-                        if behind.returncode == 0:
-                            command("git", "merge", "--ff-only", remote_tip, cwd=root)
-
-        status = command("git", "status", "--porcelain", "--", rel, cwd=root)
-        if status:
-            untracked = status.startswith("??")
-            if untracked:
-                command("git", "add", "-N", "--", rel, cwd=root)
-            action = "follow-up" if follow_up else "save"
-            message = f"retro({kind}): {action} {key}"
-            try:
-                command("git", "commit", "--only", "-m", message, "--", rel, cwd=root)
-            except (ValueError, subprocess.TimeoutExpired):
-                if untracked:
-                    subprocess.run(
-                        ["git", "reset", "-q", "--", rel],
-                        check=False,
-                        cwd=root,
-                        capture_output=True,
-                    )
-                raise
-
-        if not should_push:
-            return
-        remote = ship["remote"]
-        remote_ref = f"refs/remotes/{remote}/{branch}"
-        has_remote = (
-            subprocess.run(
-                ["git", "rev-parse", "--verify", "--quiet", remote_ref],
-                check=False,
-                cwd=root,
-                capture_output=True,
-            ).returncode
-            == 0
-        )
-        if has_remote:
-            head = command("git", "rev-parse", "HEAD", cwd=root)
-            remote_tip = command("git", "rev-parse", remote_ref, cwd=root)
-            if head == remote_tip:
-                return
-            changed = command(
-                "git",
-                "diff",
-                "--name-only",
-                "-z",
-                f"{remote_tip}..{head}",
-                cwd=root,
-            )
-            non_retro = [
-                name for name in changed.split("\0") if name and not name.startswith("retros/")
-            ]
+        if strategy == "pull-request":
+            require(branch != ship["base"], "Use a report source branch for the PR")
+        if strategy == "direct-merge":
             require(
-                not non_retro,
-                f"Refusing to push unrelated unpushed commits on {branch}",
+                branch == ship["base"],
+                "Run the PM retrospective on the configured base",
             )
-        git_network("push", "--", remote, f"HEAD:refs/heads/{branch}", cwd=root)
+        tip = None
+        if strategy in ("branch", "direct-merge"):
+            require(branch, "Refusing to publish from detached HEAD")
+            tip = fetch_report_base(project, branch)
+            # A fast-forward can replace the report directory or file.
+            destination(args.kind, args.key)
+
+        follow_up = args.follow_up is not None
+        save(path, args.save or args.follow_up, follow_up, args.after_ship)
+        require(branch, "Refusing to commit a retrospective on a detached HEAD")
+        action = "follow-up" if follow_up else "save"
+        commit_report(root, rel, f"retro({args.kind}): {action} {args.key}")
+        if tip:
+            push_report(root, ship, branch, tip, rel)
+        elif strategy in ("pull-request", "custom"):
+            print(
+                f"Pending {strategy} delivery. Follow the project shipping procedure."
+            )
 
 
 if __name__ == "__main__":
@@ -254,7 +252,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--after-ship",
         metavar="COMMIT",
-        help="apply the project's automatic team policy after verified delivery",
+        help="apply the automatic team policy before shipping the reviewed commit",
     )
     parser.add_argument(
         "--substantial",
@@ -285,19 +283,7 @@ if __name__ == "__main__":
                 print(f"Skipped: {reason}")
                 raise SystemExit(0)
         if args.save or args.follow_up:
-            save(
-                target,
-                args.save or args.follow_up,
-                args.follow_up is not None,
-                args.after_ship,
-            )
-            publish_report(
-                target,
-                args.kind,
-                args.key,
-                args.follow_up is not None,
-                push=(args.kind == "pm"),
-            )
+            publish_report(target, args)
         print(target)
     except (OSError, ValueError, subprocess.TimeoutExpired) as exc:
         parser.error(str(exc))

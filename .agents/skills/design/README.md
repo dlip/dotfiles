@@ -26,7 +26,10 @@ Answering a question about one detail leaves the proposal open for review.
 
 ## After approval
 
-Explicit approval records the agreed scope. Depending on [project settings](../project/README.md),
+Set [`design.approver`](../project/references/project.md#design-approval)
+through `$project setup` before approving a plan, even without a tracker.
+The PM confirms who approved the scope and what will be published.
+Depending on [project settings](../project/README.md),
 the PM can create linked Backlog.md tasks and publish the approved planning
 files. To start building, use `$pm run` for eligible tracked work or give
 the agreed task directly to [`$team`](../team/README.md) without a tracker.

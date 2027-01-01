@@ -53,7 +53,7 @@ chat or drafts labelled `review` until approval.
    and document IDs, revisions, priorities, dependencies and first ready
    work. Repeated approval of unchanged scope must leave the board intact.
 
-When `shipping.strategy` is configured (not `disabled`), the approver's plan
+When `shipping.strategy` is configured (not `disabled`), the [verified approver's](../project.md#design-approval) plan
 approval authorizes shipping the recorded documents, tasks, milestone and
 agreed roadmap updates together to the trusted target under the
 [integration lock](../shipping/ship.md#integration-lock), committing only
