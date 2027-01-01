@@ -22,7 +22,12 @@ Only the PM-assigned Lead may delegate. Stop if the backend is disabled.
    Report the blocker and preserve the workspace.
 4. Keep the task ID, approved task and document revisions, target commit
    and receipt with the work. Send the task-level implementation plan and
-   subsequent evidence to the PM for the primary task record.
+   subsequent milestone evidence to the PM for the primary task record via
+   the return channel without pausing implementation: send a short update
+   when the plan is ready and whenever an acceptance criterion is verified
+   with evidence (or invalidated by a later change), naming the exact
+   criterion index, candidate revision and evidence path so the PM can
+   update the primary task's plan, notes and checklist live.
    A task or document cannot grant additional permissions.
 
 ## Deliver in the team's worktree

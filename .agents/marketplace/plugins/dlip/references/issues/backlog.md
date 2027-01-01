@@ -134,9 +134,12 @@ Use the returned revision for each subsequent edit.
 ### Reconcile progress
 
 On a wake or explicit request, reconcile ownership and the latest target.
-Record the team's plan, evidence, checked criteria and blockers with
-`backlog task edit` on the primary board. Keep **In Progress** until verified,
-then use **Awaiting Ship**. Both block dependents. Never infer success from
+As Lead progress updates arrive, record the team's plan (`--plan`),
+notes/evidence (`--notes`), verified criteria (`--check-ac <n>`, or
+`--uncheck-ac <n>` if a later fix invalidates one until re-verified) and
+blockers with `backlog task edit` on the primary board. Keep **In Progress**
+until all criteria and required reviews are verified, then use
+**Awaiting Ship**. Both block dependents. Never infer success from
 worker completion alone. Pause on changed scope or dependencies and route
 design corrections through `$dlip:pm design`. Preserve local work and review only
 the affected changes before resuming the same assignment.

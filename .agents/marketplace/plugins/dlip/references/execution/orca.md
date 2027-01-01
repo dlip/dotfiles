@@ -20,6 +20,11 @@ guide is unavailable, report that limitation before dispatch.
   Follow each receipt's `next`. End the turn for a wake-up when directed.
   Never poll. Resume the same owner with `orchestration send` for a related
   fix within the same scope. Use fresh workers for independent reviews.
+  Because Orca `progress` notes do not wake the coordinator, a Lead sends a
+  brief `orchestration send` progress update to the PM (without stopping its
+  own work) when its implementation plan is ready and whenever an acceptance
+  criterion is verified with evidence or invalidated, so the PM wakes and
+  updates the primary board checklists live.
 - On failure or uncertain status use
   `orca skills get orchestration --reference recovery-and-cleanup`.
   Preserve partial work and verify ownership and termination before a

@@ -63,8 +63,10 @@ With no tracker, stop before dispatch.
    Verify the receipt and actual initial child HEAD before edits. Keep the
    claim on uncertain launch. Release only a confirmed non-start.
 5. On wake or explicit request reconcile the owner and latest target. The PM
-   alone writes live progress in the primary board until handing exclusive
-   ownership to the Lead for closure. Route questions to the user, changed
+   alone writes live progress in the primary board — updating the plan,
+   notes and verified acceptance criteria (`--check-ac` / `--uncheck-ac`) as
+   Lead progress updates arrive — until handing exclusive ownership to the
+   Lead for closure. Route questions to the user, changed
    scope to [PM design](../../references/design.md#feature-design), and replies
    through the original assignment. Relay only explicit user delivery instructions. Never issue
    ship on the user's behalf. Check the result even after a worker exits.
