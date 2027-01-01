@@ -53,9 +53,13 @@ chat or drafts labelled `review` until approval.
    and document IDs, revisions, priorities, dependencies and first ready
    work. Repeated approval of unchanged scope must leave the board intact.
 
-Stop after recording the agreed changes. Keep the reviewed documents,
-tasks and milestone together on the trusted target through the normal
-shipping procedure. Leave dispatch to `$dlip:pm run` and implementation to the assigned Lead.
+When `shipping.strategy` is configured (not `disabled`), the approver's plan
+approval authorizes shipping the recorded documents, tasks, milestone and
+agreed roadmap updates together to the trusted target under the
+[integration lock](../shipping/ship.md#integration-lock), committing only
+those approved planning files and preserving unrelated local changes. Stop
+after shipping and leave dispatch to `$dlip:pm run` and implementation to
+the assigned Lead.
 
 ## Changes after approval
 

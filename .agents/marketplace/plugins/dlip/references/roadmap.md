@@ -49,9 +49,11 @@ Record verified progress without changing product priorities. Show the
 proposed change and what would move or be displaced, then wait for the
 user's explicit approval before reordering priorities, advancing deferred
 work, changing release scope or settling a human decision. Approving a
-feature only approves roadmap changes included in that review. Keep edits
-local for the normal shipping procedure. Never include unrelated roadmap
-edits in an issue-only closure.
+feature only approves roadmap changes included in that review, which ship
+together with the approved design, tasks and milestone when shipping is
+configured. For standalone roadmap edits, keep edits local for the normal
+shipping procedure. Never include unrelated roadmap edits in an issue-only
+closure.
 
 ## Scheduling
 

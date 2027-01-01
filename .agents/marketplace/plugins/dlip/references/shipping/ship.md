@@ -1,9 +1,13 @@
 # Ship
 
-Only an explicit user request authorizes shipment. Accept standalone `ship`
-case-insensitively in an active team chat. Setup, discussion, design
-approval, completion and worker reports trigger neither publication nor
-the retrospective. Respect the project's approver and stricter rules.
+Only an explicit user request authorizes implementation shipment. Accept
+standalone `ship` case-insensitively in an active team chat. Setup,
+discussion, completion and worker reports trigger neither publication nor
+the retrospective. Explicit plan approval by the configured approver in
+`$dlip:pm design` authorizes shipping only the approved planning files
+(design docs, tasks, milestone and agreed roadmap updates) without a
+retrospective; it never authorizes implementation edits or code shipment.
+Respect the project's approver and stricter rules.
 Stop immediately for disabled or missing policy. For assigned work only
 the assigned Lead may ship. Follow [delivery](../delivery.md) as well.
 

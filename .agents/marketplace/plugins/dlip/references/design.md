@@ -33,7 +33,13 @@
    [Backlog approval procedure](issues/backlog.md#backlog-after-design-approval)
    in the same turn. Otherwise create issues only if explicitly requested
    and supported. Follow [ordinary planning](issues/none.md) without a tracker.
-   Preserve IDs and revisions on repeat approval. Stop before dispatch or ship.
+   Preserve IDs and revisions on repeat approval. When `shipping.strategy` is
+   configured (not `disabled`), the approver's plan approval authorizes
+   shipping those recorded planning files (design docs, tasks, milestone and
+   agreed roadmap updates) together to the trusted target under the
+   [integration lock](shipping/ship.md#integration-lock), committing only
+   those files, preserving unrelated local edits and skipping any team retro.
+   Stop before `$dlip:pm run` dispatch.
 
 A plain-language approval of the whole proposal counts. A question or
 choice about one detail does not. Keep unapproved work in chat or explicit
