@@ -1,0 +1,74 @@
+# Ship
+
+Only an explicit user request authorizes implementation shipment. Accept
+standalone `ship` case-insensitively in an active team chat. Setup,
+discussion, completion and worker reports trigger neither publication nor
+the retrospective. Explicit plan approval by the configured approver in
+`$pm design` authorizes shipping only the approved planning files
+(design docs, tasks, milestone and agreed roadmap updates) without a
+retrospective; it never authorizes implementation edits or code shipment.
+Respect the project's approver and stricter rules.
+Stop immediately for disabled or missing policy. For assigned work only
+the assigned Lead may ship. Follow [delivery](../delivery.md) as well.
+
+1. Verify the [agreed destination](../project.md#reviewed-inputs), fetch
+   when applicable and check current branch, upstream, relevant worktrees,
+   tip, proposed commits and all changes including new files. Check writers
+   have stopped. Block on unrelated outgoing work, detached HEAD, uncertain
+   scope, destination or ownership, conflicts, protections or failed checks.
+2. Reuse passing evidence for identical inputs. Verify changed inputs and
+   the actual outgoing diff. Resolve defects and recheck any changes
+   from user feedback. Follow only the selected procedure. Preserve unrelated
+   staged and unstaged changes. Commit only authorized work. Never force-push.
+3. For `$team` work that qualifies under `retros.after_ship`, run the
+   [team retro step](../retro.md#after-shipping) on the feature's worktree
+   before pushing or integrating so `retros/team-<key>.md` is committed on
+   the feature branch and ships with the feature. Adding `retros/` does not
+   invalidate verified implementation checks.
+4. Reconcile remote results before any retry, resume only missing steps
+   and report commit, branch or PR, working tree, checks, retro path and gaps.
+
+## Strategies
+
+- **branch** — Commit and push only the verified current branch to the
+  configured remote. Verify the exact remote ref equals HEAD. Respect the
+  project's policy for pushing the base. Stop there.
+- **pull-request** — Push the approved source branch. Look up an open request
+  by destination repository, base and exact source repository and branch.
+  Return an existing match. Create a PR only on confirmed absence with the
+  agreed draft status. On uncertainty verify before retrying. Leave it open.
+- **custom** — Follow only the procedure, checks and stopping point recorded
+  in project guidance.
+- **direct-merge** — Commit, then push the topic if distinct from the base.
+  Hold the integration lock. Fetch again, verify the recorded tips and
+  ownership, integrate into the latest remote base preserving ancestry and
+  fast-forwarding when possible. Verify the actual combined result, rerun
+  invalidated checks and push the base directly. If the target advances,
+  restart integration against its latest tip. Never overwrite a moved topic.
+  Verify the remote result and fast-forward local base. For assigned work
+  finish authorized issue closure under the same lock. Fast-forward and
+  synchronize the original topic with the final published tip and leave the
+  original branch checked out. Verify all expected tips before reporting.
+
+## Integration lock
+
+Serialize integration, task-only closure and PM cleanup using the same
+exclusive `flock` on the configured filename (default `dlip-ship.lock`)
+under `git rev-parse --path-format=absolute --git-common-dir`. Hold it in
+one process through the protected operation. On interruption reacquire and
+reverify all inputs. Stop if serialization cannot be guaranteed.
+
+## After shipping
+
+For work led through `$team`, the [team retro policy](../retro.md#after-shipping)
+runs in the original session and worktree so the report is committed on the
+feature branch and ships with the feature. Report the saved retro path (or
+why it was skipped) alongside the delivery receipt before cleanup. Never
+write a retro for ordinary chats or PM-only work.
+
+Summarize the saved report once. Do not repeat the analysis on retry.
+In manual mode keep the brief conversational review for substantial team
+work. In either case, surface at most two improvements in chat when a
+concrete incident shows recurring cost or a serious failure. Always
+disclose unresolved defects and risks. Suggestions never authorize changes,
+tickets or publication.

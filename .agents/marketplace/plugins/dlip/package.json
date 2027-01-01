@@ -1,9 +1,0 @@
-{
-  "name": "dlip",
-  "private": true,
-  "type": "module",
-  "pi": {
-    "extensions": ["./extensions/dlip.js"],
-    "skills": []
-  }
-}

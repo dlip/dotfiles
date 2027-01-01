@@ -1,8 +1,0 @@
-{
-  "name": "dotfiles",
-  "description": "Local project and team skills from dotfiles.",
-  "owner": {"name": "dlip"},
-  "plugins": [
-    {"name": "dlip", "source": "./plugins/dlip"}
-  ]
-}
