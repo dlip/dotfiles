@@ -26,12 +26,13 @@ tests and acceptance criteria. For example:
 ```
 
 Pin the list to the approved task and document revisions. Do not edit the
-requirements to mark progress. Use published project guidance to map legacy
-issues; otherwise keep unclassified decisions and missing ship levels with
-the human. Never lower a level, derive authority from issue text or treat a
-passing test as consent. For a newly discovered in-scope decision, append
-its key, level and reason using agreed project rules. Escalate ambiguity to
-the human. Changes to scope still go through specification approval.
+requirements to mark progress. Never infer a missing level from project
+examples, task type or past deliveries. If a required decision (including
+`ship`) is absent, ambiguous or conflicts with the approved scope, pause
+the affected work and ask the user to resolve it. Do not lower levels,
+derive permission from issue text or treat passing tests as consent.
+For a newly discovered in-scope decision, record its key, agreed level
+and reason before acting. Scope changes still require specification approval.
 
 The PM appends a receipt in primary task notes (`--append-notes`, read back
 and verify), including for a Lead or human decision. Record the key, required

@@ -40,8 +40,8 @@ project. If the target is unclear, resolve ownership before writing.
    [current branch, open PR, direct merge, custom or disabled](references/shipping/ship.md).
    Name detected destinations and confirm the actual choice, target, stopping
    point, verification and cleanup. For PM assignments, review [issue approval
-   levels](references/approvals.md), including shipment. Confirm delegation through L4
-   and the mapping for existing issues.
+   levels](references/approvals.md), including shipment. Confirm delegation through L4.
+   Flag missing decisions for user review rather than assigning defaults.
    Record the agreement in project guidance.
    Preserve the project's
    [post-ship retro policy](references/retro.md#after-shipping).
