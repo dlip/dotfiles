@@ -1,6 +1,6 @@
 ---
 name: pm
-description: "Use $pm for product vision, roadmap, feature specifications, baselines, milestone retrospectives, status and dispatch of approved work."
+description: "Use $pm for product vision, roadmap, feature specifications, baselines, milestone retrospectives, status, temporary approval boosts, reset and dispatch of approved work."
 ---
 
 # Project manager
@@ -8,8 +8,9 @@ description: "Use $pm for product vision, roadmap, feature specifications, basel
 Read [project policy](../project/references/project.md). Use the current Git root.
 Select [Backlog.md](../project/references/issues/backlog.md) or
 [no tracker](../project/references/issues/none.md) from `issues.backend`.
-Load only the procedure needed for the requested subcommand. With no
-subcommand or an unknown one, show the commands and stop.
+Load only the procedure needed for the request. Match direct natural-language
+boost or reset requests before treating an unknown or missing subcommand
+as help. For help, show the commands and stop.
 
 | Command | Action |
 | --- | --- |
@@ -21,7 +22,14 @@ subcommand or an unknown one, show the commands and stop.
 | `$pm baseline` | [Document existing behaviour](../project/references/spec.md#baseline) separately from feature approval. |
 | `$pm retro [milestone]` | [Review delivery across teams](../project/references/retro.md) and [deliver the report](../project/references/retro.md#deliver-a-pm-report) under project policy. |
 | `$pm status` | [Report progress](#status) against roadmap outcomes. Read-only. |
+| `$pm boost 3 for 4h` or `$pm boost 4 until 8am` | [Temporarily delegate issue decisions](../project/references/approvals.md#pm-controls). L3 uses judgement; L4 (YOLO) automatically accepts verified positive recommendations. |
+| `$pm reset` | [Revoke the boost](../project/references/approvals.md#pm-controls) and return to L2. |
 | `$pm run` | [Supervise approved issues](#run) with a separate Lead per team. |
+
+Route equivalent direct requests such as “YOLO until 8am” through the same
+controls. Only the configured approver may grant or replace a boost. A
+boost does not start implementation. On reset, revoke before troubleshooting
+policy drift.
 
 The PM owns the product specification and prioritization. A separate Lead
 owns the technical breakdown. The task owner plans implementation after
@@ -31,14 +39,18 @@ Retro works without a tracker and can review a partial milestone.
 Only `run` starts implementation. Planning works without an issue tracker,
 a vision, a roadmap or implementation worktrees. Keep delivery and cleanup separate
 from planning. Work through open questions with the user and wait for
-explicit answers before continuing anything that depends on them.
+explicit answers before continuing anything that depends on them, except
+for [delegated issue decisions](../project/references/approvals.md).
 
 ## Status
 
 Use the [roadmap review](../project/references/roadmap.md#review) to group
 verified results, current work, blockers and pending decisions by outcome.
 Include known owners, review findings, dependencies, evidence and pending
-cleanup. Derive Ready and Blocked from approval, ownership, dependencies,
+cleanup. With levels, report local [authority](../project/references/approvals.md#pm-controls),
+expiry, outstanding decisions by level and recent delegated approvals with
+evidence, including after the user returns.
+Derive Ready and Blocked from approval, ownership, dependencies,
 unresolved decisions and available evidence. Explain each blocker.
 Flag stale or unverified information and work with no clear mapping.
 Without a roadmap report the available project and issue state directly.
@@ -64,7 +76,8 @@ With no tracker, stop before dispatch.
    across teams. Recheck eligibility immediately before each claim.
 4. Claim one issue per Lead using the backend procedure. Pass
    `$team implement <id>`, the [team skill](../team/SKILL.md), the approved inputs and claim, limits,
-   target, shipping authorization mode, review requirements and [delivery rules](../project/references/delivery.md).
+   target, shipping authorization, approved decision keys and levels,
+   review requirements and [delivery rules](../project/references/delivery.md).
    For Orca, include the PM's Run ID for [board updates](../project/references/execution/orca.md#update-the-pm-during-implementation).
    Verify the receipt and actual initial child HEAD before edits. Keep the
    claim on uncertain launch. Release only a confirmed non-start.
@@ -74,19 +87,20 @@ With no tracker, stop before dispatch.
    Lead progress updates arrive — until handing exclusive ownership to the
    Lead for closure. Apply the [review and rework transitions](../project/references/issues/backlog.md#reconcile-progress)
    to the current candidate. Check for [coordination problems](#live-coordination)
-   before waiting for delivery. Route questions to the user, changed
+   before waiting for delivery. With levels, [resolve decisions](../project/references/approvals.md#resolve-a-decision)
+   on each wake and after a boost or reset. Record receipts, recheck holds
+   and keep independent work moving. Route unresolved questions to the user, changed
    scope to [`$pm spec`](../project/references/spec.md#feature-specification), and replies
    through the original assignment. For [visual fixes](../team/SKILL.md#visual-fixes),
    present the comparison inline in the first reply showing the result.
    For motion, [embed the synchronized loop](../team/SKILL.md#inline-motion-comparisons)
    before asking for a decision. Use MP4 links as supplements, not
    substitutes. Follow the fallback there if the chat cannot show motion.
-   Ask the Lead for missing evidence. Recommend one option and ask one
-   concrete question.
+   Ask the Lead for missing evidence. When escalating, recommend one option and ask one concrete question.
    For [auto-ship](../project/references/shipping/ship.md#auto-ship),
-   send the verified candidate confirmation to the assigned Lead immediately
-   at Awaiting Ship. Otherwise relay only explicit user delivery instructions.
-   Never issue ship on the user's behalf. Check the result even after a worker exits.
+   send the verified candidate confirmation to the assigned Lead only
+   after the applicable shipping decision at Awaiting Ship. Otherwise relay only explicit user delivery instructions.
+   Never impersonate the user. Check the result even after a worker exits.
 6. After verified closure, [update the roadmap](../project/references/roadmap.md#update)
    if an outcome changed. Recompute readiness. Resume pending synchronization
    or cleanup without a new assignment. Use `$pm run` to resume when
@@ -103,7 +117,7 @@ is not evidence. Never poll or require extra status reports.
 Tell the user and the assigned Lead briefly what happened, the observed
 impact and the smallest corrective action. Route it through the existing
 assignment. Leave specialist scheduling to the Lead. Ask before changing
-scope, policy or permissions. Preserve independent review and human gates.
+scope, policy or permissions. Preserve independent review and the agreed approval levels.
 A coordination concern alone does not invalidate passing checks.
 
 Keep one short note with the existing evidence. On the next relevant

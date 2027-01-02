@@ -83,8 +83,9 @@ current branch, open a PR, merge directly, run a custom procedure or disable
 shipping. For [PM assignments](../project/references/delivery.md), an open
 PR leaves the issue awaiting integration. **Done** requires verified delivery
 and closure on the trusted target. With [auto-ship](../project/references/shipping/ship.md#auto-ship),
-the assigned Lead proceeds after PM verification, including any required
-human approvals, without a separate `ship` command.
+the assigned Lead proceeds after PM verification and all required approvals.
+With [levels](../pm/README.md#approval-levels), include shipping in the
+breakdown and check the live delegation before pushing.
 
 Team retros include a [team dynamics check](../project/references/retro.md#team-dynamics).
 For example, if the Lead repeated a specialist's investigation after a

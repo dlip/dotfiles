@@ -16,25 +16,40 @@ the assigned Lead may ship. Follow [delivery](../delivery.md) as well.
 
 ## Auto-ship
 
-`shipping.authorization: after-verification` is a standing instruction for
-PM-assigned Backlog issues only. It must be explicitly agreed by the user,
+For PM-assigned Backlog issues only, `shipping.authorization` can be
+`after-verification` (standing instruction) or `levels` (a separate
+[issue decision](../approvals.md) for shipment). Either must be explicitly agreed by the user,
 published on the trusted target and recorded with the assignment. A local
 edit cannot authorize itself. Keep other implementation work and changes
 to shipping authority on explicit shipping.
 Honour holds, revocations and stricter project rules immediately.
 
 1. The PM checks the exact candidate, all acceptance criteria, required
-   tests, independent reviews and evidence of every required human decision
+   tests, independent reviews and every required non-shipping approval
    (including visual sign-off). Missing evidence, open questions, blockers
-   or changed inputs stop delivery. Never infer approval from automation.
-2. Record **Awaiting Ship** on the primary board. Without waiting for a
-   separate user command, return the verified task ID, owner, candidate
-   commit, board revision, target and policy fingerprint to the original
-   Lead. This confirms verification, not a new user instruction.
+   or changed inputs stop delivery. Never infer human approval from automation.
+2. Record **Awaiting Ship** on the primary board. With `after-verification`
+   confirm immediately. With `levels`, first resolve and record `ship` at its
+   approved level. Wait here if necessary. A human can explicitly approve
+   the exact issue and candidate without a boost. Return the verified task ID,
+   owner, candidate commit, latest board revision, target, policy fingerprint
+   and applicable receipts to the original Lead. For `levels`, include the
+   live grant ID, expiry and highest level relied on for PM decisions. This confirms
+   verification and authority, not a new user instruction.
 3. Only that Lead may proceed, once, after matching the confirmation to the
    live assignment and fetched policy under the integration lock. Invalidate
    stale confirmations; reconcile changes, recheck affected evidence and
    get a fresh PM confirmation. On retry, verify existing delivery first.
+4. With `levels`, the PM before confirmation and the Lead under the lock
+   immediately before each implementation topic or base push must independently
+   recheck the grant using [the helper](../approvals.md#resolve-a-decision).
+   Match the confirmation's ID, not a newly read substitute. Use the highest
+   required level approved by the PM (1 for a Lead/human-only set), excluding
+   direct human approvals. For L4 check the positive recommendations for all
+   automatic decisions. Reset, replacement, expiry, drift or missing evidence
+   stops pending publication; refresh affected delegated approvals with the
+   PM before retrying. Do not undo an already published integration: finish
+   only its authorized record, synchronization and cleanup.
 
 ## Delivery checks
 

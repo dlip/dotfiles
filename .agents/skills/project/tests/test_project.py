@@ -5,10 +5,12 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import approvals
 import project
 
 
@@ -296,6 +298,108 @@ design:
             with self.subTest(before=before), self.assertRaises(ValueError):
                 self.path.write_text(policy.replace(before, after))
                 project.load(self.root)
+
+    def approval_cli(self, *args, cwd=None, error=None):
+        result = subprocess.run(
+            [sys.executable, "-B", approvals.__file__, *args],
+            cwd=cwd or self.root,
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+        if error:
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn(error, result.stderr)
+            return
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return json.loads(result.stdout)
+
+    def levels_project(self):
+        self.tracked_project()
+        self.approval_cli(
+            "boost", "4", "--by", "Taylor", "--for", "1h", error="Levels not enabled"
+        )
+        policy = self.path.read_text().replace(
+            "shipping:", "shipping:\n  authorization: levels"
+        )
+        self.path.write_text(policy)
+        with self.assertRaisesRegex(ValueError, "design.approver"):
+            project.load(self.root)
+        self.path.write_text(policy + "  approver: Taylor\n")
+        self.approval_cli("status", error="unverified")
+        self.git(
+            "-c",
+            "user.name=Test",
+            "-c",
+            "user.email=test@example.org",
+            "-c",
+            "commit.gpgsign=false",
+            "commit",
+            "-qam",
+            "Enable levels",
+        )
+        self.git("update-ref", "refs/remotes/upstream/main", "HEAD")
+
+    def test_boost_survives_restart_and_is_shared_with_lead_until_reset(self):
+        self.levels_project()
+        cli = self.approval_cli
+        self.assertEqual(cli("status"), {"level": 2, "grant": "normal"})
+        self.assertFalse((self.root / ".git/pm-boost.json").exists())
+        cli("check", "2", "--grant", "normal")
+        cli("check", "3", "--grant", "normal", error="Escalate")
+        cli("boost", "4", "--by", "Other", "--for", "1h", error="Wrong project")
+        child = self.root / "lead"
+        self.git("worktree", "add", "-q", "--detach", str(child), "HEAD")
+        three = cli("boost", "3", "--by", "Taylor", "--for", "4h")
+        self.assertEqual(cli("status", cwd=child), three)
+        self.assertEqual(
+            cli("check", "3", "--grant", three["grant"])["decision"], "discretionary"
+        )
+        cli("check", "4", "--grant", three["grant"], error="Escalate")
+        cli("boost", "4", "--by", "Taylor", "--for", "4h", cwd=child, error="primary")
+        end = datetime.now(timezone.utc) + timedelta(hours=1)
+        four = cli("boost", "4", "--by", "Taylor", "--until", end.isoformat())
+        cli("check", "2", "--grant", three["grant"], error="authority changed")
+        for level in ("1", "2", "3", "4"):
+            args = ("check", level, "--grant", four["grant"])
+            cli(*args, error="positive recommendation")
+            self.assertEqual(
+                cli(*args, "--positive", cwd=child)["decision"], "automatic"
+            )
+        cli("reset")
+        cli(*args, "--positive", cwd=child, error="authority changed")
+        self.assertEqual(cli("status", cwd=child)["level"], 2)
+        self.assertEqual(self.git("diff", "--name-only"), "")
+
+    def test_expiration_invalidates_even_lower_level_confirmation(self):
+        now = datetime.now(timezone.utc)
+        for duration in ("0h", "-1d", "3", "never"):
+            with self.assertRaises(ValueError):
+                approvals.deadline(now, duration)
+        for until in (now.isoformat(), "2030-12-01T10:00"):
+            with self.assertRaises(ValueError):
+                approvals.deadline(now, until=until)
+        self.levels_project()
+        state = self.approval_cli("boost", "4", "--by", "Taylor", "--for", "30m")
+        scope = {key: state[key] for key in ("policy", "workflow", "by")}
+        path = self.root / ".git/pm-boost.json"
+        end = datetime.fromisoformat(state["expires"])
+        self.assertEqual(
+            end - datetime.fromisoformat(state["issued"]), timedelta(minutes=30)
+        )
+        with self.assertRaisesRegex(ValueError, "scope changed"):
+            approvals.current(
+                path, dict(scope, policy="different"), end - timedelta(seconds=1)
+            )
+        expired = approvals.current(path, scope, end)
+        self.assertEqual(expired["level"], 2)
+        with self.assertRaisesRegex(ValueError, "authority changed"):
+            approvals.check(expired, 2, state["grant"], True)
+        path.write_text("{}")
+        self.approval_cli("status", error="Invalid PM boost")
+        self.path.write_text("broken")
+        self.approval_cli("reset")
+        self.assertFalse(path.exists())
 
     def test_unpublished_policy_and_changed_push_url_block_dispatch(self):
         data = self.tracked_project()

@@ -56,7 +56,9 @@ worktrees:
 - `shipping.strategy` defaults to `disabled`. `shipping.authorization` defaults
   to `explicit`. With the user's agreement, tracked direct-merge projects with
   a baseline and isolated worktrees can opt into
-  [`after-verification`](shipping/ship.md#auto-ship) for PM assignments.
+  [`after-verification`](shipping/ship.md#auto-ship) for PM assignments,
+  or `levels` with a named `design.approver` for [per-decision authority](approvals.md).
+  Only `levels` enables temporary L3/L4 boosts. Default PM authority is L2.
   For `branch`, `pull-request` and `direct-merge` record `remote` and
   `trusted_url`. Include `base` for PRs, integration and tracked work.
   Use `lock` for an existing integration lock filename. Document project

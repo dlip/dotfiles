@@ -51,6 +51,24 @@ against the software. A fresh agent reconstructs a representative slice
 using the guide and declared inputs. You review the baseline separately.
 Production code stays unchanged and no feature tasks are created.
 
+## Approval levels
+
+With [levels enabled](../project/references/approvals.md), review the
+required level of each decision in the breakdown, including shipping.
+The Lead handles L1. The PM normally handles up to L2 and brings L3
+(human preferred) and L4 (human required) to you.
+
+- `$pm boost 3 for 4h`: let the PM judge L3 decisions, such as a visual comparison.
+- `$pm boost 4 until tomorrow 8am`: YOLO. Automatically accept verified
+  positive recommendations through L4. “YOLO until tomorrow 8am” works too.
+- `$pm reset`: return to L2 early.
+- `$pm status`: see authority, expiry, pending decisions and recent approvals.
+
+Only the configured approver can grant a boost. It applies to active and new
+PM assignments here and survives restarts. It expires without a config edit.
+Failed checks, missing proof and holds still block delivery. A boost never
+starts a run or approves a new specification.
+
 ## Run approved work
 
 1. Run [`$project check`](../project/README.md) to check dispatch prerequisites.
@@ -63,7 +81,7 @@ Production code stays unchanged and no feature tasks are created.
    The PM records progress and verified acceptance criteria on the primary board.
 4. At **Awaiting Ship**, request changes or authorize shipping. With
    [auto-ship](../project/references/shipping/ship.md#auto-ship), the PM
-   confirms verification to the Lead without a separate ship prompt.
+   confirms verification to the Lead once any required ship decision passes.
    Dependents stay blocked until the implementation
    and **Done** record are verified on the target.
 

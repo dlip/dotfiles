@@ -55,7 +55,8 @@ who reviewed each concern and flag gaps. Mark unreviewed work provisional.
 Return the smallest independently testable tasks in dependency order. Give
 each a stable label, scope, affected components, direct prerequisites,
 shared writers or resources, verification method and links to existing work.
-Map every product acceptance criterion to an observable task check. Identify
+For `levels`, propose [approval keys, levels and evidence](../project/references/approvals.md#plan-and-record)
+per task, including shipping. Map every product acceptance criterion to an observable task check. Identify
 parallel tasks, sequencing constraints, unresolved trade-offs and the first
 representative slice when the approach is uncertain. Do not edit records,
 assign workers to implementation, claim issues, create worktrees or ship.
@@ -86,7 +87,9 @@ Update the product guide when documented behaviour changes. For visual
 fixes, [show the comparison](#visual-fixes) with the result. Return the
 verified result for feedback. Wait for explicit shipping authorization
 unless the tracked assignment qualifies for [auto-ship](../project/references/shipping/ship.md#auto-ship).
-In that case proceed on the PM's verified candidate confirmation.
+In that case require the PM's verified candidate confirmation. For
+`levels`, report L1 decisions and send higher decisions to the PM with
+recommendations. Recheck the live grant before publication.
 
 ## Choose the mode
 
@@ -209,7 +212,8 @@ trial when available. Label it **Proposed**, keep the candidate frozen and
 do not treat preview permission as approval to implement or ship. If the
 comparison is blocked, explain why and request the minimum missing input.
 Keep required visual approval open until the user sees the comparison
-and decides.
+and decides, or the PM records a valid [delegated approval](../project/references/approvals.md#resolve-a-decision)
+with independent QA and the same comparison evidence.
 
 ### Inline motion comparisons
 

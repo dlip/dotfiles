@@ -45,4 +45,5 @@ implementation requires your explicit request unless you opted into
 
 Use `$team review` for a read-only assessment at any point. On tracked
 work, [independent review](pm/README.md#run-approved-work) happens automatically
-before delivery. Required human approvals still apply.
+before delivery. With [approval levels](pm/README.md#approval-levels), you can
+temporarily delegate issue decisions to the PM. Evidence is still required.

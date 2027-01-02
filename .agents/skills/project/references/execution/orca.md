@@ -49,7 +49,7 @@ without resending. Only the Lead resumes a settled specialist.
 ## Update the PM during implementation
 
 The PM supplies the issue ID and the ID of the Run that dispatched the Lead.
-When the plan is ready, a criterion changes or [review starts, fails or passes](../issues/backlog.md#reconcile-progress),
+When the plan is ready, an approval is needed or decided, a criterion changes or [review starts, fails or passes](../issues/backlog.md#reconcile-progress),
 the Lead hands off the **board update only** to the PM. Default status
 messages and progress notes do not wake the PM. Use the original assignment's
 Run ID even when the Lead coordinates a nested Run.
@@ -61,9 +61,10 @@ orca orchestration send --environment local --type handoff \
 ```
 
 Include the assignment ID and plan, review phase or criterion index, result, candidate
-revision and evidence path. Keep implementation with the Lead. Check the
-receipt for the intended recipient and delivery, then continue without
-waiting for a reply. If delivery is uncertain, retain the update, follow
+revision and evidence path. Include decision keys, levels and recommendations
+for approvals. Keep implementation with the Lead. Check the
+receipt for the intended recipient and delivery. Continue unrelated work
+without waiting, but do not cross an open approval gate. If delivery is uncertain, retain the update, follow
 the receipt's recovery instructions and flag it for reconciliation. Never
 poll or use `worker_done` for progress. The PM checks the active owner and
 revision before [updating the board](../issues/backlog.md#reconcile-progress).

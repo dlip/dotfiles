@@ -42,7 +42,9 @@ project. If the target is unclear, resolve ownership before writing.
    Name detected destinations and confirm the actual choice, target, stopping
    point, verification and cleanup. Default to explicit authorization. Only
    enable [auto-ship](references/shipping/ship.md#auto-ship) on explicit opt-in;
-   record required human gates and the user's decision in project guidance.
+   offer standing verification or [issue approval levels](references/approvals.md).
+   For levels, confirm the named approver, delegation through L4 and the
+   mapping for legacy issues. Record the agreement in project guidance.
    Preserve the project's
    [post-ship retro policy](references/retro.md#after-shipping).
    Offer automatic reports for all team tasks or substantial ones. Keep

@@ -17,6 +17,9 @@ Only the PM-assigned Lead may delegate. Stop if the backend is disabled.
 3. Check the reviewed scope, acceptance criteria, definition of done,
    established product guide and affected code. Verify each prerequisite
    on the latest fetched target, including its actual delivered contract.
+   For `levels`, match the [approval list](approvals.md) to the assignment.
+   Report L1 decisions and escalate higher gates with a recommendation and
+   evidence through the existing return channel. Never boost yourself.
    Confirm no competing assignment, delivery or unresolved question.
    Stop on a stale task, changed specification or missing prerequisite.
    Report the blocker and preserve the workspace.
@@ -53,13 +56,15 @@ Check the combined candidate, preserve evidence and distinguish staged
 checks from observed behaviour. After fixes or target changes repeat the
 invalidated checks and retain still-valid results. Report checked criteria,
 remaining gaps, risks, candidate revision and evidence to the PM. Explicitly
-report when all required reviews pass for **Awaiting Ship**.
+report when all required reviews pass for **Awaiting Ship**. Include a
+shipment recommendation for the exact candidate and all decision evidence.
 
 ## Integrate and report
 
 For explicit shipping, stop at **Awaiting Ship** until the user requests ship
 for this issue. For [auto-ship](shipping/ship.md#auto-ship), wait for the PM's
-candidate-specific verification confirmation instead, then proceed directly.
+candidate-specific confirmation instead. With `levels`, verify the ship
+receipt and [live grant](shipping/ship.md#auto-ship) before publication.
 The confirmation does not transfer primary board ownership.
 Use the recorded implementation checkout and [normal shipping procedure](shipping/ship.md).
 Serialize final integration. Recheck the live claim and latest target,

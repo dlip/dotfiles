@@ -26,7 +26,9 @@ publication for later.
 - **Delivery.** Choose what [ship](references/shipping/ship.md) should do,
   where changes go, which checks must pass and whether to keep worktrees.
   Shipping is disabled by default. For direct merges, you can opt into
-  [auto-ship](references/shipping/ship.md#auto-ship) for verified PM assignments.
+  [auto-ship](references/shipping/ship.md#auto-ship) for verified PM assignments
+  or [approval levels](../pm/README.md#approval-levels) for individual decisions
+  with temporary PM delegation.
 - **Retrospectives.** Keep reports manual or enable automatic reports for
   substantial work or every team task.
 

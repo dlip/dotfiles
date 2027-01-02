@@ -110,6 +110,21 @@ class BacklogWorkflow(unittest.TestCase):
         transition("Awaiting Ship")
         transition("Done", "--final-summary", "Verified delivery")
 
+    def test_approval_receipts_preserve_levels_and_previous_evidence(self):
+        description = "Keep frame timing.\n\n## Approvals\n- visual L3: Pose\n- ship L2: Merge"
+        self.cli("task", "create", "Pose", "-d", description, "--ac", "Timing matches")
+        decision = "visual L3 accepted by PM at L4 (automatic), grant abc, QA on v1"
+        for note in ("Independent QA passed on v1", decision, "v2 invalidates visual"):
+            task = self.view("task", "TASK-1")
+            self.cli("task", "edit", "TASK-1", "--revision", task["revision"],
+                     "--append-notes", note)
+        task = self.view("task", "TASK-1")
+        self.assertIn(description, task["description"])
+        self.assertIn("Independent QA passed", task["implementationNotes"])
+        self.assertIn(decision, task["implementationNotes"])
+        self.assertIn("invalidates visual", task["implementationNotes"])
+        self.assertEqual(task["acceptanceCriteriaCompleted"], 0)
+
     def test_priority_join_and_checkout_isolation(self):
         self.cli("task", "create", "First", "--priority", "P2", "--ac", "Check first")
         self.cli("task", "create", "Second", "--priority", "P0")

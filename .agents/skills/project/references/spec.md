@@ -33,7 +33,8 @@ Resume matching work at the first unresolved step, preserving prior decisions.
    method. Resolve tasks outside the proposed scope. Include the scope,
    preserved behaviour, feasibility, compatibility, uncertainties,
    milestone and priority changes, direct dependencies and acceptance checks.
-   Explain what to reuse, revise or defer. Resolve review findings and repeat
+   With `levels`, include each [decision and approval level](approvals.md#plan-and-record)
+   in the breakdown, including shipping. Explain what to reuse, revise or defer. Resolve review findings and repeat
    affected planning if the scope changes. Before requesting approval, run
    the [approver check](project.md#specification-approval). Identify the approver and
    tell them which files approval would publish and where. Ask them to
