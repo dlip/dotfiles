@@ -30,6 +30,19 @@ publication for later.
 - **Retrospectives.** Keep reports manual or enable automatic reports for
   substantial work or every team task.
 
+## How setup divides the work
+
+Setup uses a real change from your repository to write [team guidance and
+role briefs](SKILL.md#team-guidance-and-briefs). Small Solo tasks stay
+with the Lead. For Focused and Full tasks, the Lead coordinates specialists,
+resolves shared design decisions and checks the integrated result. Component
+owners diagnose and fix defects. Independent QA and technical reviewers
+verify the work without taking over fixes.
+
+Each role reports the result, blockers and evidence paths in a short
+handoff. The Lead keeps a checkpoint for resuming work. On existing
+projects, setup preserves custom instructions and asks about conflicts.
+
 ## Where settings live
 
 | File in the target repository | Purpose |

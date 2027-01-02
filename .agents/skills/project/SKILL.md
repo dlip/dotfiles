@@ -48,12 +48,10 @@ project. If the target is unclear, resolve ownership before writing.
    Offer automatic reports for all team tasks or substantial ones. Keep
    reports manual by default. Never infer publication authority from
    discovery. Resolve conflicts with project rules before saving.
-3. Trace a change from input through output and tests. Group durable owners
-   around shared contracts and writers. Preserve independent QA and technical
-   review. Record available model preferences without inventing IDs. Use
-   [project.yaml and briefs](references/project.md) for project data.
-   Add a real scheduling example, escalation boundaries and project checks
-   to guidance. Leave per-assignment write permissions with the Lead.
+3. Trace a real change from input through output and tests. Use it to
+   [set up the team](#team-guidance-and-briefs). Record roles, limits and
+   available model preferences in [project.yaml](references/project.md)
+   without inventing IDs.
 4. Preserve the established product guide. For a new baseline, propose
    `docs/product/README.md` as the index of implemented behaviour. Record
    `design.guide` only once the file exists. Keep proposed features separate.
@@ -69,6 +67,34 @@ project. If the target is unclear, resolve ownership before writing.
    owned by this workflow after verifying parity. Preserve unrelated skills.
    Keep shared procedures in the project skill.
 6. Run `check`, review links, tracked and new paths, routing and the diff.
-   Walk through a small change, shared writer conflict, interrupted run,
-   explicit ship and unchanged retry without executing them. Verify repeat
-   setup preserves the result. Report commands, decisions and gaps.
+   Walk through a small change, shared writer conflict, failed QA check,
+   interrupted run, explicit ship and unchanged retry without executing
+   them. Verify repeat setup preserves the result. Report commands, decisions and gaps.
+
+## Team guidance and briefs
+
+Write the project's division of work into `.agents/team/guidance.md` and
+the matching `.agents/team/briefs/<role>.md` files. For migrations, keep
+hand-written instructions and agreed exceptions. Ask before changing a
+conflicting responsibility. Reuse existing sections and role names.
+
+- **Guidance:** Follow the [team modes](../team/SKILL.md#choose-the-mode).
+  Keep Solo work local. For Focused and Full tasks, the Lead coordinates
+  specialists, decides shared interfaces, integrates and checks acceptance.
+  The PM schedules tracked issues and owns live board updates. Name required
+  Lead checks, human decisions and escalation boundaries.
+- **Implementation briefs:** Name the component, shared contracts, test
+  commands and evidence each specialist owns. Keep diagnosis, fixes and
+  regression tests with that owner. The Lead grants write access per task.
+- **Review briefs:** Assign visual comparisons and regression checks to
+  independent QA. Keep technical review independent and read-only. Reviewers
+  report defects and reproduction steps to the Lead, never fix them.
+- **Handoffs:** Specify where each role stores detailed evidence. Request
+  [short summaries](../team/SKILL.md#specialist-handoffs) with candidate,
+  results, evidence paths and blockers. Name one place for the Lead's
+  checkpoint so work can resume without rereading full reports.
+
+Include a scheduling example in guidance using the traced change. Show
+which owners can work in parallel and who writes each shared file. Trace a
+QA finding back to the component owner for a fix, then to independent QA
+for a recheck. Show when the Lead must inspect conflicting evidence directly.
