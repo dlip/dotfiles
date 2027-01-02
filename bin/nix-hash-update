@@ -51,15 +51,17 @@ def inputs(lock):
 
 
 def affected_packages(changed):
-    overlay = (ROOT / "nix/modules/pkgs.nix").read_text()
-    # Use the callPackage bindings so aliases and multiple source inputs work.
-    for name, path, args in re.findall(
-        r"^\s*([\w-]+)\s*=\s*final\.callPackage\s+\.\./(pkgs/\S+)\s*\{([^{}]*)\};",
-        overlay,
-        re.MULTILINE,
-    ):
-        if changed.intersection(re.findall(r"\binputs\.([\w-]+)", args)):
-            yield name, ROOT / "nix" / path
+    # Mirror nix/overlays/packages.nix: sources normally match the directory.
+    root = ROOT / "nix/pkgs"
+    for path in sorted(root.glob("*/package.nix")):
+        name = path.parent.name
+        sources = (
+            {"blood-hex-src", "blood-hex-transcribe"} if name == "blood-hex" else {name}
+        )
+        if changed.intersection(sources):
+            yield name, path
+    if "blood-sound-plugins" in changed:
+        yield "blood-sound-plugins", root / "blood-sound/plugins.nix"
 
 
 def compute_hash(drv):

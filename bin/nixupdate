@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$HOME"
+host=$(hostname -s)
+case "${1:-}" in
+--check) ;;
+--resume | "") ;;
+*)
+  echo 'Usage: nixupdate [--check|--resume]' >&2; exit 2
+  ;;
+esac
+git status --short
+if [[ ${1:-} != --check ]]; then
+  nix eval --no-write-lock-file --raw ".#nixosConfigurations.$host.config.networking.hostName" >/dev/null
+  if (($# == 0)); then
+    if ! git diff --quiet HEAD -- flake.lock; then
+      echo 'flake.lock already has edits. Review them and use --resume to check and build without updating.' >&2
+      exit 1
+    fi
+    nix flake update
+  fi
+  ./bin/nix-hash-update
+fi
+
+nix flake check --no-write-lock-file --all-systems --no-build
+if [[ ${1:-} == --check ]]; then
+  exit 0
+fi
+
+system=$(nix build --no-write-lock-file --no-link --print-out-paths ".#nixosConfigurations.$host.config.system.build.toplevel")
+nix store diff-closures /run/current-system "$system"
+printf '\nTo switch, run:\nsudo nixos-rebuild switch --flake "%s#%s"\n' "$HOME" "$host"

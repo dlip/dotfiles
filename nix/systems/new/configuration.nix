@@ -7,9 +7,20 @@ top@{ self, ... }:
 }:
 {
 
+  programs.remote-touchpad.enable = true;
+
   imports = [
     ./hardware-configuration.nix
     self.modules.nixos.common
+    self.modules.nixos.desktop
+    self.modules.nixos.audio
+    self.modules.nixos.japanese
+    self.modules.nixos.printing
+    self.modules.nixos.virtual-camera
+    self.modules.nixos.usb-tools
+    self.modules.nixos.laptop
+    self.modules.nixos.docker
+    self.modules.nixos.remote-touchpad
     self.modules.nixos.xfce
   ];
 

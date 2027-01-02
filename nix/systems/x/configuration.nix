@@ -9,10 +9,21 @@ top@{ self, ... }:
   ...
 }:
 {
+  programs.remote-touchpad.enable = config.x.extraServices.enable;
+
   imports = [
     ./hardware-configuration.nix
     (import ./extra-services.nix top)
     self.modules.nixos.common
+    self.modules.nixos.desktop
+    self.modules.nixos.audio
+    self.modules.nixos.japanese
+    self.modules.nixos.printing
+    self.modules.nixos.virtual-camera
+    self.modules.nixos.usb-tools
+    self.modules.nixos.laptop
+    self.modules.nixos.docker
+    self.modules.nixos.remote-touchpad
     self.modules.nixos.sops
     self.modules.nixos.umbriel
   ];
@@ -137,7 +148,7 @@ top@{ self, ... }:
       9901
     ];
     allowedUDPPorts = [
-      51820
+      config.networking.wireguard.interfaces.wg0.listenPort
       32412
     ]; # Clients and peers can use the same port, see listenport
   };

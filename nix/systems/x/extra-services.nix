@@ -414,7 +414,6 @@ in
       enable = true;
       plugins = [ pkgs.obs-studio-plugins.droidcam-obs ];
       enableVirtualCamera = true;
-      package = pkgs.obs-studio.override { cudaSupport = true; };
     };
   };
 }

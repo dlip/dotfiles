@@ -44,6 +44,14 @@ rec {
     ./hardware-configuration.nix
     (import ./extra-services.nix top { inherit domain; })
     self.modules.nixos.common
+    self.modules.nixos.desktop
+    self.modules.nixos.audio
+    self.modules.nixos.japanese
+    self.modules.nixos.printing
+    self.modules.nixos.virtual-camera
+    self.modules.nixos.usb-tools
+    self.modules.nixos.laptop
+    self.modules.nixos.docker
     # self.modules.nixos.xfce
     self.modules.nixos.notify-problems
     self.modules.nixos.ssmtp
@@ -54,6 +62,42 @@ rec {
 
   # Media, home automation, cameras, personal apps, AI agents and the downloader.
   dex.extraServices.enable = true;
+
+  assertions = [
+    {
+      assertion =
+        config.services.restic.backups.dex.timerConfig.OnCalendar or null == "daily"
+        && builtins.elem "/media/personal" (config.services.restic.backups.dex.paths or [ ]);
+      message = "dex must back up /media/personal daily.";
+    }
+    {
+      assertion =
+        !extras
+        || lib.all (name: config.containers.${name}.privateNetwork or false) [
+          "downloader"
+          "hermes-agent"
+          "tony-agent"
+        ];
+      message = "dex agent and downloader containers must use private networks.";
+    }
+    {
+      assertion =
+        let
+          prometheus = config.services.prometheus;
+          node = prometheus.exporters.node;
+        in
+        prometheus.enable
+        && node.enable
+        && prometheus.listenAddress == "127.0.0.1"
+        && node.listenAddress == "127.0.0.1"
+        && lib.any (
+          job:
+          job.job_name == "node"
+          && lib.any (group: builtins.elem "127.0.0.1:${toString node.port}" group.targets) job.static_configs
+        ) prometheus.scrapeConfigs;
+      message = "dex must scrape the local node exporter and keep monitoring listeners on loopback.";
+    }
+  ];
 
   fileSystems."/".device = lib.mkForce "/dev/mapper/cryptroot";
 
@@ -123,6 +167,7 @@ rec {
     1234
   ];
   networking.firewall.allowedUDPPorts = [
+    config.networking.wireguard.interfaces.wg0.listenPort
     137
     138
   ];

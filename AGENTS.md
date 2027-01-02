@@ -98,6 +98,6 @@ Always ask the user to run commands that require `sudo`, including `nixos-rebuil
 When the user mentions these you should follow the steps
 
 - `nixupdate`
-  - Update the flake inputs
-  - Do a nixos-rebuild and if it fails try to fix the errors and run again
-  - Tell the user when its successful and show them how to switch to the new version
+  - Run `~/bin/nixupdate` to update inputs, refresh package dependency hashes, evaluate all systems, build the current host and compare closures.
+  - Preserve existing edits. If the lockfile already has changes, ask before updating it. After focused fixes retry with `~/bin/nixupdate --resume`.
+  - Summarize the changes and show the printed switch command. Never activate the system yourself.

@@ -272,7 +272,6 @@ let
     prusa-slicer
     pulsemixer
     qalculate-gtk
-    remote-touchpad
     screenkey
     slack
     tagainijisho

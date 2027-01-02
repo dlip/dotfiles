@@ -366,7 +366,7 @@ in
     services.sparkyfitness = {
       enable = true;
       backendPackage = lib.mkForce (
-        self.inputs.sparkyfitness.packages.${pkgs.system}.sparkyfitness-server.overrideAttrs (old: {
+        self.inputs.sparkyfitness.packages.${pkgs.stdenv.hostPlatform.system}.sparkyfitness-server.overrideAttrs (old: {
           doCheck = false;
           # pnpmDeps = old.pnpmDeps.overrideAttrs {
           #   outputHash = "sha256-X4rEfgxFWYkFvbR723oV2RMA+L6JOTIfhQtsPd6Eh8U=";
@@ -374,7 +374,7 @@ in
         })
       );
       frontendPackage = lib.mkForce (
-        self.inputs.sparkyfitness.packages.${pkgs.system}.sparkyfitness-frontend.overrideAttrs (_: {
+        self.inputs.sparkyfitness.packages.${pkgs.stdenv.hostPlatform.system}.sparkyfitness-frontend.overrideAttrs (_: {
           doCheck = false;
         })
       );

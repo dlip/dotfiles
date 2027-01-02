@@ -147,6 +147,7 @@ rec {
     with pkgs;
     groups.gui
     ++ [
+      remote-touchpad
       jellyfin-desktop
       pavucontrol
       xfce.xfce4-pulseaudio-plugin
