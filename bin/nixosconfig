@@ -1,4 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-sudo nixos-rebuild switch --flake .# "$@" --show-trace
+action=switch
+args=()
+for arg in "$@"; do
+  if [[ $arg == --boot ]]; then
+    action=boot
+  else
+    args+=("$arg")
+  fi
+done
+
+sudo nixos-rebuild "$action" --flake .# "${args[@]}" --show-trace

@@ -4,6 +4,7 @@
 
 Run from `~`. Add new Nix files to Git (or use `git add -N`) before checking.
 
+- `nixosconfig` builds and switches the current host immediately. Use `nixosconfig --boot` to activate on the next boot instead. Other arguments pass through to `nixos-rebuild`.
 - `nixupdate --check` evaluates the active NixOS hosts, Home Manager profiles, exported packages and VM test across both architectures. It does not update inputs or build the systems.
 - `nixupdate` updates the lockfile, refreshes dependency hashes for changed local package inputs, checks everything, builds this host, compares it with `/run/current-system` and prints the switch command. It never activates the build.
 - `nixupdate --resume` skips the lockfile update but retries the hash refresh against `HEAD`. Use after fixing a failure or to build with the existing lockfile.
