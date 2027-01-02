@@ -1,0 +1,6 @@
+[bar.default]
+margin_ends = "0%"
+radius = 0
+
+[location]
+auto_locate = true

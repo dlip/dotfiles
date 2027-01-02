@@ -114,6 +114,8 @@
 !/.config/opencode/oh-my-opencode-slim.json
 !/.config/plex-mpv-shim/
 !/.config/plex-mpv-shim/conf.json
+!/.config/pollen/
+!/.config/pollen/pollen.toml
 !/.config/retroarch/
 !/.config/retroarch/retroarch.cfg
 !/.config/rofi/
