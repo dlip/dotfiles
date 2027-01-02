@@ -50,6 +50,7 @@ class ProjectTest(unittest.TestCase):
         )
         self.assertEqual(cfg["execution"], {"max_teams": 2, "max_workers": 3})
         self.assertEqual(cfg["shipping"]["strategy"], "disabled")
+        self.assertEqual(cfg["shipping"]["authorization"], "explicit")
         self.brief.write_text("# QA\n")
         self.assertNotEqual(data["policy"], project.load(self.root)["policy"])
 
@@ -126,6 +127,9 @@ class ProjectTest(unittest.TestCase):
             "retros: {after_ship: sometimes}",
             "retros: {after_ship: true}",
             "shipping: {strategy: branch}",
+            "shipping: {authorization: true}",
+            "shipping: {authorization: always}",
+            "shipping: {authorization: after-verification}",
             "issues: {backend: mystery}",
             "worktrees: {allowed: 'false'}",
             "design: {create_tasks_on_approval: true}",
@@ -255,6 +259,43 @@ design:
                 self.assertTrue(project.check(data, nested=True)["pm_blockers"])
                 self.assertEqual(project.check(data, True, True)["pm_blockers"], [])
         self.assertEqual(self.git("status", "--porcelain"), "")
+
+    def test_auto_ship_requires_a_published_tracked_direct_merge_policy(self):
+        original = self.tracked_project()
+        self.assertEqual(original["config"]["shipping"]["authorization"], "explicit")
+        policy = self.path.read_text().replace(
+            "shipping:", "shipping:\n  authorization: after-verification"
+        )
+        self.path.write_text(policy)
+        changed = project.load(self.root)
+        self.assertEqual(
+            changed["config"]["shipping"]["authorization"], "after-verification"
+        )
+        self.assertNotEqual(changed["policy"], original["policy"])
+        self.assertIsNotNone(project.target_problem(changed))
+        self.git(
+            "-c",
+            "user.name=Test",
+            "-c",
+            "user.email=test@example.org",
+            "-c",
+            "commit.gpgsign=false",
+            "commit",
+            "-qam",
+            "Enable verified shipping",
+        )
+        self.assertIsNotNone(project.target_problem(changed))
+        self.git("update-ref", "refs/remotes/upstream/main", "HEAD")
+        self.assertIsNone(project.target_problem(project.load(self.root)))
+        for before, after in (
+            ("direct-merge", "pull-request"),
+            ("backend: backlog", "backend: none"),
+            ("allowed: true", "allowed: false"),
+            ("baseline:", "other:"),
+        ):
+            with self.subTest(before=before), self.assertRaises(ValueError):
+                self.path.write_text(policy.replace(before, after))
+                project.load(self.root)
 
     def test_unpublished_policy_and_changed_push_url_block_dispatch(self):
         data = self.tracked_project()

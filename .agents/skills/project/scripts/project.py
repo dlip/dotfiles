@@ -131,9 +131,10 @@ def load(start=".", *, require_approver=False):
         strategy in ("disabled", "branch", "pull-request", "direct-merge", "custom"),
         "Unknown shipping strategy",
     )
+    authorization = ship.setdefault("authorization", "explicit")
     require(
-        ship.setdefault("authorization", "explicit") == "explicit",
-        "Only explicit shipping is supported",
+        authorization in ("explicit", "after-verification"),
+        "shipping.authorization must be explicit or after-verification",
     )
     if strategy == "custom":
         resource(".agents/team/guidance.md")
@@ -171,6 +172,12 @@ def load(start=".", *, require_approver=False):
         type(auto) is bool and (not auto or backend == "backlog"),
         "Automatic issue creation requires Backlog.md",
     )
+    if authorization == "after-verification":
+        require(
+            strategy == "direct-merge" and backend == "backlog" and trees["allowed"],
+            "Auto-ship requires direct-merge, Backlog.md and isolated worktrees",
+        )
+        text(design.get("baseline"), "design.baseline")
     if auto or require_approver or "approver" in design:
         text(design.get("approver"), "design.approver")
     if backend == "backlog":

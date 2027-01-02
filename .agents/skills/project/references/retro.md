@@ -29,9 +29,10 @@ deliveries on a settings change.
    private notes and relevant scratch evidence available. Record feedback
    from the user, what changed and which checks had to be repeated. Do not
    finalize at handoff or Awaiting Ship.
-2. **Wait for explicit ship authorization.** Follow [Ship](shipping/ship.md).
-   Do not write or commit the automatic retro before the user authorizes
-   `ship`. Once authorized and the reviewed implementation commit is verified
+2. **Wait for shipping authorization.** Follow [Ship](shipping/ship.md).
+   Require explicit user authorization or the completed [auto-ship
+   checks](shipping/ship.md#auto-ship) before writing or committing the retro.
+   Once authorized and the reviewed implementation commit is verified
    on the feature branch, record the retro on that same worktree so it ships
    with the feature.
 3. **Use the same Lead session and feature worktree before pushing/merging.**

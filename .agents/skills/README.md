@@ -29,8 +29,8 @@ and acceptance checks together. Already have a specification? Use
 
 - **Without a tracker**, send `$team implement <task>` for the agreed work.
 - **With Backlog.md**, use `$pm status` to check readiness and `$pm run` to
-  assign eligible issues. Each Lead verifies their change and waits at
-  **Awaiting Ship** for your decision.
+  assign eligible issues. By default each Lead waits for your decision at
+  **Awaiting Ship**.
 
 **For a release**, use `$pm roadmap` to review priorities and `$pm spec` for
 each feature. Run approved work in dependency order, then use `$pm retro`
@@ -40,8 +40,9 @@ to review the milestone. Use `$team retro` for one task.
 
 If shipping is configured, approving the plan can publish the agreed planning files.
 Implementation starts with a team request or PM dispatch. Shipping the
-implementation requires your explicit request.
+implementation requires your explicit request unless you opted into
+[auto-ship](project/references/shipping/ship.md#auto-ship) for verified PM assignments.
 
 Use `$team review` for a read-only assessment at any point. On tracked
 work, [independent review](pm/README.md#run-approved-work) happens automatically
-before the Lead asks you to ship.
+before delivery. Required human approvals still apply.

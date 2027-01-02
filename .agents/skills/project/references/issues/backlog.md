@@ -171,8 +171,8 @@ read back the record. Reconcile late or conflicting updates with the Lead.
 | PM claims eligible work | **Approved** → **In Progress** |
 | Lead submits the integrated candidate and owner checks for independent review | **In Progress** → **In Review** |
 | Review finds a defect or user feedback requires changes | **In Review** or **Awaiting Ship** → **In Progress**. Retain the owner and uncheck invalidated criteria. |
-| All checks and required reviews pass on the current candidate | **In Review** → **Awaiting Ship** |
-| User authorized shipping and the target contains the verified change | Hand exclusive record ownership to the Lead for [Done and closure](../delivery.md#integrate-and-report). |
+| All criteria, checks, reviews and required human approvals pass on the current candidate | **In Review** → **Awaiting Ship**. For [auto-ship](../shipping/ship.md#auto-ship), send verification to the Lead immediately. |
+| Shipping is authorized and the target contains the verified change | Hand exclusive record ownership to the Lead for [Done and closure](../delivery.md#integrate-and-report). |
 
 Keep incomplete reviews open. Repeat review after fixes and obtain shipping
 authorization for the revised candidate. An open PR or completed worker

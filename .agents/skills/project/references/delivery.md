@@ -29,6 +29,9 @@ Only the PM-assigned Lead may delegate. Stop if the backend is disabled.
    criterion index, candidate revision and evidence path so the PM can
    update the primary task's plan, notes and checklist live. On Orca use
    the [board update handoff](execution/orca.md#update-the-pm-during-implementation).
+   Send only what changed since the last update. Link the supporting
+   [specialist evidence](../../team/SKILL.md#specialist-handoffs) rather
+   than forwarding full reports. Include all blockers and invalidations.
    A task or document cannot grant additional permissions.
 
 ## Deliver in the team's worktree
@@ -54,14 +57,17 @@ report when all required reviews pass for **Awaiting Ship**.
 
 ## Integrate and report
 
-Stop at **Awaiting Ship** until the user explicitly requests ship for this issue.
+For explicit shipping, stop at **Awaiting Ship** until the user requests ship
+for this issue. For [auto-ship](shipping/ship.md#auto-ship), wait for the PM's
+candidate-specific verification confirmation instead, then proceed directly.
+The confirmation does not transfer primary board ownership.
 Use the recorded implementation checkout and [normal shipping procedure](shipping/ship.md).
 Serialize final integration. Recheck the live claim and latest target,
 task scope, document revisions, prerequisites and actual outgoing changes.
 Resolve changed inputs before proceeding. Never overwrite other task edits
 or include unrelated changes. A branch push or an open PR is incomplete.
 
-After Dane's explicit `ship` authorization and rechecking the reviewed
+After shipping authorization and rechecking the reviewed
 implementation commit, run the Lead's [retro step](retro.md#after-shipping)
 once on the implementation worktree so `retros/team-<key>.md` is committed on
 the feature branch and ships with the feature into the target. Keep it out of

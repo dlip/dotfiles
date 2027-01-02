@@ -1,9 +1,10 @@
 # Ship
 
-Only an explicit user request authorizes implementation shipment. Accept
-standalone `ship` case-insensitively in an active team chat. Setup,
-discussion, completion and worker reports trigger neither publication nor
-the retrospective. Explicit plan approval by the [verified approver](../project.md#specification-approval) in
+Implementation shipment requires an explicit user request unless the
+[verified task policy](#auto-ship) below applies. Accept standalone `ship`
+case-insensitively in an active team chat. Setup, discussion, completion
+and worker reports alone never authorize publication or a retrospective.
+Explicit plan approval by the [verified approver](../project.md#specification-approval) in
 `$pm spec` authorizes shipping only the approved planning files
 (specifications, tasks, milestone and agreed roadmap updates) without a
 retrospective; it never authorizes implementation edits or code shipment.
@@ -12,6 +13,30 @@ only its own report under the selected strategy.
 Respect the project's approver and stricter rules.
 Stop immediately for disabled or missing policy. For assigned work only
 the assigned Lead may ship. Follow [delivery](../delivery.md) as well.
+
+## Auto-ship
+
+`shipping.authorization: after-verification` is a standing instruction for
+PM-assigned Backlog issues only. It must be explicitly agreed by the user,
+published on the trusted target and recorded with the assignment. A local
+edit cannot authorize itself. Keep other implementation work and changes
+to shipping authority on explicit shipping.
+Honour holds, revocations and stricter project rules immediately.
+
+1. The PM checks the exact candidate, all acceptance criteria, required
+   tests, independent reviews and evidence of every required human decision
+   (including visual sign-off). Missing evidence, open questions, blockers
+   or changed inputs stop delivery. Never infer approval from automation.
+2. Record **Awaiting Ship** on the primary board. Without waiting for a
+   separate user command, return the verified task ID, owner, candidate
+   commit, board revision, target and policy fingerprint to the original
+   Lead. This confirms verification, not a new user instruction.
+3. Only that Lead may proceed, once, after matching the confirmation to the
+   live assignment and fetched policy under the integration lock. Invalidate
+   stale confirmations; reconcile changes, recheck affected evidence and
+   get a fresh PM confirmation. On retry, verify existing delivery first.
+
+## Delivery checks
 
 1. Verify the [agreed destination](../project.md#reviewed-inputs), fetch
    when applicable and check current branch, upstream, relevant worktrees,

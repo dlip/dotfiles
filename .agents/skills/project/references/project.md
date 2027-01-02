@@ -45,7 +45,7 @@ worktrees:
 - [`retros.after_ship`](retro.md#after-shipping) controls automatic reports
   for tasks led through `$team`. Choose `manual` (default), `substantial`
   or `all`. This setting never authorizes shipping; when enabled, the Lead
-  commits the retrospective on the feature worktree after explicit ship
+  commits the retrospective on the feature worktree after shipping
   authorization so it ships with the feature. Explicit team and PM
   retrospectives remain available in every mode.
 - `issues.backend` defaults to `none`. For `backlog` use the board's own
@@ -53,7 +53,10 @@ worktrees:
   Set `design.guide` to a root-relative product guide,
   `design.baseline` to the approved full commit ID and
   `design.create_tasks_on_approval` to a boolean (default false).
-- `shipping.strategy` defaults to `disabled`. Set `authorization: explicit`.
+- `shipping.strategy` defaults to `disabled`. `shipping.authorization` defaults
+  to `explicit`. With the user's agreement, tracked direct-merge projects with
+  a baseline and isolated worktrees can opt into
+  [`after-verification`](shipping/ship.md#auto-ship) for PM assignments.
   For `branch`, `pull-request` and `direct-merge` record `remote` and
   `trusted_url`. Include `base` for PRs, integration and tracked work.
   Use `lock` for an existing integration lock filename. Document project

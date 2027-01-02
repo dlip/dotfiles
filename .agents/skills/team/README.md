@@ -39,9 +39,16 @@ The review leaves files and issue status unchanged.
 | Focused | A bounded change with one technical owner | The owner verifies the change and independent QA checks the outcome. |
 | Full | Shared interfaces, multiple components or high-impact work | The team proves a representative slice, then independently reviews and tests the integrated change. |
 
-The Lead can parallelize independent work while keeping one writer per file.
-Missing required reviews block sign-off. After a fix, the team repeats the
-affected checks.
+In Focused and Full work the Lead decides shared interfaces, integrates
+changes and checks acceptance. Specialists diagnose and fix their own
+components. Independent QA checks regressions and visual changes. Each
+owner sends a [short handoff](SKILL.md#specialist-handoffs) with results
+and paths to the detailed evidence.
+
+For example, if QA spots a low blade strike, the Lead sends the comparison
+to the animation owner. That owner diagnoses and fixes the motion. QA
+then compares the corrected frames independently. The Lead resolves any
+conflicting findings and keeps required user approvals open until granted.
 
 ## Commands in a team chat
 
@@ -62,8 +69,10 @@ The [shipping policy](../project/references/shipping/ship.md) can push the
 current branch, open a PR, merge directly, run a custom procedure or disable
 shipping. For [PM assignments](../project/references/delivery.md), an open
 PR leaves the issue awaiting integration. **Done** requires verified delivery
-and closure on the trusted target.
+and closure on the trusted target. With [auto-ship](../project/references/shipping/ship.md#auto-ship),
+the assigned Lead proceeds after PM verification, including any required
+human approvals, without a separate `ship` command.
 
 If [automatic retrospectives](../project/references/retro.md) are enabled,
-the Lead commits the report on the feature branch after you authorize
-shipping so it travels with the change.
+the Lead commits the report on the feature branch once shipping is
+authorized so it travels with the change.

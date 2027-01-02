@@ -61,8 +61,10 @@ Production code stays unchanged and no feature tasks are created.
    and uses backlog priority within each group.
 3. Each issue gets a separate [Team Lead](../team/README.md) and worktree.
    The PM records progress and verified acceptance criteria on the primary board.
-4. Review each issue at **Awaiting Ship**. Request changes or authorize
-   shipping for that issue. Dependents stay blocked until the implementation
+4. At **Awaiting Ship**, request changes or authorize shipping. With
+   [auto-ship](../project/references/shipping/ship.md#auto-ship), the PM
+   confirms verification to the Lead without a separate ship prompt.
+   Dependents stay blocked until the implementation
    and **Done** record are verified on the target.
 
 **Draft → Approved → In Progress → In Review → Awaiting Ship → Done**

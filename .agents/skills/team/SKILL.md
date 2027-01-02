@@ -83,7 +83,9 @@ tests to add, implementation steps, validation commands and evidence to
 collect. Keep the plan with the assignment. For a small fix a brief plan
 in chat is enough. Apply the modes, scheduling and verification below.
 Update the product guide when documented behaviour changes. Return the
-verified result for feedback and wait for explicit shipping authorization.
+verified result for feedback. Wait for explicit shipping authorization
+unless the tracked assignment qualifies for [auto-ship](../project/references/shipping/ship.md#auto-ship).
+In that case proceed on the PM's verified candidate confirmation.
 
 ## Choose the mode
 
@@ -97,10 +99,17 @@ keep the work read-only.
 | Focused | One bounded change with one technical owner | Owner verifies the change. Independent QA checks the affected outcome. |
 | Full | Cross-component changes, shared contracts or high-impact work | Review new interfaces early, prove a representative slice before expansion and review the combined result. |
 
-The Lead owns direction, interface decisions, integration and
-acceptance. Keep one continuing owner for each shared implementation.
-Preserve the user's decision rights. A team assignment adds no permission
-to publish, commit or perform external actions.
+In Focused and Full work, the Lead coordinates architecture, interface
+decisions, integration and acceptance. Specialists propose implementation
+details and own diagnosis, fixes and regression tests for their components.
+Send a defect and its reproduction to the same owner before investigating
+it yourself. Independent QA owns visual comparisons and regression checks;
+reviewers report findings without fixing them. The PM owns tracked task
+scheduling and board updates; the Lead schedules specialists.
+
+Preserve the user's decision rights and any project-required Lead checks.
+A team assignment adds no permission to publish, commit or perform external
+actions.
 
 ## Schedule automatically
 
@@ -120,19 +129,36 @@ of scope. No keyword is needed. Honour explicit sequencing and worker limits.
    conflicting write or an exclusive resource. Use a sample contract to
    unblock consumers where possible. Give each worker private test outputs.
 4. Brief each worker with the original goal, owned deliverable, allowed
-   paths and commands, invariants, evidence and stop condition. Reuse
-   the owner for related fixes. Use the resolved role settings from
+   paths and commands, invariants, [handoff format](#specialist-handoffs)
+   and stop condition. Link shared inputs rather than copying reports.
+   Use the resolved role settings from
    project.yaml and the selected provider's fallback rules. Report
    actual routing. Never delegate beyond the current assignment.
    When automatic retros are enabled, ask each specialist and reviewer
    to include a brief reflection in their normal handoff before release.
    Keep notes with the evidence through feedback, fixes and shipping.
-5. Inspect results before releasing dependents. Start newly ready work
-   without waiting for unrelated tasks. Keep a recoverable record of
-   assignments, evidence, remaining checks and unresolved ownership.
-   If interrupted, verify ownership and the actual state before resuming.
-   If delegation is unavailable, do permitted work locally and identify
-   any missing independent review.
+5. Verify results before releasing dependents. Start newly ready work
+   without waiting for unrelated tasks. Keep one short checkpoint in the
+   existing assignment record or private scratch: candidate, owners and
+   dispatch IDs, decisions, evidence paths, open gates and next action.
+   After interruption or context compaction, reconcile this with live
+   ownership, workspace and target before resuming. If delegation is
+   unavailable, do permitted work locally and flag missing reviews.
+
+## Specialist handoffs
+
+Ask each specialist and reviewer for a short summary (aim for 150 words
+or fewer). Include the outcome, candidate or input identity, changed paths,
+checks and decisive measurements, evidence paths, and any blocker or next
+decision. Keep full logs, captures and analysis in the project's evidence
+directory. Never omit a blocker to meet the length target.
+
+The Lead checks coverage and candidate identity against the integrated
+diff and verifies the cited evidence is accessible. Reuse matching results.
+Ask the owner for missing proof. Open only the relevant excerpts or frames
+when evidence conflicts, an integration decision needs them or project
+rules require direct inspection. Avoid replaying entire transcripts or
+rerunning passing checks on unchanged inputs.
 
 ## Verify and review
 

@@ -64,7 +64,7 @@ With no tracker, stop before dispatch.
    across teams. Recheck eligibility immediately before each claim.
 4. Claim one issue per Lead using the backend procedure. Pass
    `$team implement <id>`, the [team skill](../team/SKILL.md), the approved inputs and claim, limits,
-   target, review requirements and [delivery rules](../project/references/delivery.md).
+   target, shipping authorization mode, review requirements and [delivery rules](../project/references/delivery.md).
    For Orca, include the PM's Run ID for [board updates](../project/references/execution/orca.md#update-the-pm-during-implementation).
    Verify the receipt and actual initial child HEAD before edits. Keep the
    claim on uncertain launch. Release only a confirmed non-start.
@@ -75,8 +75,10 @@ With no tracker, stop before dispatch.
    Lead for closure. Apply the [review and rework transitions](../project/references/issues/backlog.md#reconcile-progress)
    to the current candidate. Route questions to the user, changed
    scope to [`$pm spec`](../project/references/spec.md#feature-specification), and replies
-   through the original assignment. Relay only explicit user delivery instructions. Never issue
-   ship on the user's behalf. Check the result even after a worker exits.
+   through the original assignment. For [auto-ship](../project/references/shipping/ship.md#auto-ship),
+   send the verified candidate confirmation to the assigned Lead immediately
+   at Awaiting Ship. Otherwise relay only explicit user delivery instructions.
+   Never issue ship on the user's behalf. Check the result even after a worker exits.
 6. After verified closure, [update the roadmap](../project/references/roadmap.md#update)
    if an outcome changed. Recompute readiness. Resume pending synchronization
    or cleanup without a new assignment. Use `$pm run` to resume when

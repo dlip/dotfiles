@@ -47,6 +47,12 @@ the receipt's recovery instructions and flag it for reconciliation. Never
 poll or use `worker_done` for progress. The PM checks the active owner and
 revision before [updating the board](../issues/backlog.md#reconcile-progress).
 
+For [auto-ship](../shipping/ship.md#auto-ship), after reporting final review
+results, end the turn and wait for PM verification. The PM sends the
+candidate confirmation with `orchestration send --environment local --type handoff`
+to the original `dispatch:<id>`. Do not use `worker_done` or start a new
+assignment between verification and delivery.
+
 ## Start a Lead
 
 If team.lead specifies a route, verify the active Orca Lead against the

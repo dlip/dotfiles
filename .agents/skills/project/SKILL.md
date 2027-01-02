@@ -40,7 +40,10 @@ project. If the target is unclear, resolve ownership before writing.
    In the same exchange ask **What should ship do in this project?** Offer
    [current branch, open PR, direct merge, custom or disabled](references/shipping/ship.md).
    Name detected destinations and confirm the actual choice, target, stopping
-   point, verification and cleanup. Preserve the project's
+   point, verification and cleanup. Default to explicit authorization. Only
+   enable [auto-ship](references/shipping/ship.md#auto-ship) on explicit opt-in;
+   record required human gates and the user's decision in project guidance.
+   Preserve the project's
    [post-ship retro policy](references/retro.md#after-shipping).
    Offer automatic reports for all team tasks or substantial ones. Keep
    reports manual by default. Never infer publication authority from
