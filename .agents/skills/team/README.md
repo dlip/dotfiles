@@ -45,10 +45,12 @@ components. Independent QA checks regressions and visual changes. Each
 owner sends a [short handoff](SKILL.md#specialist-handoffs) with results
 and paths to the detailed evidence.
 
-For example, if QA spots a low blade strike, the Lead sends the comparison
-to the animation owner. That owner diagnoses and fixes the motion. QA
-then compares the corrected frames independently. The Lead resolves any
-conflicting findings and keeps required user approvals open until granted.
+[Specialists talk directly](SKILL.md#direct-coordination) by default.
+For example, QA records a low blade strike, alerts the Lead and sends the
+matched frames straight to the active animation owner. The Lead coordinates
+the fix and a fresh independent comparison. If the owner is no longer
+active, the Lead routes the finding. Required user approvals stay open
+until granted.
 
 ## Commands in a team chat
 

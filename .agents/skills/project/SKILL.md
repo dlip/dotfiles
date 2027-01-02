@@ -86,9 +86,14 @@ conflicting responsibility. Reuse existing sections and role names.
 - **Implementation briefs:** Name the component, shared contracts, test
   commands and evidence each specialist owns. Keep diagnosis, fixes and
   regression tests with that owner. The Lead grants write access per task.
+- **Peer communication:** In guidance and briefs, default to
+  [direct coordination](../team/SKILL.md#direct-coordination) for technical
+  questions. Name related roles, not session IDs. Route unavailable peers,
+  disputed contracts and blockers to the Lead.
 - **Review briefs:** Assign visual comparisons and regression checks to
   independent QA. Keep technical review independent and read-only. Reviewers
-  report defects and reproduction steps to the Lead, never fix them.
+  record findings independently, alert the Lead and share reproductions
+  with active owners unless the review is blind. They never fix defects.
 - **Handoffs:** Specify where each role stores detailed evidence. Request
   [short summaries](../team/SKILL.md#specialist-handoffs) with candidate,
   results, evidence paths and blockers. Name one place for the Lead's

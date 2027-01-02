@@ -102,10 +102,10 @@ keep the work read-only.
 In Focused and Full work, the Lead coordinates architecture, interface
 decisions, integration and acceptance. Specialists propose implementation
 details and own diagnosis, fixes and regression tests for their components.
-Send a defect and its reproduction to the same owner before investigating
-it yourself. Independent QA owns visual comparisons and regression checks;
-reviewers report findings without fixing them. The PM owns tracked task
-scheduling and board updates; the Lead schedules specialists.
+Independent QA owns visual comparisons and regression checks. Reviewers
+report findings without fixing them. The PM schedules tracked issues and
+owns live board updates. The Lead schedules specialists and routes fixes
+to the original owner.
 
 Preserve the user's decision rights and any project-required Lead checks.
 A team assignment adds no permission to publish, commit or perform external
@@ -130,8 +130,8 @@ of scope. No keyword is needed. Honour explicit sequencing and worker limits.
    unblock consumers where possible. Give each worker private test outputs.
 4. Brief each worker with the original goal, owned deliverable, allowed
    paths and commands, invariants, [handoff format](#specialist-handoffs)
-   and stop condition. Link shared inputs rather than copying reports.
-   Use the resolved role settings from
+   and stop condition. Include [peer contacts](#direct-coordination) for
+   shared work. Link inputs rather than copying reports. Use settings from
    project.yaml and the selected provider's fallback rules. Report
    actual routing. Never delegate beyond the current assignment.
    When automatic retros are enabled, ask each specialist and reviewer
@@ -144,6 +144,27 @@ of scope. No keyword is needed. Honour explicit sequencing and worker limits.
    After interruption or context compaction, reconcile this with live
    ownership, workspace and target before resuming. If delegation is
    unavailable, do permitted work locally and flag missing reviews.
+
+## Direct coordination
+
+By default, ask the active specialist who owns the component directly
+about technical details, existing interfaces, fixtures or reproductions.
+The Lead shares relevant roles, ownership and live addresses for the same
+assignment when available. Use the selected provider's messaging procedure.
+If direct contact is unavailable, uncertain or restricted, go through the
+Lead. Never start or reactivate a peer, assign work or change write access.
+
+Keep routine exchanges between peers. Summarize decisions and dependencies
+in the next handoff. Raise blockers, contradictory evidence, ownership
+conflicts and proposed contract changes with the Lead immediately. The
+Lead resolves architecture and integration questions and takes scope,
+priority and human decisions to the PM or user.
+
+Reviewers record their own findings first. Report failures to the Lead
+without waiting for a response from the owner. Share reproduction steps
+and evidence directly with the active owner, not a proposed verdict.
+Keep blind reviews isolated. A message never unfreezes a candidate:
+the Lead coordinates fixes and fresh independent rechecks.
 
 ## Specialist handoffs
 

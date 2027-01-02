@@ -25,6 +25,27 @@ guide is unavailable, report that limitation before dispatch.
   Preserve partial work and verify ownership and termination before a
   retry or reassignment. Never infer exit from silence or elapsed time.
 
+## Direct specialist messages
+
+For [peer questions](../../../team/SKILL.md#direct-coordination), the Lead
+shares the relevant live Dispatch IDs from start receipts in the brief or
+a private assignment roster. Refresh contacts after retries and handoffs.
+Confirm the peer belongs to the same active assignment and Run. Do not
+guess from a role name or workspace. Use a targeted question, not a group
+broadcast or a follow-up that might restart a finished worker:
+
+```sh
+orca orchestration send --environment local --type question \
+  --to "dispatch:$peer_dispatch_id" --subject 'Fixture clarification' \
+  --body-file "$question" --json
+```
+
+Check the receipt. Answer via `orca orchestration reply --environment local
+--id <message_id> --body-file <answer_file> --json`. If blocked, end the
+turn for the reply. Use `ask` for the coordinator, not peers. If routing
+is refused or uncertain, preserve the receipt and escalate to the Lead
+without resending. Only the Lead resumes a settled specialist.
+
 ## Update the PM during implementation
 
 The PM supplies the issue ID and the ID of the Run that dispatched the Lead.

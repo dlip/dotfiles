@@ -11,6 +11,11 @@ For each role use the configured route when selectable and permitted.
 Otherwise use the available native agent and its defaults. Report actual
 routing and unobservable settings. Keep one owner for related follow-ups.
 
+For [direct coordination](../../../team/SKILL.md#direct-coordination), share
+verified same-assignment peer handles only when the harness permits
+worker-to-worker messaging. Otherwise route questions through the Lead.
+Never use another worker's terminal or start a replacement to pass a message.
+
 For PM implementation dispatch, verify that isolated workspaces can start at the recorded
 target. Prefer harness worktrees. When permitted, a fallback is
 `git worktree add -b "$topic" "$path" "$target"` with a fresh dedicated

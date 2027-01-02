@@ -39,6 +39,8 @@ resolves shared design decisions and checks the integrated result. Component
 owners diagnose and fix defects. Independent QA and technical reviewers
 verify the work without taking over fixes.
 
+Specialists ask each other technical questions directly when supported.
+The Lead handles blockers, shared decisions and unavailable peers.
 Each role reports the result, blockers and evidence paths in a short
 handoff. The Lead keeps a checkpoint for resuming work. On existing
 projects, setup preserves custom instructions and asks about conflicts.
