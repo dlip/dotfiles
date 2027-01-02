@@ -56,9 +56,9 @@ def fingerprint(inputs):
     return digest.hexdigest()
 
 
-def reviewed_inputs(root, policy, files, guide):
+def reviewed_inputs(root, policy, files, guide, controls, stage):
     """Keep grants independent of reference material and test instructions."""
-    checks = {}
+    checks = {"development": stage.encode()}
     docs = {}
     # These dedicated tails can require checks, never grant permissions.
     boundaries = {
@@ -70,8 +70,13 @@ def reviewed_inputs(root, policy, files, guide):
         authority = {}
         for path in paths:
             name = path.relative_to(base).as_posix()
+            if name == ".agents/project.yaml":
+                authority[name] = controls
+                continue
             content = path.read_bytes()
-            if name.startswith(".agents/team/briefs/"):
+            if name == "project/references/development.md" or name.startswith(
+                ".agents/team/briefs/"
+            ):
                 checks[name] = content
             elif name in boundaries:
                 prefix, marker, tail = content.partition(boundaries[name])
@@ -133,6 +138,13 @@ def load(start="."):
         return path
 
     cfg = read_yaml(resource(".agents/project.yaml"))
+    stage = cfg.pop("development", "prototype")
+    require(
+        stage in ("prototype", "alpha", "production"),
+        "Expected development: prototype, alpha or production",
+    )
+    # Pin all other settings before adding defaults and resolved brief metadata.
+    controls = json.dumps(cfg, sort_keys=True).encode()
     require(
         type(cfg.get("version")) is int and cfg["version"] == 1,
         "Unsupported project configuration version (expected 1)",
@@ -150,6 +162,7 @@ def load(start="."):
             raise ValueError(f"Unknown project field {key}.{field}")
         return values
 
+    cfg["development"] = stage
     limits = section("execution")
     for key, default in (("max_teams", 2), ("max_workers", 3)):
         n = limits.setdefault(key, default)
@@ -251,7 +264,7 @@ def load(start="."):
         "vision": planning_file("VISION.md"),
         "roadmap": planning_file("ROADMAP.md"),
         "config": cfg,
-        **reviewed_inputs(root, policy, files, guide),
+        **reviewed_inputs(root, policy, files, guide, controls, stage),
         "dispatch_paused": dispatch_paused(
             Path(
                 command(

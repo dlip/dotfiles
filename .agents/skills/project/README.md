@@ -9,11 +9,20 @@ configuration, even when it sits inside a larger dotfiles checkout.
 | --- | --- |
 | `$project` | Show the team, policies, planning documents and missing setup. |
 | `$project setup` | Create or migrate the configuration and check the result. |
+| `$project stage` / `$project stage alpha` | Show the development stage / change it locally. |
 | `$project check` | Check local tools, role briefs, tracker and execution capabilities. |
 
-The first and last commands are read-only. Setup asks about missing
+`$project`, `$project stage` without a value and `$project check` are read-only. Setup asks about missing
 decisions, preserves existing choices and leaves implementation and
 publication for later.
+
+## Development stage
+
+Set `development: prototype` in `.agents/project.yaml` or use `$project stage prototype`.
+[Prototype](references/development.md) favours quick, reversible experiments.
+Use `alpha` for feature coverage and `production` for release regression checks.
+Changing stage doesn't change approved requirements, delegation or shipping.
+Setup defaults to prototype.
 
 ## Decisions during setup
 

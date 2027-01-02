@@ -24,6 +24,11 @@ Exclude PM-only activity, individual worker replies, setup, status, planning,
 review-only requests and publishing reports alone. Never backfill earlier
 deliveries on a settings change.
 
+For `manual`, skip the automatic steps below, including reflection requests.
+Use [stage guidance](development.md) for short informal notes. If a report
+is already an explicit deliverable, follow [save and verify](#save-and-verify)
+after shipment authorization and include it with the reviewed topic.
+
 1. **Collect during work.** Ask original participants for one success, one
    source of delay or error and one change to try in their handoffs. Keep
    private notes and relevant scratch evidence available. Record feedback

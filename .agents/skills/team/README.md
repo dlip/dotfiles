@@ -33,15 +33,20 @@ The review leaves files and issue status unchanged.
 
 ## How the Lead chooses a team
 
+The [development stage](../project/references/development.md) sets review
+depth. In prototype, the Lead can try a reversible change directly and show
+the result. Expect independent checks on high-risk changes and whenever
+the agreed task or project requires them.
+
 | Mode | When it fits | Verification |
 | --- | --- | --- |
 | Solo | Routine documentation or isolated low-risk work | The Lead runs the applicable checks. |
-| Focused | A bounded change with one technical owner | The owner verifies the change and independent QA checks the outcome. |
-| Full | Shared interfaces, multiple components or high-impact work | The team proves a representative slice, then independently reviews and tests the integrated change. |
+| Focused | A bounded change with one technical owner | The owner verifies the change. Independent QA checks the outcome when required. |
+| Full | Complex shared interfaces, cross-system risks or high-impact work | The team proves a representative slice, then independently reviews and tests the integrated change. |
 
 In Focused and Full work the Lead decides shared interfaces, integrates
 changes and checks acceptance. Specialists diagnose and fix their own
-components. Independent QA checks regressions and visual changes. Each
+components. Where required, QA independently checks regressions and visuals. Each
 owner sends a [short handoff](SKILL.md#specialist-handoffs) with results
 and paths to the detailed evidence.
 

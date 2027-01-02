@@ -14,6 +14,8 @@ Codex syntax. Send each command as a separate message.
 Run `$project` to see the current setup. If configuration is missing, run
 `$project setup` to choose the team, issue tracker and shipping policy.
 Use `$project check` to see which workflows are available.
+Start with [prototype](project/references/development.md) for fast experiments.
+Use `$project stage alpha` or `$project stage production` as the project matures.
 
 ## Choose a workflow
 

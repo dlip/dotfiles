@@ -47,9 +47,12 @@ If requirements change, pause affected work, send the question through
 the PM and resume only against the reviewed revision.
 
 When owner checks pass, send the PM the integrated candidate revision and
-evidence for [In Review](issues/backlog.md#reconcile-progress). Run Focused
-or Full [team review](../../team/SKILL.md#verify-and-review) with independent
-QA on that candidate. Send blocking findings, invalidated checks and user
+evidence for [In Review](issues/backlog.md#reconcile-progress). Apply
+[stage and risk](development.md) to [team review](../../team/SKILL.md#verify-and-review).
+For a bounded prototype the Lead can check the candidate directly; the PM
+checks the evidence and decisions. Never call owner checks independent QA.
+Run all required reviews on the same candidate. Separate advisory notes
+from blockers. Send blocking findings, invalidated checks and user
 rework requests to the PM for **In Progress**. Fix with the same owners
 and resubmit the revised candidate. Only the PM records review transitions.
 Check the combined candidate, preserve evidence and distinguish staged
@@ -63,9 +66,10 @@ A dispatch pause does not stop this assignment.
 
 **Lead:** Commit only reviewed work on the assigned topic. Return the
 candidate, branch, worktree, task and document revisions, checks and risks.
-After the PM records the ship decision, prepare the required [team retro](retro.md#after-shipping)
-locally in the same session. Return the final tip, implementation ID, retro
-path or skip reason, and confirmation that all writers stopped. Keep the
+If no report is due, include the skip reason and final tip now. Otherwise
+prepare the [team retro](retro.md#after-shipping) locally in the same session
+after the PM records the ship decision, then return the report path and
+final tip. In either case confirm the implementation ID and that all writers stopped. Keep the
 checkout available for the PM. Never publish, merge into the base, take the
 primary record or perform cleanup. On rework, resume only at the PM's request.
 

@@ -17,13 +17,16 @@ Resume matching work at the first unresolved step, preserving prior decisions.
    tracker use project notes and existing plans. Check relevant earlier
    [retrospectives](retro.md) for lessons the Lead can use. Distinguish
    experiments the user accepted from suggestions still awaiting review.
-2. Work out the intended outcome, constraints, alternatives and unresolved
+2. Apply the [development stage](development.md). In prototype name one
+   decision this experiment informs, the shortest way to try it and what
+   can safely break. Avoid future-proofing as an acceptance criterion.
+   Work out the intended outcome, constraints, alternatives and unresolved
    decisions with the user. Use the [specification format](#specification-format)
    in chat or in a clearly marked draft.
    Preserve the current specification and active assignments.
 3. **Before approval**, automatically request [`$team breakdown <spec>`](../../team/SKILL.md#breakdown)
    from a separate Lead using the [configured route](execution/check.md).
-   Pass the exact draft and revision, relevant vision principles, roadmap
+   Pass the stage, exact draft and revision, relevant vision principles, roadmap
    impact, existing work and open questions. Reuse a completed independent
    breakdown if its scope, inputs and evidence still match. Keep this step
    read-only. If review is unavailable, label any suggested

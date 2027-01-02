@@ -24,11 +24,12 @@ require the user's explicit ship decision. Changes to shipping authority
 always require an explicit user request.
 Honour holds, revocations and stricter project rules immediately.
 
-1. The PM checks the exact candidate, all acceptance criteria, required
-   tests, independent reviews and every required non-shipping approval
-   (including visual sign-off). Missing evidence, open questions, blockers
-   or unresolved changes to authority or evidence stop delivery. Editorial
-   changes alone do not. Never infer human approval from automation.
+1. The PM checks the exact candidate against all acceptance criteria,
+   required tests, [applicable independent reviews](../development.md)
+   and non-shipping approvals, including visual sign-off. Stop on missing
+   required proof, open acceptance questions, blockers or unresolved
+   authority or evidence changes. Editorial changes and advisory notes
+   alone do not block. Never infer human approval from automation.
 2. Resolve and record `ship` at its agreed level in **In Review**. Move
    to **Awaiting Ship** only when authorization is outstanding. A human
    can approve the exact issue and candidate without a boost. Record task
@@ -62,12 +63,13 @@ Honour holds, revocations and stricter project rules immediately.
    when applicable and check current branch, upstream, relevant worktrees,
    tip, proposed commits and all changes including new files. Check writers
    have stopped. Block on unrelated outgoing work, detached HEAD, uncertain
-   scope, destination or ownership, conflicts, protections or failed checks.
+   scope, destination or ownership, conflicts, protections or failed required checks.
 2. Reuse passing evidence for identical inputs. Verify changed inputs and
-   the actual outgoing diff. Resolve defects and recheck any changes
+   the actual outgoing diff. Resolve blockers and recheck any changes
    from user feedback. Follow only the selected procedure. Preserve unrelated
    staged and unstaged changes. Commit only authorized work. Never force-push.
-3. For `$team` work that qualifies under `retros.after_ship`, the Lead runs the
+3. For `$team` work requiring a report by policy or explicit agreement,
+   the Lead runs the
    [team retro step](../retro.md#after-shipping) on the feature's worktree
    before pushing or integrating so `retros/team-<key>.md` is committed on
    the feature branch and ships with the feature. Adding `retros/` does not
@@ -115,8 +117,8 @@ why it was skipped) alongside the delivery receipt before cleanup. Never
 start an automatic team retro for ordinary chats or PM-only work.
 
 Summarize the saved report once. Do not repeat the analysis on retry.
-In manual mode keep the brief conversational review for substantial team
-work. In either case, surface at most two improvements in chat when a
+In manual mode follow the [stage](../development.md) for informal feedback.
+In either case, surface at most two improvements in chat when a
 concrete incident shows recurring cost or a serious failure. Always
 disclose unresolved defects and risks. Suggestions never authorize changes,
 tickets or publication.

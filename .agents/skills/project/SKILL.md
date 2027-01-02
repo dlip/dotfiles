@@ -1,6 +1,6 @@
 ---
 name: project
-description: "Use $project to inspect a project, run setup to create or migrate its team and policies, or check the installation and dispatch prerequisites."
+description: "Use $project to inspect a project, set its development stage, run setup to create or migrate its team and policies, or check the installation and dispatch prerequisites."
 ---
 
 # Manage a project
@@ -11,17 +11,31 @@ enclose other projects. Never fall back to its configuration for a nested
 project. If the target is unclear, resolve ownership before writing.
 
 - `$project` shows the [configuration](references/project.md),
-  commands, team retro policy, vision, roadmap and any missing setup.
+  commands, development stage, team retro policy, vision, roadmap and any missing setup.
   Keep it read-only.
 - `$project check` validates the configuration, briefs, issue backend,
   local tools and [execution capabilities](references/execution/check.md).
-  Report actual limits and missing prerequisites separately for ordinary
+  Report the [stage](references/development.md), conflicting instructions,
+  actual limits and missing prerequisites separately for ordinary
   team work and PM dispatch. Check the [Backlog columns](references/issues/backlog.md#setup)
   before PM dispatch. Check policy visibility and target drift against
   existing local refs, marking stale or unknown facts. Never fetch, install,
   claim, probe by launching, change hooks or write records.
+- `$project stage` reports the current stage read-only. For
+  `$project stage prototype`, `alpha` or `production`, follow [change stage](#change-stage).
 - `$project setup` follows the procedure below. For unknown subcommands
   show help. Setup creates no assignments and never publishes.
+
+## Change stage
+
+On a direct user request only, validate the exact [stage](references/development.md)
+and edit only the top-level `development` value in `.agents/project.yaml`.
+Reject unknown values. Preserve comments and other settings. Do nothing
+if already effective. Re-read with the project reader, check the diff and
+report any stricter local rules or existing commitments. Never rewrite
+approved checks, issue levels, retro settings or current assignments.
+Reassess affected verification on adoption. Don't publish, dispatch, grant
+authority or clear holds as part of this command.
 
 ## Setup
 
@@ -30,7 +44,11 @@ project. If the target is unclear, resolve ownership before writing.
    Check for active owners, claims and incomplete deliveries. Preserve their
    inputs and reconcile before retiring any workflow. Protect hand edits.
    Confirm that destination paths and symlinks stay inside this repository.
-2. Reuse saved decisions. On first setup offer ordinary work (`none`) or
+2. Reuse saved decisions. Ask what [development stage](references/development.md)
+   fits the project. Recommend `prototype` for new projects. Record it
+   explicitly and tailor the example, verification and review defaults
+   accordingly. Preserve stricter commitments on migration.
+   On first setup offer ordinary work (`none`) or
    [Backlog.md](references/issues/backlog.md). Explain that with Backlog,
    the user's approval of a feature plan records the specification and tasks.
    Confirm permission for isolated worktrees. Offer any missing [VISION.md](references/vision.md#setup)
@@ -91,8 +109,8 @@ conflicting responsibility. Reuse existing sections and role names.
   [direct coordination](../team/SKILL.md#direct-coordination) for technical
   questions. Name related roles, not session IDs. Route unavailable peers,
   disputed contracts and blockers to the Lead.
-- **Review briefs:** Assign visual comparisons and regression checks to
-  independent QA. Keep technical review independent and read-only. Reviewers
+- **Review briefs:** Where independent QA is required, assign it visual
+  comparisons and regression checks. Keep technical review independent and read-only. Reviewers
   record findings independently, alert the Lead and share reproductions
   with active owners unless the review is blind. They never fix defects.
   For visual projects, specify how to reproduce a reported issue and
@@ -106,5 +124,5 @@ conflicting responsibility. Reuse existing sections and role names.
 
 Include a scheduling example in guidance using the traced change. Show
 which owners can work in parallel and who writes each shared file. Trace a
-QA finding back to the component owner for a fix, then to independent QA
+blocking QA finding back to the component owner for a fix, then to independent QA
 for a recheck. Show when the Lead must inspect conflicting evidence directly.

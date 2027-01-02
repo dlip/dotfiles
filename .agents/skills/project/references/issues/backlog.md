@@ -172,13 +172,13 @@ read back the record. Reconcile late or conflicting updates with the Lead.
 | --- | --- |
 | User approves the proposal and breakdown | Promote the matching draft to **Approved** or create the approved task. |
 | PM claims eligible work | **Approved** → **In Progress** |
-| Lead submits the integrated candidate and owner checks for independent review | **In Progress** → **In Review** |
-| Review finds a defect or user feedback requires changes | **In Review** or **Awaiting Ship** → **In Progress**. Retain the owner and uncheck invalidated criteria. |
+| Lead submits the integrated candidate and owner checks for [applicable review](../development.md) | **In Progress** → **In Review** |
+| Review finds a [blocker](../development.md#findings) or user feedback requires changes | **In Review** or **Awaiting Ship** → **In Progress**. Retain the owner and uncheck invalidated criteria. |
 | Checks, reviews and non-shipping approvals pass but shipment still needs authorization | **In Review** → **Awaiting Ship** only while waiting for the decision. |
 | Shipment authorized without a wait | Keep **In Review** while the PM [publishes](../shipping/ship.md#assigned-issues). No intermediate status edit. |
 | PM verified integration on the target and completed the delivery checks | **In Review** or **Awaiting Ship** → **Done** by the PM. Verify the [task-only closure](../delivery.md#integrate-and-report) on the target. |
 
-Keep incomplete reviews open. Repeat review after fixes and obtain shipping
+Keep incomplete required reviews open. Advisory findings alone do not reopen work. Repeat review after fixes and obtain shipping
 authorization for the revised candidate. An open PR or completed worker
 does not unlock dependents. Require verified **Done** on the target.
 Pause affected work for scope or dependency changes and route specification

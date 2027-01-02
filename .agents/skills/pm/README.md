@@ -65,10 +65,15 @@ The Lead handles L1. The PM normally handles up to L2 and brings L3
 
 Only you can grant a boost. It applies to active and new
 PM assignments here and survives restarts. It expires without a config edit.
-Failed checks, missing proof and holds still block delivery. A boost never
+Failed required checks, missing required proof and holds still block delivery. A boost never
 starts a run or approves a new specification.
 
 ## Run approved work
+
+The PM uses the [development stage](../project/references/development.md)
+when planning and reviewing work. In prototype, expect a small experiment
+you can try and a short account of what still breaks. Only blockers require
+another review. Approved tasks keep their explicit requirements.
 
 Use **`$pm pause`** to finish current tasks without starting another.
 Existing teams can still run checks, fix issues and deliver. You can still

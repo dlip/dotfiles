@@ -6,8 +6,10 @@ description: "Use $team to break down a specification, implement a task, review 
 # Lead a team
 
 Read [project policy](../project/references/project.md) and the current project's
-guidance. A specialist performs only its brief and returns evidence. A
-separately dispatched Lead may delegate within the assigned checkout.
+guidance. Apply the [development stage](../project/references/development.md)
+to breakdown, implementation and review. A specialist performs only its
+brief and returns evidence. A separately dispatched Lead may delegate
+within the assigned checkout.
 
 - `$team breakdown <spec>` returns a [technical breakdown](#breakdown) and stops.
 - `$team review [target]` returns [review findings](#review) and stops.
@@ -48,7 +50,10 @@ document ID. Resolve its revision and scope. If the PM invokes this from
 For a direct request, return it to the user without restarting requirements
 gathering. Reuse an existing breakdown for unchanged inputs.
 
-Work read-only in the current checkout. Consult relevant specialists on
+Work read-only in the current checkout. For a reversible prototype the
+Lead can propose the experiment and decisive check directly. Consult
+specialists only for material uncertainty, risk or required reviews.
+For broader work, consult relevant specialists on
 feasibility, architecture, affected components, interface contracts,
 compatibility and risks. Ask QA what would disprove the outcome. Identify
 who reviewed each concern and flag gaps. Mark unreviewed work provisional.
@@ -71,7 +76,8 @@ the candidate to the request, applicable specification and project checks.
 Use the [verification procedure](#verify-and-review) with read-only reviewers.
 Keep test output isolated. Disclose any unavailable checks or independence.
 
-Report findings in order of impact with file and line references, triggering
+Classify [findings](../project/references/development.md#findings) as
+block, report or defer. Only blockers require rework. Give file and line references, triggering
 conditions, consequences and reproduction or test evidence. Include the
 candidate, coverage and remaining risks even when no issues are found.
 Do not fix, update the board, authorize delivery or ship. During implementation
@@ -95,20 +101,23 @@ new PM assignments does not stop this team's work.
 
 ## Choose the mode
 
-Choose the lightest mode that covers the consequences. Reassess when scope
-changes. For review-only requests, use only the requested expertise and
+Use [stage and risk](../project/references/development.md) to decide which
+checks require independent reviewers. Use mode to organize the work.
+Start a reversible prototype Solo, even for a player-facing change or a
+PM assignment. Add a specialist only when that speeds up the experiment.
+Reassess when scope changes. For review-only requests, use only the requested expertise and
 keep the work read-only.
 
 | Mode | Use | Review |
 | --- | --- | --- |
 | Solo | Questions, routine docs, isolated low-risk work | Lead handles the work and applicable checks. |
-| Focused | One bounded change with one technical owner | Owner verifies the change. Independent QA checks the affected outcome. |
-| Full | Cross-component changes, shared contracts or high-impact work | Review new interfaces early, prove a representative slice before expansion and review the combined result. |
+| Focused | One bounded change with one technical owner | Owner verifies the change. Add independent QA when required. |
+| Full | Cross-system risk, complex shared contracts or high-impact work | Check a representative slice before expansion. Review the combined result with independent QA and Technical Review. |
 
 In Focused and Full work, the Lead coordinates architecture, interface
 decisions, local assembly of the candidate and technical acceptance. Specialists propose implementation
 details and own diagnosis, fixes and regression tests for their components.
-Independent QA owns visual comparisons and regression checks. Reviewers
+The owner checks visuals and regressions unless independent QA is required. Reviewers
 report findings without fixing them. The PM schedules tracked issues and
 owns live board updates. The Lead schedules specialists and routes fixes
 to the original owner.
@@ -135,9 +144,9 @@ of scope. No keyword is needed. Honour explicit sequencing and worker limits.
    generated output. Sequence work needing an unsettled interface, a
    conflicting write or an exclusive resource. Use a sample contract to
    unblock consumers where possible. Give each worker private test outputs.
-4. Brief each worker with the original goal, owned deliverable, allowed
+4. Brief each worker with the stage, original goal, owned deliverable, allowed
    paths and commands, invariants, [handoff format](#specialist-handoffs)
-   and stop condition. Include [peer contacts](#direct-coordination) for
+   and stop condition. State which failures block acceptance. Include [peer contacts](#direct-coordination) for
    shared work. Link inputs rather than copying reports. Use settings from
    project.yaml and the selected provider's fallback rules. Report
    actual routing. Never delegate beyond the current assignment.
@@ -205,7 +214,7 @@ matching captures. Keep the original baseline across follow-up tweaks.
 - For stills, show the same view side by side inline. For motion, show
   a [looping comparison](#inline-motion-comparisons) in the first reply
   presenting each fix or trial, before asking for a decision.
-- In delegated work the owner preserves the repro and QA independently
+- The owner preserves the repro. When independent QA is required, QA
   checks the comparison. The Lead passes the verified preview, original
   clips, matched frames around the defect and any tradeoffs to the
   presenter (PM for tracked work, otherwise the Lead).
@@ -245,15 +254,23 @@ request it from the owner and leave the visual decision open.
 
 ## Verify and review
 
-For new shared contracts, have the owner describe producers, consumers,
+For bounded prototypes, exercise the intended path, inspect the result
+and report the shortest repro and any limitations. Stop there if it answers
+the question and the required checks pass. No automatic reviewer, broad
+suite, negative-case matrix or second pass. Keep [visual comparisons](#visual-fixes)
+for corrections and required decisions. For a new visual experiment a
+single representative capture or clip is enough.
+
+For new contracts requiring technical review, have the owner describe
+producers, consumers,
 sample data, backwards compatibility and failure cases. Get an early
 independent read-only technical review before dependent implementation.
 Choose a small slice covering the distinct risks. Have owners check their
 own work and the Lead integrate it before independent QA. Resolve
 blockers before expanding.
 
-Use the same immutable candidate and baseline for all reviewers. Record
-the source revision, changed and new files, build or artifact IDs, settings
+Give independent reviewers the same immutable candidate and baseline.
+Record the source revision, changed and new files, build or artifact IDs, settings
 and reproducible inputs. Keep mutable workspaces separate. Give QA the
 user's outcome and constraints without the implementer's verdict. Compare
 like conditions through the real entry point. Label staged tests and
@@ -263,7 +280,8 @@ Before sign-off, verify the combined result against the project checks.
 For Full work, run fresh independent QA and read-only technical review of
 the whole change together when ready. A single reviewed slice covering the
 whole task needs one QA pass. Missing required reviews block sign-off.
-After a fix, run affected tests and fresh independent checks for the changed behaviour or finding. Carry forward
-unaffected evidence with its original identity. Repeat full technical
+After a fix, run affected tests and repeat only the required independent
+checks for the changed behaviour or finding. Carry forward unaffected
+evidence with its original identity. Repeat required technical
 review when architecture, shared contracts or wider impact change, or
 when the impact is unclear. Report missing evidence explicitly.

@@ -32,6 +32,10 @@ controls. Only the user may grant, replace or revoke a boost. A
 boost does not start implementation. On reset, revoke before troubleshooting
 policy drift.
 
+Apply the [development stage](../project/references/development.md) to
+specifications, assignments and review. In prototype ask what the user
+can try next. Prefer one small experiment over general tooling or polish
+within agreed priorities. Don't reopen work for advisory findings.
 The PM owns the product specification and prioritization. A separate Lead
 owns the technical breakdown. The task owner plans implementation after
 assignment. If the feature is missing or ambiguous, clarify it before drafting.
@@ -47,7 +51,7 @@ for [delegated issue decisions](../project/references/approvals.md).
 
 Use the [roadmap review](../project/references/roadmap.md#review) to group
 verified results, current work, blockers and pending decisions by outcome.
-Include known owners, review findings, dependencies, evidence and pending
+Include the development stage, owners, blocking findings, dependencies, evidence and pending
 cleanup. Report whether new dispatch is paused, separately from readiness
 and any specific holds. For eligible PM assignments, report local [authority](../project/references/approvals.md#pm-controls),
 expiry, outstanding decisions by level and recent delegated approvals with
@@ -104,7 +108,7 @@ With no tracker, stop before dispatch.
 4. Claim one issue per Lead using the backend procedure. Pass
    `$team implement <id>`, the [team skill](../team/SKILL.md), the approved inputs and claim, limits,
    target, approved decision keys and levels (including shipment),
-   review requirements and [delivery rules](../project/references/delivery.md).
+   development stage, required checks and reviews, stopping point and [delivery rules](../project/references/delivery.md).
    For Orca, include the PM's Run ID for [board updates](../project/references/execution/orca.md#update-the-pm-during-implementation).
    Verify the receipt and actual initial child HEAD before edits. Keep the
    claim on uncertain launch. Release only a confirmed non-start.
@@ -125,7 +129,7 @@ With no tracker, stop before dispatch.
    Ask the Lead for missing evidence. When escalating, recommend one option and ask one concrete question.
    Resolve shipment in **In Review**. Use **Awaiting Ship** only when
    waiting for authorization. The Lead prepares the reviewed topic and
-   required retro. The PM alone [integrates, publishes and closes](../project/references/shipping/ship.md#assigned-issues).
+   any required retro. The PM alone [integrates, publishes and closes](../project/references/shipping/ship.md#assigned-issues).
    Never impersonate the user or infer delivery from a worker exit.
 6. After verified closure, [update the roadmap](../project/references/roadmap.md#update)
    if an outcome changed. Recompute readiness without filling paused slots.

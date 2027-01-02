@@ -40,6 +40,7 @@ class ProjectTest(unittest.TestCase):
         self.assertEqual(self.git("status", "--porcelain", "-uall"), before)
         cfg = data["config"]
         self.assertEqual(cfg["team"]["lead"], {})
+        self.assertEqual(cfg["development"], "prototype")
         self.assertEqual(cfg["retros"]["after_ship"], "manual")
         self.assertEqual(
             cfg["team"]["specialists"]["qa"],
@@ -126,6 +127,10 @@ class ProjectTest(unittest.TestCase):
 
     def test_invalid_configuration(self):
         for extra in (
+            "development: poc",
+            "development: false",
+            "development: null",
+            "development: {stage: prototype}",
             "execution: {max_workers: 0}",
             "retros: {after_ship: sometimes}",
             "retros: {after_ship: true}",
@@ -145,6 +150,46 @@ class ProjectTest(unittest.TestCase):
         self.path.write_text("version: 2\nname: Test\n")
         with self.assertRaisesRegex(ValueError, "version"):
             project.load(self.root)
+
+    def test_stage_changes_checks_not_authority_or_explicit_settings(self):
+        base = self.path.read_text() + "retros: {after_ship: all}\n"
+        self.path.write_text(base)
+        original = project.load(self.root)
+        hashes = set()
+        for stage in ("prototype", "alpha", "production"):
+            self.path.write_text(base + f"development: {stage}\n")
+            data = project.load(self.root)
+            self.assertEqual(
+                data["config"], dict(original["config"], development=stage)
+            )
+            self.assertEqual(data["policy"], original["policy"])
+            hashes.add(data["verification"])
+            if stage == "prototype":
+                self.assertEqual(data, original)
+        self.assertEqual(len(hashes), 3)
+
+    def test_stage_requires_publication_and_reassessment_not_a_new_grant(self):
+        before = self.tracked_project()
+        cli = self.approval_cli
+        grant = cli("boost", "3", "1h")
+        self.path.write_text(self.path.read_text() + "development: alpha\n")
+        self.assertIsNotNone(project.target_problem(project.load(self.root)))
+        self.git(
+            "-c",
+            "user.name=Test",
+            "-c",
+            "user.email=test@example.org",
+            "-c",
+            "commit.gpgsign=false",
+            "commit",
+            "-qam",
+            "Change development stage",
+        )
+        self.git("update-ref", "refs/remotes/upstream/main", "HEAD")
+        self.assertEqual(cli("status"), grant)
+        args = ("check", "3", "--grant", grant["grant"], "--verification")
+        cli(*args, before["verification"], error="reassess affected evidence")
+        cli(*args, project.load(self.root)["verification"])
 
     def test_missing_and_redirected_brief(self):
         self.brief.unlink()

@@ -89,8 +89,8 @@ poll or edit issues on a read-only request.
 ## Resolve a decision
 
 1. Verify scope, ownership, inputs and all evidence due at this gate. Failed
-   checks, missing evidence, unresolved findings, conflicting recommendations
-   or holds block at **every** level. Route fixes to the owner. Keep unrelated
+   required checks, missing required evidence, [blocking findings](development.md#findings),
+   conflicting recommendations or holds block at **every** level. Route fixes to the owner. Keep unrelated
    eligible work moving within normal limits.
 2. The Lead handles L1 and reports the decision to the PM. For higher levels
    send the question, candidate, evidence and recommendation to the PM. If

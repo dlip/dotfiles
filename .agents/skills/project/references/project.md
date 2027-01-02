@@ -24,6 +24,7 @@ Use only the fields below. Unknown sections and fields are errors.
 ```yaml
 version: 1
 name: Example
+development: prototype
 team:
   specialists:
     application: {}
@@ -37,6 +38,9 @@ worktrees:
   allowed: false
 ```
 
+- [`development`](development.md) is one of `prototype` (default), `alpha`
+  or `production`. It sets verification and planning defaults. Change it
+  with [`$project stage`](../SKILL.md#change-stage). It never grants approval.
 - `team.lead` and `team.defaults` take optional `agent`, `model` and `effort`.
   Only specialists inherit defaults. Each role key names a Markdown brief at
   `.agents/team/briefs/<role>.md`. The first heading is its display name.
@@ -90,6 +94,9 @@ diff against the recorded inputs before invalidating work:
 | `verification` | Identify the affected checks. Keep independent work running. Repeat only checks and reviews invalidated by the change, recording why other evidence still applies. Record the new verification fingerprint before shipment. |
 | `documentation` | Keep working. No new approval, retest or worker handoff for editorial changes alone. |
 
+The development stage and [stage guide](development.md) affect verification.
+The reader fingerprints other YAML settings separately for authority.
+Local edits still need publication before tracked dispatch or delegation.
 The product guide and skill READMEs are reference material. Check any
 product change against the approved scope, even without authority drift. Specialist
 briefs, the verification guidance from **Verification plan** onward and
