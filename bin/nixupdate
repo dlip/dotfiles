@@ -23,7 +23,14 @@ if [[ ${1:-} != --check ]]; then
   ./bin/nix-hash-update
 fi
 
-nix flake check --no-write-lock-file --all-systems --no-build
+# `flake check --no-build` makes the store read-only. Hermes needs to
+# materialize its filtered Python source before uv2nix can read the workspace.
+# Force every check's derivation on both platforms, not its build outputs.
+nix eval --no-write-lock-file --json .#checks --apply '
+  builtins.mapAttrs (system: builtins.mapAttrs (name: drv:
+    builtins.trace ("checking " + system + "." + name) drv.drvPath
+  ))
+' >/dev/null
 if [[ ${1:-} == --check ]]; then
   exit 0
 fi

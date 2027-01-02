@@ -105,7 +105,6 @@ in
       ++ groups.gaming
       ++ [
         llmAgents.antigravity-cli
-        antigravity-acp
         backlog
         blood-hex
         blood-sound
