@@ -53,7 +53,9 @@ class ProjectTest(unittest.TestCase):
         self.assertEqual(cfg["execution"], {"max_teams": 2, "max_workers": 3})
         self.assertEqual(cfg["shipping"], {"strategy": "disabled"})
         self.brief.write_text("# QA\n")
-        self.assertNotEqual(data["policy"], project.load(self.root)["policy"])
+        changed = project.load(self.root)
+        self.assertEqual(data["policy"], changed["policy"])
+        self.assertNotEqual(data["verification"], changed["verification"])
 
     def test_vision_is_optional_and_independent_of_roadmap(self):
         before = project.load(self.root)
@@ -289,6 +291,91 @@ spec:
         self.assertEqual(result.returncode, 0, result.stderr)
         return json.loads(result.stdout)
 
+    @patch.object(project, "orca_available", return_value=False)
+    def test_pause_blocks_only_new_dispatch_until_explicit_run(self, _):
+        self.tracked_project()
+        cli = self.approval_cli
+        child = self.root / "lead"
+        self.git("worktree", "add", "-q", "--detach", str(child), "HEAD")
+        before = project.load(self.root)
+        cli("dispatch")
+        grant = cli("boost", "3", "4h")
+        for _ in range(2):
+            self.assertTrue(cli("pause")["dispatch_paused"])
+        paused = project.load(child)
+        self.assertTrue(paused["dispatch_paused"])
+        for key in ("policy", "workflow", "verification"):
+            self.assertEqual(before[key], paused[key])
+        blockers = project.check(paused, True, True)["pm_blockers"]
+        self.assertTrue(any("paused" in problem for problem in blockers))
+        cli("dispatch", error="paused")
+        cli("dispatch", cwd=child, error="paused")
+        self.git("init", "-q", "unrelated")
+        self.assertFalse(
+            cli("dispatch", cwd=self.root / "unrelated")["dispatch_paused"]
+        )
+        cli("run", cwd=child, error="primary")
+        cli("pause", cwd=child, error="primary")
+        cli("check", "3", "--grant", grant["grant"])
+        cli("boost", "4h")
+        cli("dispatch", error="paused")
+        cli("reset")
+        cli("dispatch", error="paused")
+        cli("check", "2", "--grant", "normal")
+        self.assertFalse(cli("run")["dispatch_paused"])
+        cli("dispatch")
+        self.assertFalse(project.load(child)["dispatch_paused"])
+        self.assertEqual(self.git("diff", "--name-only"), "")
+
+    def test_duration_only_boost_defaults_to_three_and_four_is_explicit(self):
+        self.tracked_project()
+        cli = self.approval_cli
+        for args in (("4h",), ("3", "4h"), ("--for", "4h")):
+            self.assertEqual(cli("boost", *args)["level"], 3)
+        cli("boost", "4", error="duration")
+        cli("boost", "4h", "--for", "3h", error="only once")
+        cli("boost", "2", "1h", error="duration")
+        self.assertEqual(cli("status")["level"], 3)
+        self.assertEqual(cli("boost", "4", "8h")["level"], 4)
+
+    def test_verification_changes_recheck_evidence_without_replacing_grant(self):
+        before = self.tracked_project()
+        cli = self.approval_cli
+        grant = cli("boost", "3", "1h")
+        self.brief.write_text("# QA\nCheck contact.\n")
+        self.git(
+            "-c",
+            "user.name=Test",
+            "-c",
+            "user.email=test@example.org",
+            "-c",
+            "commit.gpgsign=false",
+            "commit",
+            "-qam",
+            "Revise QA",
+        )
+        self.git("update-ref", "refs/remotes/upstream/main", "HEAD")
+        self.assertEqual(cli("status"), grant)
+        args = ("check", "2", "--grant", grant["grant"], "--verification")
+        cli(*args, before["verification"], error="reassess affected evidence")
+        cli(*args, project.load(self.root)["verification"])
+        self.path.write_text(self.path.read_text().replace("direct-merge", "branch"))
+        self.assertNotEqual(project.load(self.root)["policy"], before["policy"])
+        cli("status", error="PM delegation requires")
+
+    def test_mixed_guidance_is_split_at_verification_boundary(self):
+        guidance = self.brief.parent.parent / "guidance.md"
+        guidance.write_text("# Team\nPM publishes.\n## Verification plan\nTest A.\n")
+        before = project.load(self.root)
+        guidance.write_text("# Team\nPM publishes.\n## Verification plan\nTest B.\n")
+        checks = project.load(self.root)
+        self.assertEqual(before["policy"], checks["policy"])
+        self.assertNotEqual(before["verification"], checks["verification"])
+        guidance.write_text("# Team\nDo not publish.\n## Verification plan\nTest B.\n")
+        changed = project.load(self.root)
+        self.assertNotEqual(checks["policy"], changed["policy"])
+        self.assertEqual(checks["verification"], changed["verification"])
+
     def test_unpublished_policy_blocks_boost(self):
         self.tracked_project()
         self.brief.write_text("# Different QA requirements\n")
@@ -365,7 +452,7 @@ spec:
         self.git("remote", "set-url", "--push", "upstream", "https://example.org/other")
         self.assertIn("destination", project.target_problem(data))
 
-    def test_spec_guide_in_both_worktree_and_index_must_match_target(self):
+    def test_spec_guide_edits_are_documentation_not_authority(self):
         self.tracked_project()
         guide = self.root / "docs/guide.md"
         guide.parent.mkdir()
@@ -384,12 +471,16 @@ spec:
             "Guide",
         )
         self.git("update-ref", "refs/remotes/upstream/main", "HEAD")
-        self.assertIsNone(project.target_problem(project.load(self.root)))
+        original = project.load(self.root)
+        grant = self.approval_cli("boost", "1h")
         guide.write_text("Draft")
-        self.assertIsNotNone(project.target_problem(project.load(self.root)))
+        changed = project.load(self.root)
+        self.assertNotEqual(changed["documentation"], original["documentation"])
+        for key in ("policy", "workflow", "verification"):
+            self.assertEqual(changed[key], original[key])
+        self.assertIsNone(project.target_problem(changed))
         self.git("add", "docs")
-        guide.write_text("Reviewed")
-        self.assertIsNotNone(project.target_problem(project.load(self.root)))
+        self.assertEqual(self.approval_cli("status"), grant)
 
     def test_untracked_brief_blocks_dispatch(self):
         data = self.tracked_project()

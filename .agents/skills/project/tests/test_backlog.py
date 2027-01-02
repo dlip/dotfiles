@@ -110,6 +110,19 @@ class BacklogWorkflow(unittest.TestCase):
         transition("Awaiting Ship")
         transition("Done", "--final-summary", "Verified delivery")
 
+    def test_authorized_delivery_can_close_directly_from_review(self):
+        self.cli("task", "create", "Export", "--ac", "One header")
+        self.cli("task", "edit", "TASK-1", "--status", "In Progress", "-a", "@lead")
+        self.cli("task", "edit", "TASK-1", "--status", "In Review", "--check-ac", "1")
+        task = self.view("task", "TASK-1")
+        self.assertEqual(task["status"], "In Review")
+        self.cli("task", "edit", "TASK-1", "--revision", task["revision"],
+                 "--append-notes", "Fixture: authorized, integration verified",
+                 "--status", "Done", "--final-summary", "Delivered")
+        task = self.view("task", "TASK-1")
+        self.assertEqual(task["status"], "Done")
+        self.assertIn("authorized, integration verified", task["implementationNotes"])
+
     def test_approval_receipts_preserve_levels_and_previous_evidence(self):
         description = "Keep frame timing.\n\n## Approvals\n- visual L3: Pose\n- ship L2: Merge"
         self.cli("task", "create", "Pose", "-d", description, "--ac", "Timing matches")

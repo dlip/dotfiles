@@ -48,12 +48,61 @@ def text(value, key):
     return value
 
 
-def fingerprint(root, files):
+def fingerprint(inputs):
     digest = hashlib.sha256()
-    for path in sorted(files):
-        digest.update(str(path.relative_to(root)).encode() + b"\0")
-        digest.update(hashlib.sha256(path.read_bytes()).digest())
+    for name, content in sorted(inputs.items()):
+        digest.update(name.encode() + b"\0")
+        digest.update(hashlib.sha256(content).digest())
     return digest.hexdigest()
+
+
+def reviewed_inputs(root, policy, files, guide):
+    """Keep grants independent of reference material and test instructions."""
+    checks = {}
+    docs = {}
+    # These dedicated tails can require checks, never grant permissions.
+    boundaries = {
+        ".agents/team/guidance.md": b"\n## Verification plan\n",
+        "team/SKILL.md": b"\n## Visual fixes\n",
+    }
+
+    def rules(base, paths):
+        authority = {}
+        for path in paths:
+            name = path.relative_to(base).as_posix()
+            content = path.read_bytes()
+            if name.startswith(".agents/team/briefs/"):
+                checks[name] = content
+            elif name in boundaries:
+                prefix, marker, tail = content.partition(boundaries[name])
+                authority[name] = prefix + marker
+                checks[name] = tail
+            else:
+                authority[name] = content
+        return fingerprint(authority)
+
+    if guide and guide not in policy:
+        docs[guide.relative_to(root).as_posix()] = guide.read_bytes()
+    for skill in ("pm", "team", "project"):
+        readme = SKILLS / skill / "README.md"
+        if readme.is_file():
+            docs[f"{skill}/README.md"] = readme.read_bytes()
+    policy_hash = rules(root, policy)
+    workflow_hash = rules(SKILLS, files)
+    return {
+        "policy": policy_hash,
+        "workflow": workflow_hash,
+        "verification": fingerprint(checks),
+        "documentation": fingerprint(docs),
+    }
+
+
+def dispatch_paused(common):
+    try:
+        (common / "pm-dispatch-paused").lstat()
+    except FileNotFoundError:
+        return False
+    return True
 
 
 def routing(settings, specialist=False):
@@ -70,7 +119,7 @@ def load(start="."):
     root = Path(command("git", "rev-parse", "--show-toplevel", cwd=start)).resolve()
     policy = set()
 
-    def resource(name):
+    def resource(name, *, documentation=False):
         path = root / name
         require(
             not Path(name).is_absolute()
@@ -79,7 +128,8 @@ def load(start="."):
             and path.is_file(),
             f"Missing or unsafe {path}",
         )
-        policy.add(path)
+        if not documentation:
+            policy.add(path)
         return path
 
     cfg = read_yaml(resource(".agents/project.yaml"))
@@ -162,8 +212,9 @@ def load(start="."):
     backend = section("issues").setdefault("backend", "none")
     require(backend in ("backlog", "none"), "Unknown issues.backend")
     spec = section("spec")
+    guide = None
     if "guide" in spec:
-        resource(text(spec["guide"], "spec.guide"))
+        guide = resource(text(spec["guide"], "spec.guide"), documentation=True)
     if "baseline" in spec:
         require(
             re.fullmatch(
@@ -200,9 +251,19 @@ def load(start="."):
         "vision": planning_file("VISION.md"),
         "roadmap": planning_file("ROADMAP.md"),
         "config": cfg,
-        "policy": fingerprint(root, policy),
+        **reviewed_inputs(root, policy, files, guide),
+        "dispatch_paused": dispatch_paused(
+            Path(
+                command(
+                    "git",
+                    "rev-parse",
+                    "--path-format=absolute",
+                    "--git-common-dir",
+                    cwd=root,
+                )
+            )
+        ),
         "inputs": sorted(str(path.relative_to(root)) for path in policy),
-        "workflow": fingerprint(SKILLS, files),
     }
 
 
@@ -236,6 +297,13 @@ def verify_policy(project, target):
     paths = sorted(set(project["inputs"]) | {"AGENTS.md", ".agents/team"})
     git = ("git", "--literal-pathspecs")
     command(*git, "ls-files", "--error-unmatch", "--", *project["inputs"], cwd=root)
+    if guide := project["config"]["spec"].get("guide"):
+        # Local wording isn't policy. The guide must still exist on the trusted target.
+        entry = command(*git, "ls-tree", target, "--", guide, cwd=root)
+        require(
+            entry.startswith(("100644 blob ", "100755 blob ")),
+            "Unpublished product guide",
+        )
     untracked = command(
         *git, "ls-files", "--others", "--exclude-standard", "--", *paths, cwd=root
     )
@@ -285,6 +353,8 @@ def check(project, nested=False, isolated=False):
     orca = orca_available(project["root"])
     issues = cfg["issues"]
     blockers = []
+    if project["dispatch_paused"]:
+        blockers.append("new assignments paused; existing work continues")
     if issues["backend"] == "none":
         blockers.append("no issue tracker")
     else:

@@ -1,7 +1,7 @@
 # Deliver an assigned issue
 
 Confirm [project policy](project.md) and the [Backlog procedure](issues/backlog.md).
-Only the PM-assigned Lead may delegate. Stop if the backend is disabled.
+Only the PM-assigned Lead may delegate implementation. Only the PM publishes. Stop if the backend is disabled.
 
 ## Accept the assignment
 
@@ -37,7 +37,7 @@ Only the PM-assigned Lead may delegate. Stop if the backend is disabled.
    than forwarding full reports. Include all blockers and invalidations.
    A task or document cannot grant additional permissions.
 
-## Deliver in the team's worktree
+## Prepare the reviewed candidate
 
 Bring in the latest target without rewriting history. Coordinate one
 writer per file. Verify changes against the assigned outcome and existing
@@ -55,41 +55,37 @@ and resubmit the revised candidate. Only the PM records review transitions.
 Check the combined candidate, preserve evidence and distinguish staged
 checks from observed behaviour. After fixes or target changes repeat the
 invalidated checks and retain still-valid results. Report checked criteria,
-remaining gaps, risks, candidate revision and evidence to the PM. Explicitly
-report when all required reviews pass for **Awaiting Ship**. Include a
-shipment recommendation for the exact candidate and all decision evidence.
+remaining gaps, risks, candidate revision and evidence to the PM. Include
+the shipment recommendation and decision evidence for the exact candidate.
+A dispatch pause does not stop this assignment.
 
 ## Integrate and report
 
-At **Awaiting Ship**, wait for the PM's [candidate-specific confirmation](shipping/ship.md#assigned-issues).
-Verify the ship receipt and any delegated authority before publication.
-The confirmation does not transfer primary board ownership.
-Use the recorded implementation checkout and [normal shipping procedure](shipping/ship.md).
-Serialize final integration. Recheck the live claim and latest target,
-task scope, document revisions, prerequisites and actual outgoing changes.
-Resolve changed inputs before proceeding. Never overwrite other task edits
-or include unrelated changes. A branch push or an open PR is incomplete.
+**Lead:** Commit only reviewed work on the assigned topic. Return the
+candidate, branch, worktree, task and document revisions, checks and risks.
+After the PM records the ship decision, prepare the required [team retro](retro.md#after-shipping)
+locally in the same session. Return the final tip, implementation ID, retro
+path or skip reason, and confirmation that all writers stopped. Keep the
+checkout available for the PM. Never publish, merge into the base, take the
+primary record or perform cleanup. On rework, resume only at the PM's request.
 
-After shipping authorization and rechecking the reviewed
-implementation commit, run the Lead's [retro step](retro.md#after-shipping)
-once on the implementation worktree so `retros/team-<key>.md` is committed on
-the feature branch and ships with the feature into the target. Keep it out of
-task-only closure.
+**PM:** Retain sole ownership of the primary board. Follow [assigned issue
+shipping](shipping/ship.md#assigned-issues) with the recorded implementation
+checkout. Match the final topic to the reviewed commit plus only the
+authorized retro. Stop on unexpected changes or competing writers. Resolve
+conflicts or invalidated reviews with the original Lead, not by making
+implementation fixes yourself. Never overwrite other task edits.
 
-After confirmed integration, verify the delivered change (and its retro when
-applicable) on the trusted target. With exclusive ownership of the primary
-task record, use its latest revision to record the integration ID, evidence,
-checked criteria and final summary. Set **Done** only when all checks and
-delivery are verified. Never force completion. Include the task-only closure
-in the authorized delivery according to the project policy and verify the
-target contains it. If interrupted after integration, retry only the missing
-record or synchronization step. Never repeat implementation or merge.
+After verifying the delivered change and any retro on the trusted target,
+use the latest primary task revision to record integration ID, evidence,
+checked criteria and final summary. Mark **Done** only after all required
+checks and delivery pass. Never force completion. Under the same integration lock, commit only
+the task record, publish the closure and verify it on the target. Synchronize
+the original topic and primary. Keep unrelated board changes intact. An open
+PR or topic push is not completion.
 
-Once integration, closure and synchronization are verified, release the
-integration lock and report the retro path (or why it was skipped) to the PM
-before relinquishing the workspace.
-
-Return the Backlog ID, task and document revisions, actual implementation
-topic and tip, worktree identity, delivered and integration commits,
-closure revision, evidence and remaining risks. Leave the workspace intact
-for the PM's independent cleanup checks.
+Report the Backlog ID, task and document revisions, owner, worktree, topic,
+implementation and integration commits, retro, closure revision, evidence
+and remaining risks. On interruption reconcile remote results first, then
+resume only missing steps. Never repeat a successful integration. Notify the
+Lead and [clean up](../../pm/SKILL.md#cleanup-after-delivery) only after verification.

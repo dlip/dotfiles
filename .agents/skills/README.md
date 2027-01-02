@@ -30,7 +30,8 @@ and acceptance checks together. Already have a specification? Use
 - **Without a tracker**, send `$team implement <task>` for the agreed work.
 - **With Backlog.md**, your approval records the specification and tasks.
   Use `$pm status` to check readiness and `$pm run` to assign eligible issues.
-  At **Awaiting Ship**, the PM checks the agreed shipment level.
+  Use `$pm pause` to stop starting new tasks without interrupting active
+  teams. The PM checks the agreed ship level and publishes assigned work.
 
 **For a release**, use `$pm roadmap` to review priorities and `$pm spec` for
 each feature. Run approved work in dependency order, then use `$pm retro`

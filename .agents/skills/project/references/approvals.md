@@ -55,11 +55,15 @@ checkpoint. The helper checks project state, not chat identity.
 
 | Request | Helper arguments |
 | --- | --- |
-| `$pm boost 3 for 4h` | `boost 3 --for 4h` |
+| `$pm boost 4h`, `$pm boost 3 4h` or `$pm boost 3 for 4h` | `boost 3 4h` |
+| `$pm boost 4 8h` | `boost 4 8h` |
 | `$pm boost 4 until tomorrow 8am` or “YOLO until tomorrow 8am” | `boost 4 --until "$iso_with_offset"` |
 | `$pm reset` | `reset` |
 | `$pm status` or reconciliation | `status` (read-only) |
 
+An omitted level means L3. Only an explicit L4 or YOLO request can grant
+L4: `4h` is a duration, not a level. [Dispatch](../../pm/SKILL.md#dispatch-controls)
+is independent: neither boost nor reset clears a pause.
 Require a positive duration (minutes, hours or days) or an exact future end.
 Resolve local dates with the project operator's clock and timezone; clarify
 ambiguous times, scope or missing expiry before writing. Confirm the repo,
@@ -73,8 +77,9 @@ fetch for status or delay reset for a fetch.
 
 The helper replaces one private grant in the Git common directory, shared
 with linked Lead worktrees. A new grant supersedes the old one. It survives
-restart but never stacks, renews itself or transfers to a different policy
-or workflow. At expiry, authority returns to L2 without a watcher. Reset
+restart but never stacks, renews itself or transfers to different
+[authority](project.md#reviewed-inputs). Verification changes require an
+evidence check, not a new grant. At expiry, authority returns to L2 without a watcher. Reset
 revokes it immediately, even if the policy has drifted. Never hand-edit the
 file. On an error, stop delegated decisions and report the problem. Check
 `status` after changes, on resume and on each relevant wake. Notify live
@@ -100,7 +105,7 @@ poll or edit issues on a read-only request.
    decision. Require independent QA for delegated visual gates. Silence,
    absence of defects or a missing recommendation is not a positive verdict.
 4. Record the result before unblocking dependent work. For shipment follow
-   the [candidate confirmation and live grant checks](shipping/ship.md#assigned-issues).
+   the [PM publication and live grant checks](shipping/ship.md#assigned-issues).
    Neither a boost nor a successful helper check ships anything by itself.
 
 A boost delegates issue decisions only. It never authorizes an agent to

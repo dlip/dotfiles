@@ -83,8 +83,9 @@ current branch, open a PR, merge directly, run a custom procedure or disable
 shipping. For [PM assignments](../project/references/delivery.md), an open
 PR leaves the issue awaiting integration. **Done** requires verified delivery
 and closure on the trusted target. Include the [ship level](../pm/README.md#approval-levels)
-in the breakdown. The Lead waits for [PM confirmation](../project/references/shipping/ship.md#assigned-issues)
-and checks any delegation before pushing.
+in the breakdown. The Lead prepares the reviewed topic and any required
+retro. [Only the PM publishes](../project/references/shipping/ship.md#assigned-issues)
+assigned work and closes the task.
 
 Team retros include a [team dynamics check](../project/references/retro.md#team-dynamics).
 For example, if the Lead repeated a specialist's investigation after a

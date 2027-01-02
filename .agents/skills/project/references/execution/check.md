@@ -28,7 +28,7 @@ worktree is required. If unable to delegate, keep Solo work local and report
 missing checks. Never represent self-review as independent.
 
 Record the actual provider, agent/model/effort or unknown, host, owner,
-workspace, branch, task ID, target, policy/workflow fingerprints, revisions
+workspace, branch, task ID, target, [input fingerprints](../project.md#reviewed-inputs), revisions
 and receipt IDs with the run. On interruption reconcile the original
 provider, workspaces, ownership, changes and pending deliveries first.
 Never fail over a live or uncertain assignment. Respect cancellation.

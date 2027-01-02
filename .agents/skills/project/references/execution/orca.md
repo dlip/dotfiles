@@ -69,11 +69,16 @@ the receipt's recovery instructions and flag it for reconciliation. Never
 poll or use `worker_done` for progress. The PM checks the active owner and
 revision before [updating the board](../issues/backlog.md#reconcile-progress).
 
-For [assigned issues](../shipping/ship.md#assigned-issues), after reporting final review
-results, end the turn and wait for PM verification. The PM sends the
-candidate confirmation with `orchestration send --environment local --type handoff`
-to the original `dispatch:<id>`. Do not use `worker_done` or start a new
-assignment between verification and delivery.
+After final review the Lead sends the recommendation, exact topic and
+implementation tip. If no retro is required, include the skip reason and
+confirm all writers have stopped. Yield to the PM. If a retro
+is due, the PM requests local preparation only after authorization, via
+`orchestration send --environment local --type handoff` to the original
+`dispatch:<id>`. The Lead returns the frozen final tip and retro outcome
+to the PM's Run and stops writing. The [PM publishes](../shipping/ship.md#assigned-issues)
+and reports the result to the Lead before release. Do not use `worker_done`
+for an intermediate handoff. Pausing new dispatch does not block messages,
+rechecks or specialist work for an existing assignment.
 
 ## Start a Lead
 

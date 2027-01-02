@@ -23,7 +23,8 @@ separately dispatched Lead may delegate within the assigned checkout.
   and Lead readiness, then stop. Report routing and missing capabilities.
   Start no workers. A setup prompt cannot authorize work or publication.
 - `$team ship` or standalone `ship` in this team chat (case insensitive)
-  follows [shipping](../project/references/shipping/ship.md).
+  follows [shipping](../project/references/shipping/ship.md). On a PM assignment
+  relay the request to the PM; never publish from the Lead session.
 - For a task led through `$team`, retain the task key, original request,
   selected mode and [retro policy](../project/references/retro.md#after-shipping)
   with the handoff. This includes Solo work and PM-assigned implementation.
@@ -88,8 +89,9 @@ fixes, [show the comparison](#visual-fixes) with the result. Return the
 verified result for feedback. Unassigned work requires an explicit ship
 request. For [PM assignments](../project/references/shipping/ship.md#assigned-issues),
 report L1 decisions and send higher decisions to the PM with recommendations.
-Require the PM's verified candidate confirmation and recheck delegated
-authority before publication.
+Prepare the reviewed topic and, once authorized, any required retro.
+Return the frozen tip to the PM for publication and closure. A pause on
+new PM assignments does not stop this team's work.
 
 ## Choose the mode
 
@@ -104,7 +106,7 @@ keep the work read-only.
 | Full | Cross-component changes, shared contracts or high-impact work | Review new interfaces early, prove a representative slice before expansion and review the combined result. |
 
 In Focused and Full work, the Lead coordinates architecture, interface
-decisions, integration and acceptance. Specialists propose implementation
+decisions, local assembly of the candidate and technical acceptance. Specialists propose implementation
 details and own diagnosis, fixes and regression tests for their components.
 Independent QA owns visual comparisons and regression checks. Reviewers
 report findings without fixing them. The PM schedules tracked issues and
@@ -112,8 +114,9 @@ owns live board updates. The Lead schedules specialists and routes fixes
 to the original owner.
 
 Preserve the user's decision rights and any project-required Lead checks.
-A team assignment adds no permission to publish, commit or perform external
-actions.
+Only the assigned Lead may commit the reviewed candidate and authorized
+retro on the dedicated topic under [delivery](../project/references/delivery.md).
+Assignment alone grants no other commit, publication or external permissions.
 
 ## Schedule automatically
 

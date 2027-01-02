@@ -12,7 +12,7 @@ An explicit [PM retrospective](../retro.md#deliver-a-pm-report) authorizes
 only its own report under the selected strategy.
 Respect stricter project rules.
 Stop immediately for disabled or missing policy. For assigned work only
-the assigned Lead may ship. Follow [delivery](../delivery.md) as well.
+the PM may publish. Follow [delivery](../delivery.md) as well.
 
 ## Assigned issues
 
@@ -27,27 +27,34 @@ Honour holds, revocations and stricter project rules immediately.
 1. The PM checks the exact candidate, all acceptance criteria, required
    tests, independent reviews and every required non-shipping approval
    (including visual sign-off). Missing evidence, open questions, blockers
-   or changed inputs stop delivery. Never infer human approval from automation.
-2. Record **Awaiting Ship** on the primary board. Resolve and record
-   `ship` at its approved level. Wait here if necessary. A human can approve
-   the exact issue and candidate without a boost. Return the verified task ID,
-   owner, candidate commit, latest board revision, target, policy fingerprint
-   and receipts to the original Lead. For delegated approval include the
-   live grant ID, expiry and highest level relied on for PM decisions.
-3. Only that Lead may proceed, once, after matching the confirmation to the
-   live assignment and fetched policy under the integration lock. Invalidate
-   stale confirmations; reconcile changes, recheck affected evidence and
-   get a fresh PM confirmation. On retry, verify existing delivery first.
-4. For delegated approval, the PM before confirmation and the Lead under the lock
-   immediately before each implementation topic or base push must independently
-   recheck the grant using [the helper](../approvals.md#resolve-a-decision).
-   Match the confirmation's ID, not a newly read substitute. Use the highest
-   required level approved by the PM (1 for a Lead/human-only set), excluding
-   direct human approvals. For L4 check the positive recommendations for all
-   automatic decisions. Reset, replacement, expiry, drift or missing evidence
-   stops pending publication; refresh affected delegated approvals with the
-   PM before retrying. Do not undo an already published integration: finish
-   only its authorized record, synchronization and cleanup.
+   or unresolved changes to authority or evidence stop delivery. Editorial
+   changes alone do not. Never infer human approval from automation.
+2. Resolve and record `ship` at its agreed level in **In Review**. Move
+   to **Awaiting Ship** only when authorization is outstanding. A human
+   can approve the exact issue and candidate without a boost. Record task
+   and board revisions, owner, candidate, target, reviewed inputs, decision
+   receipts and any grant ID, expiry and level used. If the check fails,
+   keep review open or return to implementation for rework.
+3. If required, the PM requests local [retro preparation](../retro.md#after-shipping)
+   from the original Lead. Verify the frozen handoff in either case. Do not hold
+   the integration lock while waiting for a reply or running the retro helper.
+   Once all writers have stopped, the PM takes the lock and rechecks the
+   live assignment, target, approved task and document revisions, prerequisites,
+   outgoing diff, approval receipts, reviewed inputs and handoff. Only the
+   PM may push the topic, integrate into the base, publish or close the task.
+4. For delegated approvals the PM rechecks the [live grant](../approvals.md#resolve-a-decision)
+   immediately before **each** implementation topic or base push. Use
+   `check <highest-required-PM-level> --grant <recorded-id> --verification <reviewed-hash>`
+   with the original grant ID and the `verification` fingerprint from the
+   reviewed evidence, not a fresh value substituted at push time. Use 1
+   for a Lead-only set; exclude direct human decisions. At L4 require a
+   verified positive recommendation for each automatic decision and pass
+   `--positive`. A helper result alone is not approval.
+   Reset, replacement, expiry, authority drift or missing evidence stops
+   pending publication. Reassess [changed checks](../project.md#reviewed-inputs)
+   and refresh affected receipts. On any retry verify existing delivery
+   first. After published integration finish only the authorized closure,
+   synchronization and cleanup; do not republish.
 
 ## Delivery checks
 
@@ -60,7 +67,7 @@ Honour holds, revocations and stricter project rules immediately.
    the actual outgoing diff. Resolve defects and recheck any changes
    from user feedback. Follow only the selected procedure. Preserve unrelated
    staged and unstaged changes. Commit only authorized work. Never force-push.
-3. For `$team` work that qualifies under `retros.after_ship`, run the
+3. For `$team` work that qualifies under `retros.after_ship`, the Lead runs the
    [team retro step](../retro.md#after-shipping) on the feature's worktree
    before pushing or integrating so `retros/team-<key>.md` is committed on
    the feature branch and ships with the feature. Adding `retros/` does not
@@ -79,8 +86,9 @@ Honour holds, revocations and stricter project rules immediately.
   agreed draft status. On uncertainty verify before retrying. Leave it open.
 - **custom** — Follow only the procedure, checks and stopping point recorded
   in project guidance.
-- **direct-merge** — Commit, then push the topic if distinct from the base.
-  Hold the integration lock. Fetch again, verify the recorded tips and
+- **direct-merge** — Hold the integration lock before any push. Use the
+  frozen topic for assigned work. Push the verified topic if distinct from
+  the base. Fetch again, verify the recorded tips and
   ownership, integrate into the latest remote base preserving ancestry and
   fast-forwarding when possible. Verify the actual combined result, rerun
   invalidated checks and push the base directly. If the target advances,

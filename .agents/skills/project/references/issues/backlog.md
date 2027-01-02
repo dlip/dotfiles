@@ -131,6 +131,9 @@ dependencies explicitly.
 
 ### Claim and dispatch
 
+Apply the [dispatch gate](../../../pm/SKILL.md#dispatch-controls) before each
+claim and again before launch. A pause blocks new assignments only.
+
 The PM is the single writer for active records in the primary board.
 Recheck readiness immediately before claiming. Use the task's current
 revision and a unique owner tied to the run. Validate IDs against the
@@ -171,8 +174,9 @@ read back the record. Reconcile late or conflicting updates with the Lead.
 | PM claims eligible work | **Approved** → **In Progress** |
 | Lead submits the integrated candidate and owner checks for independent review | **In Progress** → **In Review** |
 | Review finds a defect or user feedback requires changes | **In Review** or **Awaiting Ship** → **In Progress**. Retain the owner and uncheck invalidated criteria. |
-| All criteria, checks, reviews and non-shipping approvals pass on the current candidate | **In Review** → **Awaiting Ship**. Resolve ship separately; send [confirmation](../shipping/ship.md#assigned-issues) only when authorized. |
-| Shipping is authorized and the target contains the verified change | Hand exclusive record ownership to the Lead for [Done and closure](../delivery.md#integrate-and-report). |
+| Checks, reviews and non-shipping approvals pass but shipment still needs authorization | **In Review** → **Awaiting Ship** only while waiting for the decision. |
+| Shipment authorized without a wait | Keep **In Review** while the PM [publishes](../shipping/ship.md#assigned-issues). No intermediate status edit. |
+| PM verified integration on the target and completed the delivery checks | **In Review** or **Awaiting Ship** → **Done** by the PM. Verify the [task-only closure](../delivery.md#integrate-and-report) on the target. |
 
 Keep incomplete reviews open. Repeat review after fixes and obtain shipping
 authorization for the revised candidate. An open PR or completed worker

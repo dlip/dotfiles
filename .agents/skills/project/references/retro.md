@@ -56,11 +56,10 @@ deliveries on a settings change.
    Preserve the commit marker the helper adds to prevent duplicate reports.
 4. **Ship with the feature.** The helper commits only `retros/team-$key.md`
    on the current feature branch in the worktree. Adding a `retros/` report
-   does not invalidate passing implementation verification. Push or integrate
-   the feature branch (carrying the retro commit) via the configured shipping
-   strategy, verify the target contains both the implementation and the
-   retro, and report the path to the PM before cleanup. Use the explicit
-   retro command for feedback received later.
+   does not invalidate passing implementation verification. For assigned
+   work, return the tip and report path to the PM, who alone publishes and
+   verifies both commits. For unassigned work the Lead follows the selected
+   shipping strategy. Use the explicit retro command for later feedback.
 
 ## Select the scope
 

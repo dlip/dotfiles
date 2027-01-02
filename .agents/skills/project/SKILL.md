@@ -80,9 +80,10 @@ conflicting responsibility. Reuse existing sections and role names.
 
 - **Guidance:** Follow the [team modes](../team/SKILL.md#choose-the-mode).
   Keep Solo work local. For Focused and Full tasks, the Lead coordinates
-  specialists, decides shared interfaces, integrates and checks acceptance.
-  The PM schedules tracked issues and owns live board updates. Name required
-  Lead checks, human decisions and escalation boundaries.
+  specialists, decides shared interfaces and checks the combined candidate.
+  The PM schedules tracked issues, owns the board through Done and integrates
+  and publishes assigned work. Name required Lead checks, human decisions
+  and escalation boundaries before the [verification section](references/project.md#reviewed-inputs).
 - **Implementation briefs:** Name the component, shared contracts, test
   commands and evidence each specialist owns. Keep diagnosis, fixes and
   regression tests with that owner. The Lead grants write access per task.

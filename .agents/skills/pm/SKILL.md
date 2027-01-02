@@ -1,6 +1,6 @@
 ---
 name: pm
-description: "Use $pm for product vision, roadmap, feature specifications, baselines, milestone retrospectives, status, temporary approval boosts, reset and dispatch of approved work."
+description: "Use $pm for product vision, roadmap, feature specifications, baselines, milestone retrospectives, status, temporary approval boosts, reset, pausing new assignments and running approved work."
 ---
 
 # Project manager
@@ -9,7 +9,7 @@ Read [project policy](../project/references/project.md). Use the current Git roo
 Select [Backlog.md](../project/references/issues/backlog.md) or
 [no tracker](../project/references/issues/none.md) from `issues.backend`.
 Load only the procedure needed for the request. Match direct natural-language
-boost or reset requests before treating an unknown or missing subcommand
+pause, run, boost or reset requests before treating an unknown or missing subcommand
 as help. For help, show the commands and stop.
 
 | Command | Action |
@@ -22,9 +22,10 @@ as help. For help, show the commands and stop.
 | `$pm baseline` | [Document existing behaviour](../project/references/spec.md#baseline) separately from feature approval. |
 | `$pm retro [milestone]` | [Review delivery across teams](../project/references/retro.md) and [deliver the report](../project/references/retro.md#deliver-a-pm-report) under project policy. |
 | `$pm status` | [Report progress](#status) against roadmap outcomes. Read-only. |
-| `$pm boost 3 for 4h` or `$pm boost 4 until 8am` | [Temporarily delegate issue decisions](../project/references/approvals.md#pm-controls). L3 uses judgement; L4 (YOLO) automatically accepts verified positive recommendations. |
+| `$pm boost 4h`, `$pm boost 3 4h` or `$pm boost 4 8h` | [Temporarily delegate issue decisions](../project/references/approvals.md#pm-controls). L3 uses judgement; L4 (YOLO) automatically accepts verified positive recommendations. |
 | `$pm reset` | [Revoke the boost](../project/references/approvals.md#pm-controls) and return to L2. |
-| `$pm run` | [Supervise approved issues](#run) with a separate Lead per team. |
+| `$pm pause` | [Stop new assignments](#dispatch-controls) while current work continues. |
+| `$pm run` | [Enable dispatch](#dispatch-controls) and [supervise approved issues](#run) with a separate Lead per team. |
 
 Route equivalent direct requests such as “YOLO until 8am” through the same
 controls. Only the user may grant, replace or revoke a boost. A
@@ -47,7 +48,8 @@ for [delegated issue decisions](../project/references/approvals.md).
 Use the [roadmap review](../project/references/roadmap.md#review) to group
 verified results, current work, blockers and pending decisions by outcome.
 Include known owners, review findings, dependencies, evidence and pending
-cleanup. For eligible PM assignments, report local [authority](../project/references/approvals.md#pm-controls),
+cleanup. Report whether new dispatch is paused, separately from readiness
+and any specific holds. For eligible PM assignments, report local [authority](../project/references/approvals.md#pm-controls),
 expiry, outstanding decisions by level and recent delegated approvals with
 evidence, including after the user returns.
 Derive Ready and Blocked from approval, ownership, dependencies,
@@ -56,6 +58,29 @@ Flag stale or unverified information and work with no clear mapping.
 Without a roadmap report the available project and issue state directly.
 On any read-only command, never fetch, poll, launch, claim, edit or clean up.
 
+## Dispatch controls
+
+With Backlog, use the installed `python3 -B <project-skill>/scripts/approvals.py`
+from the primary checkout. Only change dispatch on the user's direct request.
+
+- `$pm pause` or “don't start any more tasks” → `pause`. Report the pause
+  and which assignments continue. Do not claim, launch or backfill another
+  issue. Continue all existing assignments, including specialist work,
+  reviews, fixes, decisions, delivery and cleanup. Preserve other holds.
+  This does not stop planning or user-approved creation of Backlog tasks.
+- `$pm run` → `run` once on explicit user invocation, then normal preflight
+  and scheduling. Clear only this dispatch pause, not a scoped hold or
+  stop instruction. Do not start a second PM or duplicate a claim.
+- The pause is shared in the Git common directory and survives restarts.
+  Read `dispatch_paused` from the project reader on status and every wake.
+  Never invoke the helper's `run` on a wake, retry, boost, reset, restart
+  or internal scheduling pass. No timer or automatic restart.
+- Require a successful read-only `dispatch` check immediately before each
+  new claim **and** launch. On pause or error, skip new work. If paused
+  between claim and launch, release only a confirmed non-start using the
+  [claim procedure](../project/references/issues/backlog.md#claim-and-dispatch).
+  Preserve uncertain ownership and reconcile any in-flight launch.
+
 ## Run
 
 With no tracker, stop before dispatch.
@@ -63,13 +88,15 @@ With no tracker, stop before dispatch.
 1. Use one PM in the primary checkout. Reconcile outstanding receipts,
    issues, worktrees, handoffs and partial deliveries. Reserve active, blocked,
    in-review, uncertain and awaiting-ship teams. Never take over a live Lead.
+   If [paused](#dispatch-controls), skip steps 2–4, not supervision or delivery.
 2. Check [execution requirements](../project/references/execution/check.md).
    Stop before claiming if a separate delegating Lead or isolation is
    unavailable. The PM cannot act as Lead. Check the agreed target, baseline,
    project policy, board and approved revisions on the fetched target.
 3. Resolve all PM blockers before claiming. Confirm the Lead has the same
-   workflow, approved project inputs and a usable return channel. If an
-   input changes, pause that assignment and reconcile before proceeding.
+   published rules, approved project inputs and a usable return channel.
+   [Classify input changes](../project/references/project.md#reviewed-inputs)
+   before invalidating work or stopping a team.
    Apply [roadmap priorities](../project/references/roadmap.md#scheduling) to
    the backend's eligible issues. Observe `execution.max_teams`
    and lower provider limits. Reserve exclusive writers and scarce resources
@@ -81,11 +108,10 @@ With no tracker, stop before dispatch.
    For Orca, include the PM's Run ID for [board updates](../project/references/execution/orca.md#update-the-pm-during-implementation).
    Verify the receipt and actual initial child HEAD before edits. Keep the
    claim on uncertain launch. Release only a confirmed non-start.
-5. On wake or explicit request reconcile the owner and latest target. The PM
-   alone writes live progress in the primary board — updating the plan,
-   notes and verified acceptance criteria (`--check-ac` / `--uncheck-ac`) as
-   Lead progress updates arrive — until handing exclusive ownership to the
-   Lead for closure. Apply the [review and rework transitions](../project/references/issues/backlog.md#reconcile-progress)
+5. On wake or explicit request reconcile the owner and latest target.
+   The PM alone writes the primary board through Done, including plans,
+   notes, verified criteria, invalidations and delivery receipts. Apply
+   the [review and rework transitions](../project/references/issues/backlog.md#reconcile-progress)
    to the current candidate. Check for [coordination problems](#live-coordination)
    before waiting for delivery. [Resolve decisions](../project/references/approvals.md#resolve-a-decision)
    on each wake and after a boost or reset. Record receipts, recheck holds
@@ -97,13 +123,14 @@ With no tracker, stop before dispatch.
    before asking for a decision. Use MP4 links as supplements, not
    substitutes. Follow the fallback there if the chat cannot show motion.
    Ask the Lead for missing evidence. When escalating, recommend one option and ask one concrete question.
-   Send the [candidate confirmation](../project/references/shipping/ship.md#assigned-issues)
-   to the assigned Lead only after the ship decision at Awaiting Ship.
-   Never impersonate the user. Check the result even after a worker exits.
+   Resolve shipment in **In Review**. Use **Awaiting Ship** only when
+   waiting for authorization. The Lead prepares the reviewed topic and
+   required retro. The PM alone [integrates, publishes and closes](../project/references/shipping/ship.md#assigned-issues).
+   Never impersonate the user or infer delivery from a worker exit.
 6. After verified closure, [update the roadmap](../project/references/roadmap.md#update)
-   if an outcome changed. Recompute readiness. Resume pending synchronization
-   or cleanup without a new assignment. Use `$pm run` to resume when
-   idle. There is no background watcher.
+   if an outcome changed. Recompute readiness without filling paused slots.
+   Resume pending synchronization or cleanup without a new assignment.
+   There is no background watcher.
 
 ## Live coordination
 

@@ -1,4 +1,4 @@
-"""Local PM delegation for one Git repository. Never edits tasks or ships."""
+"""Local PM dispatch and approval controls. Never edits tasks or ships."""
 
 import argparse
 import json
@@ -59,13 +59,38 @@ def check(state, required, grant, positive):
     return "discretionary"
 
 
+def boost_args(args, now):
+    # Accept both the conversational shorthand and an explicit deadline.
+    fields = list(args.boost)
+    level = int(fields.pop(0)) if fields and fields[0] in ("3", "4") else 3
+    require(len(fields) <= 1, "Expected [3|4] followed by one duration")
+    require(
+        not fields or (not args.duration and not args.until), "Specify expiry only once"
+    )
+    duration = fields[0] if fields else args.duration
+    require(duration or args.until, "Specify a duration or --until")
+    return level, deadline(now, duration, args.until)
+
+
 def run(args):
     common, local = command(
         "git", "rev-parse", "--path-format=absolute", "--git-common-dir", "--git-dir"
     ).splitlines()
-    path = Path(common) / "pm-boost.json"
-    if args.action in ("boost", "reset"):
-        require(common == local, "Only the primary checkout can change authority")
+    if args.action in ("boost", "reset", "pause", "run"):
+        require(common == local, "Only the primary checkout can change PM controls")
+    common = Path(common)
+    if args.action in ("pause", "run", "dispatch"):
+        flag = common / "pm-dispatch-paused"
+        if args.action == "pause":
+            if not project.dispatch_paused(common):
+                flag.touch(mode=0o600, exist_ok=False)
+        elif args.action == "run":
+            flag.unlink(missing_ok=True)
+        paused = project.dispatch_paused(common)
+        if args.action == "dispatch":
+            require(not paused, "New assignments paused; continue current work")
+        return {"dispatch_paused": paused}
+    path = common / "pm-boost.json"
     if args.action == "reset":
         # Revocation must work even if the policy or the grant became unreadable.
         path.unlink(missing_ok=True)
@@ -89,12 +114,13 @@ def run(args):
     scope = {key: data[key] for key in ("policy", "workflow")}
     now = datetime.now(timezone.utc)
     if args.action == "boost":
+        level, end = boost_args(args, now)
         state = dict(
             scope,
-            level=args.level,
+            level=level,
             grant=uuid4().hex,
             issued=now.isoformat(),
-            expires=deadline(now, args.duration, args.until).isoformat(),
+            expires=end.isoformat(),
         )
         with tempfile.TemporaryDirectory(dir=common) as folder:
             temp = Path(folder) / "grant"
@@ -103,6 +129,11 @@ def run(args):
             temp.replace(path)
     state = current(path, scope, datetime.now(timezone.utc))
     if args.action == "check":
+        if args.verification is not None:
+            require(
+                args.verification == data["verification"],
+                "Verification inputs changed; reassess affected evidence",
+            )
         state["decision"] = check(state, args.required, args.grant, args.positive)
     return state
 
@@ -112,15 +143,20 @@ if __name__ == "__main__":
     commands = parser.add_subparsers(dest="action", required=True)
     commands.add_parser("status")
     commands.add_parser("reset")
+    for action in ("pause", "run", "dispatch"):
+        commands.add_parser(action)
     boost = commands.add_parser("boost")
-    boost.add_argument("level", type=int, choices=(3, 4))
-    expiry = boost.add_mutually_exclusive_group(required=True)
+    boost.add_argument("boost", nargs="*", metavar="LEVEL_OR_DURATION")
+    expiry = boost.add_mutually_exclusive_group()
     expiry.add_argument("--for", dest="duration")
     expiry.add_argument("--until")
     verify = commands.add_parser("check")
     verify.add_argument("required", type=int, choices=range(1, 5))
     verify.add_argument("--grant", required=True)
     verify.add_argument("--positive", action="store_true")
+    verify.add_argument(
+        "--verification", help="reviewed verification fingerprint for shipment"
+    )
     try:
         print(json.dumps(run(parser.parse_args()), indent=2))
     except (
