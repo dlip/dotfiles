@@ -22,7 +22,6 @@ lib.filterAttrs (name: _: lib.hasPrefix "repo-" name) inputs
     ) plugins;
   llmAgents = inputs.llm-agents.packages.${system};
   mokuro-reader = inputs.mokuro-reader.packages.${system}.default;
-  luciole = inputs.luciole.packages.${system}.default;
   serena = inputs.serena.packages.${system}.default;
   ebook2audiobook = inputs.ebook2audiobook.packages.${system}.default;
   emoji-menu = final.writeShellScriptBin "emoji-menu" (

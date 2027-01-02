@@ -115,11 +115,8 @@
     noctalia = {
       url = "github:noctalia-dev/noctalia/cachix";
     };
-    umbriel = {
-      url = "github:noctalia-dev/umbriel/cachix";
-    };
-    luciole = {
-      url = "github:noctalia-dev/luciole";
+    pollen = {
+      url = "github:noctalia-dev/pollen";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     mokuro-reader = {

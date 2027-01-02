@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -eu
+
+# Pollen starts its own shell. Standalone Umbriel still needs Noctalia.
+if [[ :${XDG_CURRENT_DESKTOP:-}: != *:pollen:* ]]; then
+  if [[ $1 == start ]]; then
+    exec noctalia
+  fi
+  exec noctalia msg "$@"
+fi
+
+case "$*" in
+start) exit 0 ;;
+"session lock") exec umbriel msg session-lock ;;
+screenshot-fullscreen) exec pollen-msg screenshot-all ;;
+volume-mute | mic-mute) exec pollen-msg "$1-toggle" ;;
+"media next" | "media previous" | "media toggle") exec pollen-msg "media-$2" ;;
+*) exec pollen-msg "$@" ;;
+esac

@@ -597,26 +597,6 @@
         "url": "https://git.magicbean.dev/MagicBeanDev/Longshot.git"
       }
     },
-    "luciole": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1798840262,
-        "narHash": "sha256-8uafx+3z8ZalSSHsjucb1R8JkNM9wELEeNYpY9LTR+w=",
-        "owner": "noctalia-dev",
-        "repo": "luciole",
-        "rev": "4c7e2ca090039f4bcfbab6a5a444e147ac7e163a",
-        "type": "github"
-      },
-      "original": {
-        "owner": "noctalia-dev",
-        "repo": "luciole",
-        "type": "github"
-      }
-    },
     "manatan": {
       "flake": false,
       "locked": {
@@ -845,19 +825,6 @@
         "ref": "nixos-26.05",
         "repo": "nixpkgs",
         "type": "github"
-      }
-    },
-    "nixpkgs_12": {
-      "locked": {
-        "lastModified": 1798133650,
-        "narHash": "sha256-ejmD5mC0S2N2E7mJDaY4AW9CZSJ1CThjysHPc/swVrg=",
-        "rev": "cdaea047fcab9e534ffff5011e32872ec500665d",
-        "type": "tarball",
-        "url": "https://releases.nixos.org/nixos/unstable/nixos-27.05pre1151249.cdaea047fcab/nixexprs.tar.xz"
-      },
-      "original": {
-        "type": "tarball",
-        "url": "https://channels.nixos.org/nixos-unstable/nixexprs.tar.xz"
       }
     },
     "nixpkgs_2": {
@@ -1106,6 +1073,26 @@
         "type": "github"
       }
     },
+    "pollen": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798856403,
+        "narHash": "sha256-L3u0dzkwy+uNth9D2RVo7v5FpwOyWCWuQyxuo6QklQc=",
+        "owner": "noctalia-dev",
+        "repo": "pollen",
+        "rev": "bdf3d3a38ce0e934a2dd4437a054a87a18befe7a",
+        "type": "github"
+      },
+      "original": {
+        "owner": "noctalia-dev",
+        "repo": "pollen",
+        "type": "github"
+      }
+    },
     "power-menu": {
       "flake": false,
       "locked": {
@@ -1243,7 +1230,6 @@
         "import-tree": "import-tree",
         "llm-agents": "llm-agents",
         "longshot": "longshot",
-        "luciole": "luciole",
         "manatan": "manatan",
         "mokuro-reader": "mokuro-reader",
         "nix-on-droid": "nix-on-droid",
@@ -1253,6 +1239,7 @@
         "nup": "nup",
         "nx2android": "nx2android",
         "pi-roam": "pi-roam",
+        "pollen": "pollen",
         "power-menu": "power-menu",
         "serena": "serena",
         "sops-nix": "sops-nix",
@@ -1260,7 +1247,6 @@
         "storyteller": "storyteller",
         "switch-library-manager": "switch-library-manager",
         "tududi": "tududi",
-        "umbriel": "umbriel",
         "whisrs": "whisrs"
       }
     },
@@ -1520,26 +1506,6 @@
         "type": "github"
       }
     },
-    "umbriel": {
-      "inputs": {
-        "nixpkgs": "nixpkgs_12",
-        "xdg-desktop-portal-umbriel": "xdg-desktop-portal-umbriel"
-      },
-      "locked": {
-        "lastModified": 1798840667,
-        "narHash": "sha256-S4yzAM8cq0ujMRcgaa5FKqikzUlMVrl1zSxyPr+/GJ0=",
-        "owner": "noctalia-dev",
-        "repo": "umbriel",
-        "rev": "cae3d86834c1d8e9be6a86a54b6d123c75013375",
-        "type": "github"
-      },
-      "original": {
-        "owner": "noctalia-dev",
-        "ref": "cachix",
-        "repo": "umbriel",
-        "type": "github"
-      }
-    },
     "uv2nix": {
       "inputs": {
         "nixpkgs": [
@@ -1610,27 +1576,6 @@
       "original": {
         "owner": "y0sif",
         "repo": "whisrs",
-        "type": "github"
-      }
-    },
-    "xdg-desktop-portal-umbriel": {
-      "inputs": {
-        "nixpkgs": [
-          "umbriel",
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1798840262,
-        "narHash": "sha256-POUo/l22uUYM36kCeq3dZKFmn1flifnzOJXFbvKRM0o=",
-        "owner": "noctalia-dev",
-        "repo": "xdg-desktop-portal-umbriel",
-        "rev": "5b7b7b25412405e69c6c29b83d18a128745c8cc7",
-        "type": "github"
-      },
-      "original": {
-        "owner": "noctalia-dev",
-        "repo": "xdg-desktop-portal-umbriel",
         "type": "github"
       }
     }
