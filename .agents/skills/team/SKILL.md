@@ -196,14 +196,13 @@ matching captures. Keep the original baseline across follow-up tweaks.
 - Match the reproduction, inputs, framing, scale and timing. Use real
   application captures at the intended viewing size. Label versions,
   staged conditions and any differences that limit the comparison.
-- For stills, show the same view side by side. For motion, provide a
-  synchronized normal-speed comparison from before the trigger through
-  recovery or settling. Include matched frames around the reported defect.
-  Slow motion and measurements can supplement the clip, not replace it.
+- For stills, show the same view side by side inline. For motion, show
+  a [looping comparison](#inline-motion-comparisons) in the first reply
+  presenting each fix or trial, before asking for a decision.
 - In delegated work the owner preserves the repro and QA independently
-  checks the comparison. The Lead supplies the presenter with the key
-  pair, playable clip paths, what changed and any tradeoff. Show the
-  evidence to the user at handoff and before asking for visual approval.
+  checks the comparison. The Lead passes the verified preview, original
+  clips, matched frames around the defect and any tradeoffs to the
+  presenter (PM for tracked work, otherwise the Lead).
 
 If a change needs a scope decision, use a separately authorized, isolated
 trial when available. Label it **Proposed**, keep the candidate frozen and
@@ -211,6 +210,31 @@ do not treat preview permission as approval to implement or ship. If the
 comparison is blocked, explain why and request the minimum missing input.
 Keep required visual approval open until the user sees the comparison
 and decides.
+
+### Inline motion comparisons
+
+Lead with a labelled, synchronized **side-by-side animation** at normal
+speed, from before the trigger through recovery or settling. Show it in
+the user's chat without waiting for a request. Follow it with links to
+the full-resolution MP4s. Stills, metrics and slow motion are supplements.
+
+Make a silent loop from the verified paired clip, not a new run. For
+example, with FFmpeg and a fresh output path in the evidence directory:
+
+```sh
+ffmpeg -n -i "$paired_mp4" -an -c:v libwebp_anim -quality 78 -loop 0 "$preview.webp"
+```
+
+Check that the preview animates, matches the clip's timing and keeps both
+sides readable. For Orca, use `orca-chat-visuals` in the presenting chat:
+copy the animated WebP into its scratch directory and embed it as an
+image, not a video element. Follow the current media limits. If needed,
+crop both panels equally or reduce preview dimensions without cutting
+off the action. Keep the originals intact.
+
+If inline animation is unavailable, explain the limitation, show matched
+frames and link the synchronized clip. If the clip itself is missing,
+request it from the owner and leave the visual decision open.
 
 ## Verify and review
 

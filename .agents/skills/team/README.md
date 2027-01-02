@@ -55,8 +55,10 @@ until granted.
 ## Reviewing a visual fix
 
 Expect [before-and-after evidence](SKILL.md#visual-fixes) showing the
-version you flagged beside the correction. For motion, compare the same
-action at normal speed and inspect matched frames around the problem.
+version you flagged beside the correction. For motion, the team shows
+a [looping comparison](SKILL.md#inline-motion-comparisons) right in the
+chat, then links the full-resolution clips. If the chat cannot play the
+loop, you get matched frames and the synchronized clip instead.
 For example, a ragdoll fix should show the same hit and landing with
 the old and proposed joint settings. Comparing two renderers with the
 same settings only tells you whether they agree.

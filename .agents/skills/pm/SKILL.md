@@ -77,9 +77,12 @@ With no tracker, stop before dispatch.
    before waiting for delivery. Route questions to the user, changed
    scope to [`$pm spec`](../project/references/spec.md#feature-specification), and replies
    through the original assignment. For [visual fixes](../team/SKILL.md#visual-fixes),
-   show the matched comparison directly or link the actual media before
-   requesting a decision. Recommend one option and ask one concrete
-   question. If evidence is missing, return to the Lead for it.
+   present the comparison inline in the first reply showing the result.
+   For motion, [embed the synchronized loop](../team/SKILL.md#inline-motion-comparisons)
+   before asking for a decision. Use MP4 links as supplements, not
+   substitutes. Follow the fallback there if the chat cannot show motion.
+   Ask the Lead for missing evidence. Recommend one option and ask one
+   concrete question.
    For [auto-ship](../project/references/shipping/ship.md#auto-ship),
    send the verified candidate confirmation to the assigned Lead immediately
    at Awaiting Ship. Otherwise relay only explicit user delivery instructions.

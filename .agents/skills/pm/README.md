@@ -75,6 +75,10 @@ Ready and Blocked are derived from dependencies, decisions and eligibility.
 The [Backlog procedure](../project/references/issues/backlog.md#reconcile-progress)
 also covers existing boards without a review column.
 
+For motion fixes and trials, the PM shows a [looping before-and-after comparison](../team/SKILL.md#inline-motion-comparisons)
+in chat before asking for your decision. Full-resolution clips follow
+for closer inspection.
+
 During `$pm run`, the PM flags [coordination problems](SKILL.md#live-coordination)
 as evidence arrives and works through the assigned Lead to resolve them.
 Use `$pm status` for a local snapshot. Send `$pm run` again to resume an idle

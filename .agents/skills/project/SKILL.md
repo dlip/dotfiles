@@ -96,7 +96,8 @@ conflicting responsibility. Reuse existing sections and role names.
   with active owners unless the review is blind. They never fix defects.
   For visual projects, specify how to reproduce a reported issue and
   present [matched comparisons](../team/SKILL.md#visual-fixes) in the
-  guidance and QA brief, including normal-speed clips for motion.
+  guidance and QA brief. For motion, include the verified normal-speed
+  loop for inline presentation and the full-resolution source clip.
 - **Handoffs:** Specify where each role stores detailed evidence. Request
   [short summaries](../team/SKILL.md#specialist-handoffs) with candidate,
   results, evidence paths and blockers. Name one place for the Lead's
