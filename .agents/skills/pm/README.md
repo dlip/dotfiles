@@ -37,10 +37,9 @@ You review two things together before implementation begins.
 | PM | [Product specification](../project/references/spec.md#specification-format) | Export every matching row in the displayed order, even across pages. |
 | Lead | Technical breakdown | Share the filter and sort rules, then add export and test a result spanning two pages. |
 
-The [configured approver](../project/references/project.md#specification-approval)
-approves the whole proposal. The PM records the specification and, when
-configured, creates or updates dependent Backlog tasks. Approval can publish
-these planning files. The task owner writes the implementation plan when
+You [approve the whole proposal](../project/references/project.md#specification-approval).
+With Backlog.md, the PM records the specification and creates or updates
+the agreed tasks. Approval can publish these planning files. The task owner writes the implementation plan when
 work starts. Without a tracker, hand the chosen task to `$team implement`.
 
 ## Baseline an existing product
@@ -53,8 +52,8 @@ Production code stays unchanged and no feature tasks are created.
 
 ## Approval levels
 
-With [levels enabled](../project/references/approvals.md), review the
-required level of each decision in the breakdown, including shipping.
+Review the [required level](../project/references/approvals.md) of each
+issue decision in the breakdown, including shipping.
 The Lead handles L1. The PM normally handles up to L2 and brings L3
 (human preferred) and L4 (human required) to you.
 
@@ -64,7 +63,7 @@ The Lead handles L1. The PM normally handles up to L2 and brings L3
 - `$pm reset`: return to L2 early.
 - `$pm status`: see authority, expiry, pending decisions and recent approvals.
 
-Only the configured approver can grant a boost. It applies to active and new
+Only you can grant a boost. It applies to active and new
 PM assignments here and survives restarts. It expires without a config edit.
 Failed checks, missing proof and holds still block delivery. A boost never
 starts a run or approves a new specification.
@@ -79,9 +78,8 @@ starts a run or approves a new specification.
    and uses backlog priority within each group.
 3. Each issue gets a separate [Team Lead](../team/README.md) and worktree.
    The PM records progress and verified acceptance criteria on the primary board.
-4. At **Awaiting Ship**, request changes or authorize shipping. With
-   [auto-ship](../project/references/shipping/ship.md#auto-ship), the PM
-   confirms verification to the Lead once any required ship decision passes.
+4. At **Awaiting Ship**, the PM resolves the [ship decision](../project/references/shipping/ship.md#assigned-issues)
+   at its agreed level before confirming the candidate to the Lead.
    Dependents stay blocked until the implementation
    and **Done** record are verified on the target.
 
@@ -91,7 +89,7 @@ Review findings or requested fixes return the issue to **In Progress**
 with the same owner. The revised candidate goes through review again.
 Ready and Blocked are derived from dependencies, decisions and eligibility.
 The [Backlog procedure](../project/references/issues/backlog.md#reconcile-progress)
-also covers existing boards without a review column.
+defines the evidence required at each transition.
 
 For motion fixes and trials, the PM shows a [looping before-and-after comparison](../team/SKILL.md#inline-motion-comparisons)
 in chat before asking for your decision. Full-resolution clips follow

@@ -16,8 +16,8 @@ project. If the target is unclear, resolve ownership before writing.
 - `$project check` validates the configuration, briefs, issue backend,
   local tools and [execution capabilities](references/execution/check.md).
   Report actual limits and missing prerequisites separately for ordinary
-  team work and PM dispatch. For Backlog projects report how [review](references/issues/backlog.md#setup)
-  is represented on this board. Check policy visibility and target drift against
+  team work and PM dispatch. Check the [Backlog columns](references/issues/backlog.md#setup)
+  before PM dispatch. Check policy visibility and target drift against
   existing local refs, marking stale or unknown facts. Never fetch, install,
   claim, probe by launching, change hooks or write records.
 - `$project setup` follows the procedure below. For unknown subcommands
@@ -31,20 +31,18 @@ project. If the target is unclear, resolve ownership before writing.
    inputs and reconcile before retiring any workflow. Protect hand edits.
    Confirm that destination paths and symlinks stay inside this repository.
 2. Reuse saved decisions. On first setup offer ordinary work (`none`) or
-   [Backlog.md](references/issues/backlog.md). Explain that approval
-   can create Git-tracked specifications and dependent issues. Agree on the
-   approver, issue creation after approval and permission for isolated
-   worktrees. Offer any missing [VISION.md](references/vision.md#setup)
+   [Backlog.md](references/issues/backlog.md). Explain that with Backlog,
+   the user's approval of a feature plan records the specification and tasks.
+   Confirm permission for isolated worktrees. Offer any missing [VISION.md](references/vision.md#setup)
    and [ROADMAP.md](references/roadmap.md#setup) together. Let users
    choose either, both or neither. Preserve existing documents.
    In the same exchange ask **What should ship do in this project?** Offer
    [current branch, open PR, direct merge, custom or disabled](references/shipping/ship.md).
    Name detected destinations and confirm the actual choice, target, stopping
-   point, verification and cleanup. Default to explicit authorization. Only
-   enable [auto-ship](references/shipping/ship.md#auto-ship) on explicit opt-in;
-   offer standing verification or [issue approval levels](references/approvals.md).
-   For levels, confirm the named approver, delegation through L4 and the
-   mapping for legacy issues. Record the agreement in project guidance.
+   point, verification and cleanup. For PM assignments, review [issue approval
+   levels](references/approvals.md), including shipment. Confirm delegation through L4
+   and the mapping for existing issues.
+   Record the agreement in project guidance.
    Preserve the project's
    [post-ship retro policy](references/retro.md#after-shipping).
    Offer automatic reports for all team tasks or substantial ones. Keep
@@ -56,7 +54,7 @@ project. If the target is unclear, resolve ownership before writing.
    without inventing IDs.
 4. Preserve the established product guide. For a new baseline, propose
    `docs/product/README.md` as the index of implemented behaviour. Record
-   `design.guide` only once the file exists. Keep proposed features separate.
+   `spec.guide` only once the file exists. Keep proposed features separate.
    For Backlog projects follow backend setup, retain the approved baseline
    or schedule `$pm baseline` separately. Keep the existing board,
    status order, IDs and history. Configure new boards only on request.
@@ -64,7 +62,7 @@ project. If the target is unclear, resolve ownership before writing.
    instructions, tests, links, tracking rules and hook references together.
    Route feature planning to `$pm spec`, baseline work to `$pm baseline`
    and standalone technical planning to `$team breakdown`. Preserve the
-   existing `design.*` configuration keys and approved revisions.
+   approved revisions and move the project settings into the current schema.
    Keep setup markers and skip conditions. Retire only superseded copies
    owned by this workflow after verifying parity. Preserve unrelated skills.
    Keep shared procedures in the project skill.

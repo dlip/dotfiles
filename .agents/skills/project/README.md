@@ -19,16 +19,14 @@ publication for later.
 
 - **Tracking.** Choose `none` for [direct team work](../team/README.md) or
   [Backlog.md](references/issues/backlog.md) for [PM dispatch](../pm/README.md).
-  Decide who [approves feature plans](references/project.md#specification-approval)
-  with either option. With Backlog.md, choose whether approval creates tasks.
+  You [approve feature plans](references/project.md#specification-approval)
+  with either option. With Backlog.md, approval also creates or updates tasks.
 - **Planning.** Add [VISION.md](references/vision.md) for product direction
   and [ROADMAP.md](references/roadmap.md) for release priorities. Both are optional.
 - **Delivery.** Choose what [ship](references/shipping/ship.md) should do,
   where changes go, which checks must pass and whether to keep worktrees.
-  Shipping is disabled by default. For direct merges, you can opt into
-  [auto-ship](references/shipping/ship.md#auto-ship) for verified PM assignments
-  or [approval levels](../pm/README.md#approval-levels) for individual decisions
-  with temporary PM delegation.
+  Shipping is disabled by default. PM assignments use [approval levels](../pm/README.md#approval-levels)
+  for individual decisions, including shipment.
 - **Retrospectives.** Keep reports manual or enable automatic reports for
   substantial work or every team task.
 
@@ -64,4 +62,4 @@ and an approved [baseline](../pm/README.md#baseline-an-existing-product).
 For a new project, `docs/product/README.md` can index implemented behaviour.
 Approved feature specifications live in `backlog/docs/` and linked tasks in
 `backlog/tasks/` when using Backlog.md. The team updates the product guide
-as changes ship. Existing guide paths and `design.*` settings still work.
+as changes ship. Set its path in `spec.guide`.

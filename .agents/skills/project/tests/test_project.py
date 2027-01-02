@@ -51,8 +51,7 @@ class ProjectTest(unittest.TestCase):
             },
         )
         self.assertEqual(cfg["execution"], {"max_teams": 2, "max_workers": 3})
-        self.assertEqual(cfg["shipping"]["strategy"], "disabled")
-        self.assertEqual(cfg["shipping"]["authorization"], "explicit")
+        self.assertEqual(cfg["shipping"], {"strategy": "disabled"})
         self.brief.write_text("# QA\n")
         self.assertNotEqual(data["policy"], project.load(self.root)["policy"])
 
@@ -129,12 +128,13 @@ class ProjectTest(unittest.TestCase):
             "retros: {after_ship: sometimes}",
             "retros: {after_ship: true}",
             "shipping: {strategy: branch}",
-            "shipping: {authorization: true}",
-            "shipping: {authorization: always}",
-            "shipping: {authorization: after-verification}",
+            "shipping: {authorization: levels}",
+            "shipping: {lock: other.lock}",
+            "design: {guide: guide.md}",
+            "spec: {approver: Taylor}",
             "issues: {backend: mystery}",
             "worktrees: {allowed: 'false'}",
-            "design: {create_tasks_on_approval: true}",
+            "spec: {create_tasks_on_approval: true}",
             "team: {lead: {effrot: high}}",
         ):
             self.path.write_text(f"version: 1\nname: Test\n{extra}\n")
@@ -152,21 +152,12 @@ class ProjectTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unsafe"):
             project.load(self.root)
 
-    def test_plan_approval_requires_an_approver_even_without_task_creation(self):
-        self.tracked_project()
-        reader = [sys.executable, "-B", project.__file__, "--require-approver"]
-        result = subprocess.run(
-            reader, check=False, cwd=self.root, capture_output=True, text=True
+    def test_spec_has_no_approval_settings_with_or_without_backlog(self):
+        self.assertEqual(project.load(self.root)["config"]["spec"], {})
+        tracked = self.tracked_project()
+        self.assertEqual(
+            tracked["config"]["spec"], {"baseline": self.git("rev-parse", "HEAD^")}
         )
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("design.approver", result.stderr)
-        policy = self.path.read_text()
-        self.path.write_text(policy + '  approver: "  "\n')
-        with self.assertRaisesRegex(ValueError, "design.approver"):
-            project.load(self.root)
-        self.path.write_text(policy + "  approver: Taylor\n")
-        data = json.loads(subprocess.check_output(reader, cwd=self.root))
-        self.assertEqual(data["config"]["design"]["approver"], "Taylor")
 
     def test_orca_requires_guide_and_matching_workspace(self):
         def current(path):
@@ -225,13 +216,14 @@ shipping:
   remote: upstream
   base: main
   trusted_url: https://example.org/repo
-design:
+spec:
   baseline: "{baseline}"
 """
         )
         board = self.root / "backlog/config.yml"
         board.parent.mkdir()
         board.write_text(
+            "statuses: [Approved, In Progress, In Review, Awaiting Ship, Done]\n"
             "auto_commit: false\ncheck_active_branches: false\nremote_operations: false\n"
         )
         self.git("add", ".agents", "backlog")
@@ -262,42 +254,25 @@ design:
                 self.assertEqual(project.check(data, True, True)["pm_blockers"], [])
         self.assertEqual(self.git("status", "--porcelain"), "")
 
-    def test_auto_ship_requires_a_published_tracked_direct_merge_policy(self):
-        original = self.tracked_project()
-        self.assertEqual(original["config"]["shipping"]["authorization"], "explicit")
-        policy = self.path.read_text().replace(
-            "shipping:", "shipping:\n  authorization: after-verification"
-        )
-        self.path.write_text(policy)
-        changed = project.load(self.root)
-        self.assertEqual(
-            changed["config"]["shipping"]["authorization"], "after-verification"
-        )
-        self.assertNotEqual(changed["policy"], original["policy"])
-        self.assertIsNotNone(project.target_problem(changed))
-        self.git(
-            "-c",
-            "user.name=Test",
-            "-c",
-            "user.email=test@example.org",
-            "-c",
-            "commit.gpgsign=false",
-            "commit",
-            "-qam",
-            "Enable verified shipping",
-        )
-        self.assertIsNotNone(project.target_problem(changed))
-        self.git("update-ref", "refs/remotes/upstream/main", "HEAD")
-        self.assertIsNone(project.target_problem(project.load(self.root)))
+    @patch.object(project, "orca_available", return_value=False)
+    def test_dispatch_requires_the_review_column(self, _):
+        data = self.tracked_project()
+        data["config"]["issues"]["board"]["statuses"].remove("In Review")
+        blockers = project.check(data, nested=True, isolated=True)["pm_blockers"]
+        self.assertTrue(any("In Review" in problem for problem in blockers))
+
+    def test_delegation_requires_a_tracked_isolated_direct_merge_target(self):
+        baseline = self.tracked_project()["config"]["spec"]["baseline"]
+        policy = self.path.read_text()
         for before, after in (
             ("direct-merge", "pull-request"),
             ("backend: backlog", "backend: none"),
             ("allowed: true", "allowed: false"),
-            ("baseline:", "other:"),
+            (f'spec:\n  baseline: "{baseline}"', ""),
         ):
-            with self.subTest(before=before), self.assertRaises(ValueError):
+            with self.subTest(before=before):
                 self.path.write_text(policy.replace(before, after))
-                project.load(self.root)
+                self.approval_cli("status", error="PM delegation requires")
 
     def approval_cli(self, *args, cwd=None, error=None):
         result = subprocess.run(
@@ -314,51 +289,30 @@ design:
         self.assertEqual(result.returncode, 0, result.stderr)
         return json.loads(result.stdout)
 
-    def levels_project(self):
+    def test_unpublished_policy_blocks_boost(self):
         self.tracked_project()
-        self.approval_cli(
-            "boost", "4", "--by", "Taylor", "--for", "1h", error="Levels not enabled"
-        )
-        policy = self.path.read_text().replace(
-            "shipping:", "shipping:\n  authorization: levels"
-        )
-        self.path.write_text(policy)
-        with self.assertRaisesRegex(ValueError, "design.approver"):
-            project.load(self.root)
-        self.path.write_text(policy + "  approver: Taylor\n")
-        self.approval_cli("status", error="unverified")
-        self.git(
-            "-c",
-            "user.name=Test",
-            "-c",
-            "user.email=test@example.org",
-            "-c",
-            "commit.gpgsign=false",
-            "commit",
-            "-qam",
-            "Enable levels",
-        )
-        self.git("update-ref", "refs/remotes/upstream/main", "HEAD")
+        self.brief.write_text("# Different QA requirements\n")
+        self.approval_cli("boost", "4", "--for", "1h", error="unverified")
+        self.assertFalse((self.root / ".git/pm-boost.json").exists())
 
     def test_boost_survives_restart_and_is_shared_with_lead_until_reset(self):
-        self.levels_project()
+        self.tracked_project()
         cli = self.approval_cli
         self.assertEqual(cli("status"), {"level": 2, "grant": "normal"})
         self.assertFalse((self.root / ".git/pm-boost.json").exists())
         cli("check", "2", "--grant", "normal")
         cli("check", "3", "--grant", "normal", error="Escalate")
-        cli("boost", "4", "--by", "Other", "--for", "1h", error="Wrong project")
         child = self.root / "lead"
         self.git("worktree", "add", "-q", "--detach", str(child), "HEAD")
-        three = cli("boost", "3", "--by", "Taylor", "--for", "4h")
+        three = cli("boost", "3", "--for", "4h")
         self.assertEqual(cli("status", cwd=child), three)
         self.assertEqual(
             cli("check", "3", "--grant", three["grant"])["decision"], "discretionary"
         )
         cli("check", "4", "--grant", three["grant"], error="Escalate")
-        cli("boost", "4", "--by", "Taylor", "--for", "4h", cwd=child, error="primary")
+        cli("boost", "4", "--for", "4h", cwd=child, error="primary")
         end = datetime.now(timezone.utc) + timedelta(hours=1)
-        four = cli("boost", "4", "--by", "Taylor", "--until", end.isoformat())
+        four = cli("boost", "4", "--until", end.isoformat())
         cli("check", "2", "--grant", three["grant"], error="authority changed")
         for level in ("1", "2", "3", "4"):
             args = ("check", level, "--grant", four["grant"])
@@ -379,9 +333,9 @@ design:
         for until in (now.isoformat(), "2030-12-01T10:00"):
             with self.assertRaises(ValueError):
                 approvals.deadline(now, until=until)
-        self.levels_project()
-        state = self.approval_cli("boost", "4", "--by", "Taylor", "--for", "30m")
-        scope = {key: state[key] for key in ("policy", "workflow", "by")}
+        self.tracked_project()
+        state = self.approval_cli("boost", "4", "--for", "30m")
+        scope = {key: state[key] for key in ("policy", "workflow")}
         path = self.root / ".git/pm-boost.json"
         end = datetime.fromisoformat(state["expires"])
         self.assertEqual(
@@ -411,7 +365,7 @@ design:
         self.git("remote", "set-url", "--push", "upstream", "https://example.org/other")
         self.assertIn("destination", project.target_problem(data))
 
-    def test_design_guide_in_both_worktree_and_index_must_match_target(self):
+    def test_spec_guide_in_both_worktree_and_index_must_match_target(self):
         self.tracked_project()
         guide = self.root / "docs/guide.md"
         guide.parent.mkdir()

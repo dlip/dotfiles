@@ -55,7 +55,7 @@ who reviewed each concern and flag gaps. Mark unreviewed work provisional.
 Return the smallest independently testable tasks in dependency order. Give
 each a stable label, scope, affected components, direct prerequisites,
 shared writers or resources, verification method and links to existing work.
-For `levels`, propose [approval keys, levels and evidence](../project/references/approvals.md#plan-and-record)
+For Backlog work, propose [approval keys, levels and evidence](../project/references/approvals.md#plan-and-record)
 per task, including shipping. Map every product acceptance criterion to an observable task check. Identify
 parallel tasks, sequencing constraints, unresolved trade-offs and the first
 representative slice when the approach is uncertain. Do not edit records,
@@ -85,11 +85,11 @@ collect. Keep the plan with the assignment. For a small fix a brief plan
 in chat is enough. Apply the modes, scheduling and verification below.
 Update the product guide when documented behaviour changes. For visual
 fixes, [show the comparison](#visual-fixes) with the result. Return the
-verified result for feedback. Wait for explicit shipping authorization
-unless the tracked assignment qualifies for [auto-ship](../project/references/shipping/ship.md#auto-ship).
-In that case require the PM's verified candidate confirmation. For
-`levels`, report L1 decisions and send higher decisions to the PM with
-recommendations. Recheck the live grant before publication.
+verified result for feedback. Unassigned work requires an explicit ship
+request. For [PM assignments](../project/references/shipping/ship.md#assigned-issues),
+report L1 decisions and send higher decisions to the PM with recommendations.
+Require the PM's verified candidate confirmation and recheck delegated
+authority before publication.
 
 ## Choose the mode
 

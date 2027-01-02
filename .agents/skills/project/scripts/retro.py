@@ -214,7 +214,7 @@ def publish_report(path, args):
             "git", "rev-parse", "--path-format=absolute", "--git-common-dir", cwd=root
         )
     )
-    lock_path = common / ship.get("lock", "dlip-ship.lock")
+    lock_path = common / "dlip-ship.lock"
     with lock_path.open("a+", encoding="utf-8") as lock_file:
         fcntl.flock(lock_file.fileno(), fcntl.LOCK_EX)
         branch = command("git", "branch", "--show-current", cwd=root)

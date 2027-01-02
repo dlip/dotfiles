@@ -9,6 +9,16 @@ import subprocess
 from pathlib import Path
 
 SKILLS = Path(__file__).resolve().parents[2]
+STATUSES = ["Approved", "In Progress", "In Review", "Awaiting Ship", "Done"]
+SECTIONS = {
+    "execution": {"max_teams", "max_workers"},
+    "retros": {"after_ship"},
+    "team": {"lead", "defaults", "specialists"},
+    "worktrees": {"allowed", "cleanup"},
+    "shipping": {"strategy", "remote", "base", "trusted_url"},
+    "issues": {"backend"},
+    "spec": {"guide", "baseline"},
+}
 
 
 def require(condition, message):
@@ -56,7 +66,7 @@ def routing(settings, specialist=False):
     return settings
 
 
-def load(start=".", *, require_approver=False):
+def load(start="."):
     root = Path(command("git", "rev-parse", "--show-toplevel", cwd=start)).resolve()
     policy = set()
 
@@ -78,12 +88,17 @@ def load(start=".", *, require_approver=False):
         "Unsupported project configuration version (expected 1)",
     )
     text(cfg.get("name"), "name")
+    for key in cfg.keys() - {"version", "name"}:
+        require(key in SECTIONS, f"Unknown project section {key}")
     for name in ("AGENTS.md", ".agents/team/guidance.md"):
         if (root / name).exists():
             resource(name)
 
     def section(key):
-        return mapping(cfg.setdefault(key, {}), key)
+        values = mapping(cfg.setdefault(key, {}), key)
+        for field in values.keys() - SECTIONS[key]:
+            raise ValueError(f"Unknown project field {key}.{field}")
+        return values
 
     limits = section("execution")
     for key, default in (("max_teams", 2), ("max_workers", 3)):
@@ -131,11 +146,6 @@ def load(start=".", *, require_approver=False):
         strategy in ("disabled", "branch", "pull-request", "direct-merge", "custom"),
         "Unknown shipping strategy",
     )
-    authorization = ship.setdefault("authorization", "explicit")
-    require(
-        authorization in ("explicit", "after-verification", "levels"),
-        "shipping.authorization must be explicit, after-verification or levels",
-    )
     if strategy == "custom":
         resource(".agents/team/guidance.md")
     for key in ("remote", "trusted_url"):
@@ -148,38 +158,20 @@ def load(start=".", *, require_approver=False):
             command("git", "check-ref-format", f"refs/heads/{value}", cwd=root)
     if strategy in ("pull-request", "direct-merge"):
         text(ship.get("base"), "shipping.base")
-    if "lock" in ship:
-        require(
-            re.fullmatch(r"[a-zA-Z0-9_-]+\.lock", text(ship["lock"], "shipping.lock")),
-            "Invalid shipping.lock",
-        )
 
     backend = section("issues").setdefault("backend", "none")
     require(backend in ("backlog", "none"), "Unknown issues.backend")
-    design = section("design")
-    if "guide" in design:
-        resource(text(design["guide"], "design.guide"))
-    if "baseline" in design:
+    spec = section("spec")
+    if "guide" in spec:
+        resource(text(spec["guide"], "spec.guide"))
+    if "baseline" in spec:
         require(
             re.fullmatch(
                 r"[0-9a-f]{40}|[0-9a-f]{64}",
-                text(design["baseline"], "design.baseline"),
+                text(spec["baseline"], "spec.baseline"),
             ),
-            "Expected full design.baseline commit ID",
+            "Expected full spec.baseline commit ID",
         )
-    auto = design.setdefault("create_tasks_on_approval", False)
-    require(
-        type(auto) is bool and (not auto or backend == "backlog"),
-        "Automatic issue creation requires Backlog.md",
-    )
-    if authorization in ("after-verification", "levels"):
-        require(
-            strategy == "direct-merge" and backend == "backlog" and trees["allowed"],
-            "Auto-ship requires direct-merge, Backlog.md and isolated worktrees",
-        )
-        text(design.get("baseline"), "design.baseline")
-    if auto or require_approver or authorization == "levels" or "approver" in design:
-        text(design.get("approver"), "design.approver")
     if backend == "backlog":
         board = read_yaml(resource("backlog/config.yml"))
         cfg["issues"]["board"] = {
@@ -278,7 +270,7 @@ def target_problem(project):
             "git",
             "merge-base",
             "--is-ancestor",
-            cfg["design"]["baseline"],
+            cfg["spec"]["baseline"],
             target,
             cwd=root,
         )
@@ -299,6 +291,8 @@ def check(project, nested=False, isolated=False):
         if not shutil.which("backlog"):
             blockers.append("missing backlog CLI")
         board = issues["board"]
+        if board["statuses"] != STATUSES:
+            blockers.append(f"require Backlog statuses: {', '.join(STATUSES)}")
         if any(
             board[k] is not False
             for k in ("check_active_branches", "remote_operations", "auto_commit")
@@ -306,7 +300,7 @@ def check(project, nested=False, isolated=False):
             blockers.append("require a target-only board with auto-commit off")
         if not all(cfg["shipping"].get(k) for k in ("remote", "base", "trusted_url")):
             blockers.append("missing trusted target")
-        elif not cfg["design"].get("baseline"):
+        elif not cfg["spec"].get("baseline"):
             blockers.append("missing approved baseline")
         elif problem := target_problem(project):
             blockers.append(problem)
@@ -322,11 +316,6 @@ def check(project, nested=False, isolated=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--require-approver",
-        action="store_true",
-        help="validate specification approval policy",
-    )
-    parser.add_argument(
         "--check", action="store_true", help="inspect local PM prerequisites"
     )
     parser.add_argument(
@@ -337,7 +326,7 @@ if __name__ == "__main__":
     )
     args = parser.parse_args()
     try:
-        project = load(require_approver=args.require_approver)
+        project = load()
         if args.check:
             project["check"] = check(project, args.nested, args.isolated)
         print(json.dumps(project, indent=2))

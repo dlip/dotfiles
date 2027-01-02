@@ -1,46 +1,44 @@
 # Ship
 
 Implementation shipment requires an explicit user request unless the
-[verified task policy](#auto-ship) below applies. Accept standalone `ship`
+[assigned issue procedure](#assigned-issues) below applies. Accept standalone `ship`
 case-insensitively in an active team chat. Setup, discussion, completion
 and worker reports alone never authorize publication or a retrospective.
-Explicit plan approval by the [verified approver](../project.md#specification-approval) in
+The [user’s explicit plan approval](../project.md#specification-approval) in
 `$pm spec` authorizes shipping only the approved planning files
 (specifications, tasks, milestone and agreed roadmap updates) without a
 retrospective; it never authorizes implementation edits or code shipment.
 An explicit [PM retrospective](../retro.md#deliver-a-pm-report) authorizes
 only its own report under the selected strategy.
-Respect the project's approver and stricter rules.
+Respect stricter project rules.
 Stop immediately for disabled or missing policy. For assigned work only
 the assigned Lead may ship. Follow [delivery](../delivery.md) as well.
 
-## Auto-ship
+## Assigned issues
 
-For PM-assigned Backlog issues only, `shipping.authorization` can be
-`after-verification` (standing instruction) or `levels` (a separate
-[issue decision](../approvals.md) for shipment). Either must be explicitly agreed by the user,
-published on the trusted target and recorded with the assignment. A local
-edit cannot authorize itself. Keep other implementation work and changes
-to shipping authority on explicit shipping.
+For PM-assigned Backlog work, shipment is an [issue decision](../approvals.md).
+Use the approved ship level and published project guidance. A local edit
+cannot authorize itself. Delegation requires a trusted direct-merge target,
+an approved baseline and isolated worktrees. Otherwise
+require the user's explicit ship decision. Changes to shipping authority
+always require an explicit user request.
 Honour holds, revocations and stricter project rules immediately.
 
 1. The PM checks the exact candidate, all acceptance criteria, required
    tests, independent reviews and every required non-shipping approval
    (including visual sign-off). Missing evidence, open questions, blockers
    or changed inputs stop delivery. Never infer human approval from automation.
-2. Record **Awaiting Ship** on the primary board. With `after-verification`
-   confirm immediately. With `levels`, first resolve and record `ship` at its
-   approved level. Wait here if necessary. A human can explicitly approve
+2. Record **Awaiting Ship** on the primary board. Resolve and record
+   `ship` at its approved level. Wait here if necessary. A human can approve
    the exact issue and candidate without a boost. Return the verified task ID,
    owner, candidate commit, latest board revision, target, policy fingerprint
-   and applicable receipts to the original Lead. For `levels`, include the
-   live grant ID, expiry and highest level relied on for PM decisions. This confirms
-   verification and authority, not a new user instruction.
+   and receipts to the original Lead. For delegated approval include the
+   live grant ID, expiry and highest level relied on for PM decisions.
 3. Only that Lead may proceed, once, after matching the confirmation to the
    live assignment and fetched policy under the integration lock. Invalidate
    stale confirmations; reconcile changes, recheck affected evidence and
    get a fresh PM confirmation. On retry, verify existing delivery first.
-4. With `levels`, the PM before confirmation and the Lead under the lock
+4. For delegated approval, the PM before confirmation and the Lead under the lock
    immediately before each implementation topic or base push must independently
    recheck the grant using [the helper](../approvals.md#resolve-a-decision).
    Match the confirmation's ID, not a newly read substitute. Use the highest
@@ -95,7 +93,7 @@ Honour holds, revocations and stricter project rules immediately.
 ## Integration lock
 
 Serialize integration, task-only closure and PM cleanup using the same
-exclusive `flock` on the configured filename (default `dlip-ship.lock`)
+exclusive `flock` on `dlip-ship.lock`
 under `git rev-parse --path-format=absolute --git-common-dir`. Hold it in
 one process through the protected operation. On interruption reacquire and
 reverify all inputs. Stop if serialization cannot be guaranteed.

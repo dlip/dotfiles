@@ -33,20 +33,17 @@ Resume matching work at the first unresolved step, preserving prior decisions.
    method. Resolve tasks outside the proposed scope. Include the scope,
    preserved behaviour, feasibility, compatibility, uncertainties,
    milestone and priority changes, direct dependencies and acceptance checks.
-   With `levels`, include each [decision and approval level](approvals.md#plan-and-record)
+   For Backlog tasks, include each [decision and approval level](approvals.md#plan-and-record)
    in the breakdown, including shipping. Explain what to reuse, revise or defer. Resolve review findings and repeat
-   affected planning if the scope changes. Before requesting approval, run
-   the [approver check](project.md#specification-approval). Identify the approver and
-   tell them which files approval would publish and where. Ask them to
-   approve the complete proposal. Wait for an explicit answer.
-5. Recheck the approver and policy against the reviewed proposal before
-   acting on approval. Record the reviewed scope and any agreed [roadmap changes](roadmap.md#update).
-   With Backlog.md, [record the specification](issues/backlog.md#backlog-after-specification-approval)
-   in the same turn. Create or promote tasks only when
-   `design.create_tasks_on_approval` is enabled or creation was explicitly
-   requested. Follow [ordinary planning](issues/none.md) without a tracker.
+   affected planning if the scope changes. Tell the user which files
+   approval would publish and where. Request [explicit approval](project.md#specification-approval)
+   of the complete proposal and wait for their answer.
+5. Recheck the policy and reviewed proposal before acting on approval.
+   Record the reviewed scope and any agreed [roadmap changes](roadmap.md#update).
+   With Backlog.md, [record the specification and tasks](issues/backlog.md#backlog-after-specification-approval)
+   in the same turn. Follow [ordinary planning](issues/none.md) without a tracker.
    Preserve IDs and revisions on repeat approval. When `shipping.strategy` is
-   configured (not `disabled`), the approver's plan approval authorizes
+   configured (not `disabled`), the user's plan approval authorizes
    shipping those recorded planning files (specification, tasks, milestone and
    agreed roadmap updates) together to the trusted target under the
    [integration lock](shipping/ship.md#integration-lock), committing only

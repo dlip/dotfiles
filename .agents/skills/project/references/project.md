@@ -19,6 +19,8 @@ planning notes as permissions.
 
 ## Version 1
 
+Use only the fields below. Unknown sections and fields are errors.
+
 ```yaml
 version: 1
 name: Example
@@ -49,35 +51,31 @@ worktrees:
   authorization so it ships with the feature. Explicit team and PM
   retrospectives remain available in every mode.
 - `issues.backend` defaults to `none`. For `backlog` use the board's own
-  configuration. The `$pm spec` workflow reads the existing `design` section.
-  Set `design.guide` to a root-relative product guide,
-  `design.baseline` to the approved full commit ID and
-  `design.create_tasks_on_approval` to a boolean (default false).
-- `shipping.strategy` defaults to `disabled`. `shipping.authorization` defaults
-  to `explicit`. With the user's agreement, tracked direct-merge projects with
-  a baseline and isolated worktrees can opt into
-  [`after-verification`](shipping/ship.md#auto-ship) for PM assignments,
-  or `levels` with a named `design.approver` for [per-decision authority](approvals.md).
-  Only `levels` enables temporary L3/L4 boosts. Default PM authority is L2.
+  [five-column workflow](issues/backlog.md#setup). The `$pm spec` workflow reads `spec`.
+  Set `spec.guide` to a root-relative product guide and `spec.baseline`
+  to the approved full commit ID.
+- `shipping.strategy` defaults to `disabled`. It defines how to deliver,
+  not who approves. For PM-assigned work, specify [approval levels](approvals.md)
+  on each issue, including shipment. PM delegation (L2 by default, temporary
+  L3/L4 boosts) requires Backlog, a trusted direct-merge target, isolated
+  worktrees and an approved baseline.
   For `branch`, `pull-request` and `direct-merge` record `remote` and
   `trusted_url`. Include `base` for PRs, integration and tracked work.
-  Use `lock` for an existing integration lock filename. Document project
-  details or a custom procedure in guidance. No credentials in config.
+  All worktrees share the [integration lock](shipping/ship.md#integration-lock).
+  Document project details or a custom procedure in guidance. No credentials in config.
 - `worktrees.allowed` defaults to false. `cleanup` defaults to `retain`,
   or use `after-verified-delivery` when expressly agreed.
 
 ## Specification approval
 
-Set `design.approver` to the person authorized to approve feature plans,
-including on projects without a tracker. Before approving a specification or
-publishing planning files, run
-`python3 <project-skill>/scripts/project.py --require-approver`.
-This checks the configured name. Verify separately that the explicit
-approval came from that person for the reviewed proposal and destination.
-If the name is missing, ambiguous or changed, keep the proposal in draft,
-resolve the approver with the user through `$project setup` and obtain fresh
-approval. Never infer approval from a configuration change. Routine team
-work and read-only planning do not require an approver.
+Only the user can approve a feature plan. Require their direct, explicit
+approval of the reviewed specification, breakdown and destination. Never
+infer approval from a file, a worker message, a boost or a quoted example.
+If the proposal or destination changes, request fresh approval.
+
+With Backlog.md, approval records the specification and creates or updates
+the agreed tasks. Without a tracker, keep the approved plan in chat or
+agreed documentation. Baseline approval never creates tasks.
 
 ## Reviewed inputs
 

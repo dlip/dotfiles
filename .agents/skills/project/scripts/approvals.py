@@ -73,17 +73,22 @@ def run(args):
 
     data = project.load()
     cfg = data["config"]
-    require(cfg["shipping"]["authorization"] == "levels", "Levels not enabled")
+    require(
+        cfg["issues"]["backend"] == "backlog"
+        and cfg["shipping"]["strategy"] == "direct-merge"
+        and cfg["worktrees"]["allowed"]
+        and cfg["spec"].get("baseline"),
+        "PM delegation requires Backlog, direct merge, isolation and a baseline",
+    )
+    require(
+        cfg["issues"]["board"]["statuses"] == project.STATUSES,
+        "Check Backlog workflow columns with $project check",
+    )
     problem = project.target_problem(data)
     require(not problem, problem)
-    scope = {
-        "by": cfg["design"]["approver"],
-        "policy": data["policy"],
-        "workflow": data["workflow"],
-    }
+    scope = {key: data[key] for key in ("policy", "workflow")}
     now = datetime.now(timezone.utc)
     if args.action == "boost":
-        require(args.by == scope["by"], "Wrong project approver")
         state = dict(
             scope,
             level=args.level,
@@ -109,7 +114,6 @@ if __name__ == "__main__":
     commands.add_parser("reset")
     boost = commands.add_parser("boost")
     boost.add_argument("level", type=int, choices=(3, 4))
-    boost.add_argument("--by", required=True)
     expiry = boost.add_mutually_exclusive_group(required=True)
     expiry.add_argument("--for", dest="duration")
     expiry.add_argument("--until")

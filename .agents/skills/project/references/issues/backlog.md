@@ -22,10 +22,9 @@ check_active_branches: false
 Use native drafts for **Draft**. Keep **Approved** first because `--ready`
 only lists unblocked tasks in the first column. Derive Ready and Blocked
 from the [selection checks](#select-work). Never add columns for them.
-Preserve existing boards, history, IDs and status order. Map the examples to
-the actual statuses, priorities and prefix. If there is no review column,
-record the review phase and candidate in notes under **In Progress**.
-Resolve ambiguous mappings and require target-only views before dispatch.
+Use the five statuses above in order. Preserve task IDs, history, priorities
+and the project's prefix. If columns differ, stop before dispatch and
+reconcile the board through `$project setup`. Require target-only views.
 
 ## Proposals
 
@@ -44,9 +43,6 @@ chat or drafts labelled `review` until approval.
    decision, scope and a link or separate section for the agreed breakdown.
    Use its ID and record the revision returned by
    `backlog doc view <id> --json` in the handoff.
-   If automatic task creation is off and no tasks were requested, keep the
-   breakdown with the proposal, skip steps 2–5 and publish only the agreed
-   planning files under the policy below.
 2. **Match the reviewed breakdown.** Use the deliverables, checks and direct
    dependencies the Lead proposed and the user approved. Reuse matching
    milestones and tasks. If a new conflict changes the split or scope,
@@ -60,7 +56,7 @@ chat or drafts labelled `review` until approval.
    writers, risks and verification method. Include motivation, scope,
    preserved behaviour and labelled checks with repeated `--ac`.
    Give the smallest decisive checks, limits and
-   required decisions. With `levels`, include the agreed [Approvals list](../approvals.md#plan-and-record)
+   required decisions. Include the agreed [Approvals list](../approvals.md#plan-and-record)
    in the description, including the ship level. Leave implementation planning to the owner.
 4. **Record dependencies.** Use the requested priority, otherwise preserve
    existing values and default new tasks to P2. Set `--milestone` where
@@ -74,8 +70,8 @@ chat or drafts labelled `review` until approval.
    and document IDs, revisions, priorities, dependencies and first ready
    work. Repeated approval of unchanged scope must leave the board intact.
 
-When `shipping.strategy` is configured (not `disabled`), the [verified approver's](../project.md#specification-approval) plan
-approval authorizes shipping the recorded documents, tasks, milestone and
+When `shipping.strategy` is configured (not `disabled`), the [user's approval](../project.md#specification-approval)
+authorizes shipping the recorded documents, tasks, milestone and
 agreed roadmap updates together to the trusted target under the
 [integration lock](../shipping/ship.md#integration-lock), committing only
 those approved planning files and preserving unrelated local changes. Stop
@@ -163,17 +159,17 @@ As Lead progress updates arrive, record the team's plan (`--plan`),
 notes/evidence (`--notes`), verified criteria (`--check-ac <n>`, or
 `--uncheck-ac <n>` if a later fix invalidates one until re-verified) and
 blockers with `backlog task edit` on the primary board. Match the assignment
-and candidate before applying each event. With `levels`, append [decision receipts](../approvals.md#plan-and-record)
+and candidate before applying each event. Append [decision receipts](../approvals.md#plan-and-record)
 without replacing prior notes. Use the latest `--revision` and
 read back the record. Reconcile late or conflicting updates with the Lead.
 
 | Evidence | Transition |
 | --- | --- |
-| Approver accepts the proposal and breakdown | Promote the matching draft to **Approved** or create the approved task. |
+| User approves the proposal and breakdown | Promote the matching draft to **Approved** or create the approved task. |
 | PM claims eligible work | **Approved** → **In Progress** |
 | Lead submits the integrated candidate and owner checks for independent review | **In Progress** → **In Review** |
 | Review finds a defect or user feedback requires changes | **In Review** or **Awaiting Ship** → **In Progress**. Retain the owner and uncheck invalidated criteria. |
-| All criteria, checks, reviews and non-shipping approvals pass on the current candidate | **In Review** → **Awaiting Ship**. Resolve ship separately; send [confirmation](../shipping/ship.md#auto-ship) only when authorized. |
+| All criteria, checks, reviews and non-shipping approvals pass on the current candidate | **In Review** → **Awaiting Ship**. Resolve ship separately; send [confirmation](../shipping/ship.md#assigned-issues) only when authorized. |
 | Shipping is authorized and the target contains the verified change | Hand exclusive record ownership to the Lead for [Done and closure](../delivery.md#integrate-and-report). |
 
 Keep incomplete reviews open. Repeat review after fixes and obtain shipping
