@@ -75,13 +75,17 @@ Ready and Blocked are derived from dependencies, decisions and eligibility.
 The [Backlog procedure](../project/references/issues/backlog.md#reconcile-progress)
 also covers existing boards without a review column.
 
+During `$pm run`, the PM flags [coordination problems](SKILL.md#live-coordination)
+as evidence arrives and works through the assigned Lead to resolve them.
 Use `$pm status` for a local snapshot. Send `$pm run` again to resume an idle
 run or pick up newly eligible work. There is no background watcher.
 
 ## Review a milestone
 
 `$pm retro [milestone]` reviews delivery across teams, including partial
-milestones. It commits a [report](../project/references/retro.md) under
+milestones. It compares [team dynamics](../project/references/retro.md#team-dynamics)
+across tasks, checks whether previous fixes helped and recommends changes
+for recurring problems. It commits a [report](../project/references/retro.md) under
 `retros/` in the primary checkout. [Delivery](../project/references/retro.md#deliver-a-pm-report)
 follows project policy. Branch and direct-merge projects can push the report
 automatically. For PR or custom projects, the PM completes the configured

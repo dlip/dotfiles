@@ -100,6 +100,40 @@ recommendations were adopted and helped. Count one incident once even if
 multiple reports describe it. Distinguish a recurring problem from an
 isolated event. Compare only like measures. Keep other projects private.
 
+## Team dynamics
+
+Include a brief **Team dynamics** assessment in team and PM retros.
+Use existing handoffs, checkpoints, receipts, review findings and test
+records. For Solo work, assess only applicable items. If nothing material
+surfaced, say so in one line. Distinguish limited evidence from a clean run.
+
+- **Lead workload:** Did the Lead repeat specialist diagnosis or take over
+  implementation? Separate avoidable work from required integration,
+  acceptance and conflict resolution.
+- **Context pressure:** Did a restart or compaction lose a decision, repeat
+  an investigation or delay a handoff? Compaction alone is not a problem.
+- **Communication:** Did a routine question wait on a Lead relay when
+  active peers could talk directly? Respect blind reviews and provider limits.
+- **Parallelism:** Did independent, ready work wait despite available
+  capacity? Check dependencies, shared writers and scarce resources first.
+- **Ownership:** Did fixes return to the original owner? If not, what
+  caused the handoff and what had to be relearned?
+- **Verification:** Were expensive checks repeated on identical inputs
+  without a gap, changed risk or independent review requirement?
+
+For a team retro, trace specific incidents and the results of any live
+corrections. For a PM retro, compare distinct incidents across tasks and
+teams, including PM delays. Link the relevant team reports, separate
+isolated misses from recurring patterns and check whether earlier changes
+helped. Recommend shared workflow changes only when the evidence warrants
+them. Never apply them as part of the retro.
+
+For each finding, cite the evidence and impact, label the likely cause,
+and propose the smallest experiment and a measure for the next comparable
+task. For example, count duplicate full-suite runs per unchanged candidate,
+excluding required independent runs. Use the ranked list below rather
+than repeating the finding in two sections.
+
 ## Analyse and write
 
 Start with the outcome and what to repeat. Trace the key decisions, waits,
@@ -109,8 +143,7 @@ where supported by evidence.
 - Would a different team size, role boundary, model or review sequence
   have saved work? Compare with the actual configuration, including quality,
   available capacity and coordination cost. Preserve independent review.
-- Did the specification or task split cause late discoveries, idle dependencies,
-  duplicate work or repeated context gathering?
+- Did the specification or task split cause late discoveries?
 - Which checks caught defects and which missed them? Inspect current tests,
   hooks, CI and scripts before suggesting more. Prefer wiring an existing
   check to adding instructions for a mechanical error.

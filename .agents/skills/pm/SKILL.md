@@ -73,9 +73,14 @@ With no tracker, stop before dispatch.
    notes and verified acceptance criteria (`--check-ac` / `--uncheck-ac`) as
    Lead progress updates arrive — until handing exclusive ownership to the
    Lead for closure. Apply the [review and rework transitions](../project/references/issues/backlog.md#reconcile-progress)
-   to the current candidate. Route questions to the user, changed
+   to the current candidate. Check for [coordination problems](#live-coordination)
+   before waiting for delivery. Route questions to the user, changed
    scope to [`$pm spec`](../project/references/spec.md#feature-specification), and replies
-   through the original assignment. For [auto-ship](../project/references/shipping/ship.md#auto-ship),
+   through the original assignment. For [visual fixes](../team/SKILL.md#visual-fixes),
+   show the matched comparison directly or link the actual media before
+   requesting a decision. Recommend one option and ask one concrete
+   question. If evidence is missing, return to the Lead for it.
+   For [auto-ship](../project/references/shipping/ship.md#auto-ship),
    send the verified candidate confirmation to the assigned Lead immediately
    at Awaiting Ship. Otherwise relay only explicit user delivery instructions.
    Never issue ship on the user's behalf. Check the result even after a worker exits.
@@ -83,6 +88,25 @@ With no tracker, stop before dispatch.
    if an outcome changed. Recompute readiness. Resume pending synchronization
    or cleanup without a new assignment. Use `$pm run` to resume when
    idle. There is no background watcher.
+
+## Live coordination
+
+During `$pm run`, use normal wakes and explicit requests to spot
+[team dynamics](../project/references/retro.md#team-dynamics) problems.
+Flag a concrete delivery or quality risk, avoidable rework or a recurring
+delay when it appears. Compaction, a quiet worker or a full review alone
+is not evidence. Never poll or require extra status reports.
+
+Tell the user and the assigned Lead briefly what happened, the observed
+impact and the smallest corrective action. Route it through the existing
+assignment. Leave specialist scheduling to the Lead. Ask before changing
+scope, policy or permissions. Preserve independent review and human gates.
+A coordination concern alone does not invalidate passing checks.
+
+Keep one short note with the existing evidence. On the next relevant
+update, record whether the action helped or remains unverified. Avoid
+repeated alerts for the same incident. Do not start a retro or create
+follow-up issues automatically.
 
 ## Cleanup after delivery
 

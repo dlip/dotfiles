@@ -52,6 +52,15 @@ the fix and a fresh independent comparison. If the owner is no longer
 active, the Lead routes the finding. Required user approvals stay open
 until granted.
 
+## Reviewing a visual fix
+
+Expect [before-and-after evidence](SKILL.md#visual-fixes) showing the
+version you flagged beside the correction. For motion, compare the same
+action at normal speed and inspect matched frames around the problem.
+For example, a ragdoll fix should show the same hit and landing with
+the old and proposed joint settings. Comparing two renderers with the
+same settings only tells you whether they agree.
+
 ## Commands in a team chat
 
 | Command | What happens |
@@ -74,6 +83,11 @@ PR leaves the issue awaiting integration. **Done** requires verified delivery
 and closure on the trusted target. With [auto-ship](../project/references/shipping/ship.md#auto-ship),
 the assigned Lead proceeds after PM verification, including any required
 human approvals, without a separate `ship` command.
+
+Team retros include a [team dynamics check](../project/references/retro.md#team-dynamics).
+For example, if the Lead repeated a specialist's investigation after a
+context reset, the report identifies what was missing and how to test a
+better handoff next time.
 
 If [automatic retrospectives](../project/references/retro.md) are enabled,
 the Lead commits the report on the feature branch once shipping is

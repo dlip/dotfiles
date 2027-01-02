@@ -82,7 +82,8 @@ these from the request. The task owner identifies the files to change,
 tests to add, implementation steps, validation commands and evidence to
 collect. Keep the plan with the assignment. For a small fix a brief plan
 in chat is enough. Apply the modes, scheduling and verification below.
-Update the product guide when documented behaviour changes. Return the
+Update the product guide when documented behaviour changes. For visual
+fixes, [show the comparison](#visual-fixes) with the result. Return the
 verified result for feedback. Wait for explicit shipping authorization
 unless the tracked assignment qualifies for [auto-ship](../project/references/shipping/ship.md#auto-ship).
 In that case proceed on the PM's verified candidate confirmation.
@@ -137,6 +138,10 @@ of scope. No keyword is needed. Honour explicit sequencing and worker limits.
    When automatic retros are enabled, ask each specialist and reviewer
    to include a brief reflection in their normal handoff before release.
    Keep notes with the evidence through feedback, fixes and shipping.
+   Record significant [coordination incidents](../project/references/retro.md#team-dynamics)
+   and their impact in the existing checkpoint. On tracked work, include
+   the issue and any correction in the next PM update. Escalate blockers
+   immediately, even when automatic retros are off.
 5. Verify results before releasing dependents. Start newly ready work
    without waiting for unrelated tasks. Keep one short checkpoint in the
    existing assignment record or private scratch: candidate, owners and
@@ -180,6 +185,32 @@ Ask the owner for missing proof. Open only the relevant excerpts or frames
 when evidence conflicts, an integration decision needs them or project
 rules require direct inspection. Avoid replaying entire transcripts or
 rerunning passing checks on unchanged inputs.
+
+## Visual fixes
+
+For every visual or motion correction, preserve the version the user
+flagged. Compare **Before** (that version) against **After** (the fix),
+not just two renderers or the latest version against a reference. Reuse
+matching captures. Keep the original baseline across follow-up tweaks.
+
+- Match the reproduction, inputs, framing, scale and timing. Use real
+  application captures at the intended viewing size. Label versions,
+  staged conditions and any differences that limit the comparison.
+- For stills, show the same view side by side. For motion, provide a
+  synchronized normal-speed comparison from before the trigger through
+  recovery or settling. Include matched frames around the reported defect.
+  Slow motion and measurements can supplement the clip, not replace it.
+- In delegated work the owner preserves the repro and QA independently
+  checks the comparison. The Lead supplies the presenter with the key
+  pair, playable clip paths, what changed and any tradeoff. Show the
+  evidence to the user at handoff and before asking for visual approval.
+
+If a change needs a scope decision, use a separately authorized, isolated
+trial when available. Label it **Proposed**, keep the candidate frozen and
+do not treat preview permission as approval to implement or ship. If the
+comparison is blocked, explain why and request the minimum missing input.
+Keep required visual approval open until the user sees the comparison
+and decides.
 
 ## Verify and review
 
